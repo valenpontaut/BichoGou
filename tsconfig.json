@@ -3,7 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "jsx": "react-jsx",
-    "types": ["jest", "@testing-library/jest-native"]
+    "types": []
   },
   "include": [
     "**/*.ts",

@@ -1,15 +1,18 @@
-# Local Lens
+# BichoGou
 
-[![codecov](https://codecov.io/gh/NazaQuintero/local-lens-app/branch/main/graph/badge.svg)](https://codecov.io/gh/NazaQuintero/local-lens-app)
-[![Build Status](https://github.com/NazaQuintero/local-lens-app/workflows/CI/badge.svg)](https://github.com/NazaQuintero/local-lens-app/actions)
+[![codecov](https://codecov.io/gh/bichogou/bichogou/branch/main/graph/badge.svg)](https://codecov.io/gh/bichogou/bichogou)
+[![Build Status](https://github.com/bichogou/bichogou/workflows/CI/badge.svg)](https://github.com/bichogou/bichogou/actions)
 
-Una aplicación móvil desarrollada con Expo React Native y Storybook.
+Una aplicación móvil para mascotas desarrollada con Expo React Native.
 
 ## 🚀 Características
 
 - **Expo React Native** con TypeScript
-- **Storybook** para desarrollo de componentes aislados
-- **Testing** con Jest y React Native Testing Library
+- **Mascota Virtual Interactiva** con animaciones y gestos
+- **Cámara Integrada** para tomar fotos de mascotas
+- **Creación de Publicaciones** con imágenes y descripciones
+- **Componentes Reutilizables** con TypeScript
+- **EAS Build** para generar APKs de producción
 
 ## 📦 Instalación
 
@@ -60,48 +63,23 @@ npm run ios
 
 ```
 
-### Storybook
-```bash
-# Iniciar Storybook
-npm run storybook
 
-# Construir Storybook estático
-npm run build:storybook
+### Builds de Producción
+```bash
+# Generar APK para Android
+npm run build:android
+
+# Generar APK de producción
+npm run build:android:production
+
+# Build local (requiere Android Studio)
+npm run build:local
 ```
 
-### Testing
-```bash
-# Ejecutar tests
-npm test
+## 📱 Uso de la Aplicación
 
-# Ejecutar tests en modo watch
-npm run test:watch
-
-# Ejecutar tests con coverage
-npm run test:coverage
-```
-
-## 📱 Uso de Storybook
-
-Para ver los componentes en Storybook:
-
-1. Ejecuta `npm run storybook`
-2. Abri la aplicación en tu dispositivo/emulador
-
-## 🧪 Testing
-
-Los tests están organizados en:
-- `src/components/__tests__/` - Tests unitarios de componentes
-- Cada componente tiene su archivo `.test.tsx`
-
-### Ejecutar tests específicos
-```bash
-# Test de un componente específico
-npm test Button.test.tsx
-
-# Test con coverage
-npm run test:coverage
-```
+1. Ejecuta `npm start`
+2. Abre la aplicación en tu dispositivo/emulador
 
 ## 🏗️ Estructura del Proyecto
 
@@ -109,18 +87,13 @@ npm run test:coverage
 src/
 ├── components/           # Componentes reutilizables
 │   ├── Button.tsx       # Componente de ejemplo
-│   ├── Button.stories.tsx # Story de Storybook
-│   └── __tests__/       # Tests unitarios
-├── stories/             # Stories adicionales
+│   └── Camera/          # Componentes de cámara
+│       ├── CameraView.tsx    # Vista completa de cámara
+│       ├── ImagePicker.tsx   # Selector de imágenes
+│       └── PostCreator.tsx   # Creador de publicaciones
+├── pet/                 # Sistema de mascota virtual
+│   ├── components/      # Componentes de mascota
+│   ├── hooks/          # Hooks personalizados
+│   └── types/          # Tipos TypeScript
 └── ...
-
-.storybook/              # Configuración de Storybook
 ```
-
-## 🔧 Configuración
-
-### Jest
-La configuración de Jest está en `jest.config.js` y `jest.setup.js`.
-
-### Storybook
-La configuración está en `.storybook/main.ts`.
