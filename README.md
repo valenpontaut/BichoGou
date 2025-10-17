@@ -83,17 +83,70 @@ npm run build:local
 
 ## 🏗️ Estructura del Proyecto
 
+### **Arquitectura por Dominio**
+
 ```
 src/
-├── components/           # Componentes reutilizables
-│   ├── Button.tsx       # Componente de ejemplo
-│   └── Camera/          # Componentes de cámara
-│       ├── CameraView.tsx    # Vista completa de cámara
-│       ├── ImagePicker.tsx   # Selector de imágenes
-│       └── PostCreator.tsx   # Creador de publicaciones
-├── pet/                 # Sistema de mascota virtual
-│   ├── components/      # Componentes de mascota
-│   ├── hooks/          # Hooks personalizados
-│   └── types/          # Tipos TypeScript
-└── ...
+├── shared/                    # Utilidades y componentes compartidos
+│   ├── components/           # Componentes reutilizables
+│   │   ├── Button.tsx       # Botón genérico
+│   │   └── index.ts         # Exports centralizados
+│   ├── hooks/               # Hooks compartidos (futuro)
+│   ├── utils/               # Utilidades generales (futuro)
+│   ├── types/               # Tipos globales (futuro)
+│   ├── services/            # Servicios compartidos (futuro)
+│   │   └── api/            # Configuración base de API
+│   └── index.ts             # Exports centralizados
+├── features/                # Funcionalidades por dominio
+│   ├── camera/             # Funcionalidad de cámara
+│   │   ├── components/     # CameraView, ImagePicker, PostCreator
+│   │   ├── hooks/          # Hooks específicos de cámara (futuro)
+│   │   ├── services/       # API calls de cámara (futuro)
+│   │   ├── types/          # Tipos específicos (futuro)
+│   │   └── index.ts        # Exports centralizados
+│   ├── pet/                # Sistema de mascota virtual
+│   │   ├── components/     # Pet, PetVisual
+│   │   ├── hooks/          # usePetState
+│   │   ├── services/       # Servicios de mascota (futuro)
+│   │   ├── types/          # pet.types.ts
+│   │   └── index.ts        # Exports centralizados
+│   ├── posts/              # Funcionalidad de posts (futuro)
+│   │   ├── components/     # PostList, PostItem
+│   │   ├── hooks/          # usePosts, useCreatePost
+│   │   ├── services/       # API calls de posts
+│   │   └── types/          # post.types.ts
+│   ├── auth/               # Autenticación (futuro)
+│   │   ├── components/     # LoginForm, SignupForm
+│   │   ├── hooks/          # useAuth, useLogin
+│   │   ├── services/       # API calls de auth
+│   │   └── types/          # auth.types.ts
+│   └── index.ts            # Exports centralizados
+├── navigation/             # Configuración de navegación
+│   └── TabNavigator.tsx    # Navegación personalizada
+└── screens/                # Pantallas de la aplicación
+    ├── HomeScreen.tsx      # Pantalla principal
+    ├── PetScreen.tsx       # Pantalla de mascota
+    └── index.ts            # Exports centralizados
 ```
+
+### **Principios de la Arquitectura**
+
+- **🔧 Shared:** Componentes, hooks, utilidades y servicios que se usan en múltiples features
+- **🎯 Features:** Cada funcionalidad es un dominio autocontenido con sus propios componentes, hooks, servicios y tipos
+- **📱 Screens:** Pantallas que componen la aplicación usando features
+- **🧭 Navigation:** Configuración centralizada de navegación
+
+### **Ventajas**
+
+- ✅ **Escalable:** Fácil agregar nuevas funcionalidades
+- ✅ **Mantenible:** Cada feature es independiente
+- ✅ **Colaborativo:** Diferentes desarrolladores pueden trabajar en diferentes features
+- ✅ **Testeable:** Cada feature puede ser testeada independientemente
+- ✅ **Reutilizable:** Componentes compartidos claramente identificados
+
+### **Próximas Funcionalidades**
+
+- **Posts:** Sistema completo de publicaciones con backend
+- **Auth:** Autenticación de usuarios
+- **Storage:** Persistencia local de datos
+- **API:** Comunicación con backend

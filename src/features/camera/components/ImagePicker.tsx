@@ -81,15 +81,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         quality: 0.8,
       });
 
-      console.log('Camera result:', result); // Para debug
-
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const imageUri = result.assets[0].uri;
-        console.log('Image selected:', imageUri); // Para debug
         setImageLoading(true);
         onImageSelected(imageUri);
-      } else {
-        console.log('Camera cancelled or no image selected');
       }
     } catch (error) {
       Alert.alert('Error', 'No se pudo abrir la cámara');
@@ -106,15 +101,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         quality: 0.8,
       });
 
-      console.log('Gallery result:', result); // Para debug
-
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const imageUri = result.assets[0].uri;
-        console.log('Image selected from gallery:', imageUri); // Para debug
         setImageLoading(true);
         onImageSelected(imageUri);
-      } else {
-        console.log('Gallery cancelled or no image selected');
       }
     } catch (error) {
       Alert.alert('Error', 'No se pudo abrir la galería');
@@ -123,19 +113,16 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
   };
 
   return (
-    <TouchableOpacity style={styles.container} onPress={pickImage}>
+    <View style={styles.container}>
       {currentImage ? (
         <View style={styles.imageContainer}>
           <Image 
             source={{ uri: currentImage }} 
             style={styles.image}
-            onError={(error) => {
-              console.log('Image load error:', error);
+            onError={() => {
               setImageLoading(false);
-              Alert.alert('Error', 'No se pudo cargar la imagen');
             }}
             onLoad={() => {
-              console.log('Image loaded successfully:', currentImage);
               setImageLoading(false);
             }}
           />
@@ -144,18 +131,19 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
               <Text style={styles.loadingText}>Cargando imagen...</Text>
             </View>
           )}
-          <View style={styles.overlay}>
-            <Ionicons name="camera" size={30} color="white" />
-            <Text style={styles.overlayText}>Cambiar imagen</Text>
-          </View>
+          {/* Overlay más transparente para APK */}
+          <TouchableOpacity style={styles.overlay} onPress={pickImage}>
+            <Ionicons name="camera" size={24} color="white" />
+            <Text style={styles.overlayText}>Cambiar</Text>
+          </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.placeholder}>
+        <TouchableOpacity style={styles.placeholder} onPress={pickImage}>
           <Ionicons name="camera" size={40} color="#ccc" />
           <Text style={styles.placeholderText}>{placeholder}</Text>
-        </View>
+        </TouchableOpacity>
       )}
-    </TouchableOpacity>
+    </View>
   );
 };
 
@@ -167,29 +155,30 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     height: 200,
-    borderRadius: 10,
-    overflow: 'hidden',
   },
   image: {
     width: '100%',
-    height: '100%',
+    height: 200,
+    borderRadius: 10,
     resizeMode: 'cover',
   },
   overlay: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   overlayText: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: 'bold',
-    marginTop: 5,
+    marginLeft: 4,
   },
   placeholder: {
     width: '100%',

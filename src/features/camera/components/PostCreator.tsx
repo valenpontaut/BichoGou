@@ -111,46 +111,36 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
           <ImagePickerComponent
             onImageSelected={handleImageSelected}
             currentImage={imageUri}
-            placeholder="Agregar foto de mascota"
+            placeholder="Agregar foto a la publicación"
           />
 
-          {/* Vista previa de la imagen seleccionada */}
-          {imageUri && (
-            <View style={styles.imagePreviewContainer}>
-              <Text style={styles.imagePreviewTitle}>Vista previa:</Text>
-              <Image 
-                source={{ uri: imageUri }} 
-                style={styles.imagePreview}
-                onError={(error) => {
-                  console.log('PostCreator - Image preview error:', error);
-                }}
-                onLoad={() => {
-                  console.log('PostCreator - Image preview loaded:', imageUri);
-                }}
-              />
-            </View>
-          )}
 
           {/* Campos de texto */}
           <View style={styles.form}>
-            <TextInput
-              style={styles.titleInput}
-              placeholder="Título de la publicación..."
-              value={title}
-              onChangeText={setTitle}
-              maxLength={100}
-            />
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Título de la publicación</Text>
+              <TextInput
+                style={styles.titleInput}
+                value={title}
+                onChangeText={setTitle}
+                maxLength={100}
+                placeholderTextColor="#999"
+              />
+            </View>
 
-            <TextInput
-              style={styles.descriptionInput}
-              placeholder="Describe a tu mascota, cuenta su historia, o comparte algo especial..."
-              value={description}
-              onChangeText={setDescription}
-              multiline
-              numberOfLines={4}
-              maxLength={500}
-              textAlignVertical="top"
-            />
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Descripción</Text>
+              <TextInput
+                style={styles.descriptionInput}
+                value={description}
+                onChangeText={setDescription}
+                multiline
+                numberOfLines={4}
+                maxLength={500}
+                textAlignVertical="top"
+                placeholderTextColor="#999"
+              />
+            </View>
 
             <Text style={styles.characterCount}>
               {description.length}/500 caracteres
@@ -226,14 +216,24 @@ const styles = StyleSheet.create({
   form: {
     marginTop: 16,
   },
+  inputContainer: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+    marginLeft: 4,
+  },
   titleInput: {
     backgroundColor: 'white',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    marginBottom: 16,
     borderWidth: 1,
     borderColor: '#e1e5e9',
+    color: '#333',
   },
   descriptionInput: {
     backgroundColor: 'white',
@@ -243,31 +243,12 @@ const styles = StyleSheet.create({
     minHeight: 120,
     borderWidth: 1,
     borderColor: '#e1e5e9',
+    color: '#333',
   },
   characterCount: {
     textAlign: 'right',
     fontSize: 12,
     color: '#666',
     marginTop: 8,
-  },
-  imagePreviewContainer: {
-    marginTop: 16,
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#e1e5e9',
-  },
-  imagePreviewTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
-  },
-  imagePreview: {
-    width: '100%',
-    height: 200,
-    borderRadius: 8,
-    resizeMode: 'cover',
   },
 });
