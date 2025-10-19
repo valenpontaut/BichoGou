@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { MainApp } from './src/navigation/MainApp';
+import { PetCreationScreen} from './src/screens/PetCreationScreen';
 
 type Screen = 'Login' | 'MainApp';
 
@@ -20,12 +21,24 @@ function App() {
     }
   };
 
-  return (
+
+  // ------------------------------------------------------------------
+  // BLOQUE DE TESTING AISLADO (DESCOMENTA PARA VER SÓLO UNA PANTALLA)
+  // ------------------------------------------------------------------
+  
+    return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {renderScreen()}
+      <PetCreationScreen />  // Muestra SÓLO la pantalla de creación de mascota
       <StatusBar style="auto" />
     </GestureHandlerRootView>
   );
+
+  // return (
+  //   <GestureHandlerRootView style={{ flex: 1 }}>
+  //     {renderScreen()}
+  //     <StatusBar style="auto" />
+  //   </GestureHandlerRootView>
+  // );
 }
 
 export default App;
