@@ -12,6 +12,8 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { auth } from '../../FirebaseConfig'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -23,18 +25,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const signIn = async () => {
+    try {
+      const user = await signInWithEmailAndPassword(auth, email, password)
+      if (user) { onLogin?.() }
+    } catch (error: any) {
+      console.log(error)
+      Alert.alert('Error al iniciar sesión: ' + error.message);
+    }
+  }
+
+  const signUp = async () => {
+    try {
+      const user = await createUserWithEmailAndPassword(auth, email, password)
+      if (user) { onLogin?.() }
+    } catch (error: any) {
+      console.log(error)
+      Alert.alert('Error al registrarse: ' + error.message);
+    }
+  }
+
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Error', 'Por favor completa todos los campos');
       return;
     }
 
-    setIsLoading(true);
-    // Simular llamada a API
-    setTimeout(() => {
-      setIsLoading(false);
-      onLogin?.(); // Navegar a la app principal
-    }, 1500);
+    signIn();
   };
 
   const handleSocialLogin = (provider: string) => {
@@ -50,7 +67,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   };
 
   const handleSignUp = () => {
-    Alert.alert('Registro', 'Funcionalidad próximamente disponible');
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Error', 'Por favor completa todos los campos');
+      return;
+    }
+
+    signUp();
   };
 
   return (

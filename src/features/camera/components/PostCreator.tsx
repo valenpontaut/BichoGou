@@ -11,6 +11,8 @@ import {
   Image,
 } from 'react-native';
 import { ImagePickerComponent, CameraView } from './index';
+import { auth } from '../../../../FirebaseConfig';
+import { addExperience } from '../../../services/experiences';
 
 interface Post {
   id: string;
@@ -65,13 +67,35 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
       timestamp: new Date(),
     };
 
-    onPostCreated(newPost);
-    
-    // Limpiar formulario
-    setTitle('');
-    setDescription('');
-    setImageUri('');
-    onClose();
+    const user = auth.currentUser;
+    if (!user) {
+      Alert.alert('Error', 'Usuario no autenticado');
+      return;
+    }
+
+    // Intentar crear la experiencia en Firestore y esperar el resultado
+    (async () => {
+      try {
+        const docRef = await addExperience({
+          id: newPost.id,
+          title: newPost.title,
+          description: newPost.description,
+          date: newPost.timestamp.toISOString(),
+          userId: user.uid
+        });
+        console.log('PostCreator - addExperience returned:', docRef);
+        onPostCreated(newPost);
+
+        // Limpiar formulario
+        setTitle('');
+        setDescription('');
+        setImageUri('');
+        onClose();
+      } catch (err: any) {
+        console.error('PostCreator - error creating post:', err);
+        Alert.alert('Error', 'No se pudo crear la publicación. Intenta de nuevo.');
+      }
+    })();
   };
 
   const handleClose = () => {

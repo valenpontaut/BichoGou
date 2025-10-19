@@ -3,6 +3,9 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
+import { auth } from '../../FirebaseConfig';
+import { getAuth } from 'firebase/auth';
+import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 
 interface Post {
   id: string;
@@ -16,13 +19,39 @@ interface HomeScreenProps {
   onLogout?: () => void;
 }
 
+const mapExperienceToPost = (experience: ExperienceDoc): Post => ({
+  id: experience.id,
+  title: experience.title,
+  description: experience.description,
+  imageUri: '', // Placeholder as ExperienceDoc does not have imageUri
+  timestamp: new Date(experience.date),
+});
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
+  
+  getAuth().onAuthStateChanged((user) => {
+    if (!user) { onLogout?.() }
+  });
+  
+  const fetchAndSetPosts = async () => {
+    try {
+      const experiences = await fetchExperiences();
+      const mapped = experiences
+        .map(mapExperienceToPost)
+        .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+      setPosts(mapped);
+    } catch (error) {
+      console.error('Failed to load experiences:', error);
+    }
+  };
+  
+  fetchAndSetPosts();
 
   const handlePostCreated = (post: Post) => {
-    setPosts(prev => [post, ...prev]);
     console.log('Nueva publicación creada:', post);
+    fetchAndSetPosts();
   };
 
   return (
@@ -33,7 +62,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
             <Text style={styles.title}>BichoGou 🐾</Text>
           </View>
           {onLogout && (
-            <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
+            <TouchableOpacity onPress={() => auth.signOut()} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={24} color="#666" />
             </TouchableOpacity>
           )}
