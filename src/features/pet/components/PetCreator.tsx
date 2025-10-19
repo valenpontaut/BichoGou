@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme'; 
 
 interface PetCreatorProps {
   onCreationComplete: (name: string, appearance: string) => void;
@@ -20,7 +21,6 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
     if (petName.trim()) {
       onCreationComplete(petName.trim(), selectedAppearance);
     } else {
-      // En React Native, es mejor usar un modal o una notificación en lugar de alert()
       console.warn('¡El BichoGou necesita un nombre!'); 
     }
   };
@@ -42,7 +42,15 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
           >
             {/* Placeholder Visual de la Mascota */}
             <View style={styles.placeholderPet} />
-            <Text style={{ fontWeight: '600' }}>{pet.label}</Text>
+            {/* Texto de opción usando FONT_SIZE.T2 y color primario si está seleccionado */}
+            <Text 
+              style={[
+                styles.petOptionText, 
+                selectedAppearance === pet.id && styles.activePetOptionText
+              ]}
+            >
+              {pet.label}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -52,13 +60,13 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
       <TextInput
         style={styles.input}
         placeholder="Ej: Bicho, GuauGuau, Mishi"
-        placeholderTextColor="#B0B0B0" // Color sutil para el placeholder
+        placeholderTextColor={COLORS.placeholder} 
         value={petName}
         onChangeText={setPetName}
         maxLength={15}
       />
 
-      {/* 3. BOTÓN DE CREACIÓN (AZUL VIBRANTE) */}
+      {/* 3. BOTÓN DE CREACIÓN*/}
       <TouchableOpacity style={styles.button} onPress={handleCreate}>
         <Text style={styles.buttonText}>Comenzar</Text>
       </TouchableOpacity>
@@ -69,24 +77,23 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
 const styles = StyleSheet.create({
   formContainer: {
     width: '100%',
-    padding: 10,
+    padding: SPACING.md, 
   },
   label: {
-    fontSize: 16,
-    fontWeight: '600', // Semibold
-    marginTop: 15,
-    marginBottom: 5,
-    color: '#000000',
+    fontSize: FONT_SIZE.T2, 
+    fontWeight: '600',
+    marginTop: SPACING.md, 
+    marginBottom: SPACING.xs, 
+    color: COLORS.textPrimary, 
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E0E0E0', // Gris claro para el borde
-    padding: 12,
+    borderColor: COLORS.border, 
+    padding: SPACING.md - 4, 
     borderRadius: 8,
-    fontSize: 16,
-    backgroundColor: '#FFFFFF',
-    marginBottom: 10,
-    // Sombra sutil para darle profundidad al input
+    fontSize: FONT_SIZE.T2, 
+    backgroundColor: COLORS.background, 
+    marginBottom: SPACING.md, 
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -96,49 +103,53 @@ const styles = StyleSheet.create({
   selectionContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginBottom: 20,
-    marginTop: 10,
+    marginBottom: SPACING.lg,
+    marginTop: SPACING.sm,
   },
   petOption: {
     alignItems: 'center',
-    padding: 10,
+    padding: SPACING.sm, 
     borderRadius: 12,
     borderWidth: 2,
     borderColor: 'transparent',
   },
+  petOptionText: {
+    fontWeight: '600',
+    fontSize: FONT_SIZE.T3,
+    color: COLORS.textSecondary
+  },
+  activePetOptionText: {
+    color: COLORS.primary, // Color de texto primario si está seleccionado
+  },
   selectedPet: {
-    // Usamos el azul principal para el borde de la selección activa
-    borderColor: '#44B0F7', 
-    backgroundColor: '#E6F4FF', // Un azul muy claro para el fondo de la selección
+    borderColor: COLORS.primary, 
+    backgroundColor: COLORS.primaryLight, 
   },
   placeholderPet: {
-    width: 70, // Un poco más grande para destacar
+    width: 70,
     height: 70,
-    backgroundColor: '#D9D9D9', 
+    backgroundColor: COLORS.border,
     borderRadius: 35,
-    marginBottom: 8,
+    marginBottom: SPACING.sm, 
     borderWidth: 2,
-    borderColor: '#F0F0F0', // Borde interno claro
+    borderColor: COLORS.background, 
   },
-  // ==============================================
-  // ESTILOS CLAVE DEL BOTÓN (AZUL VIBRANTE)
-  // ==============================================
+  // ESTILOS CLAVE DEL BOTÓN
   button: {
-    backgroundColor: '#44B0F7', // Azul Vibrante de Figma
-    padding: 18, // Ligeramente más padding para que se vea robusto
+    backgroundColor: COLORS.primary,
+    padding: SPACING.md + 2, 
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 40,
-    // Sombra más pronunciada para darle efecto "elevado"
-    shadowColor: '#44B0F7',
+    marginTop: SPACING.xl, 
+    shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 5,
   },
   buttonText: {
-    color: 'white', 
-    fontSize: 18,
-    fontWeight: 'bold', // Negrita
+    color: COLORS.background,
+    fontSize: FONT_SIZE.T1, 
+    fontWeight: 'bold', 
   },
 });
