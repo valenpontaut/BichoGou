@@ -43,7 +43,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
           <View>
@@ -79,37 +79,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           )}
         </View>
       </View>
-
-      {/* Modal para crear publicaciones */}
-      <PostCreator
-        visible={showPostCreator}
-        onClose={() => setShowPostCreator(false)}
-        onPostCreated={handlePostCreated}
-      />
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#FFFFFF', // Fondo Blanco (según Figma)
   },
   content: {
-    padding: 20,
+    flex: 1,
+    paddingHorizontal: 20, // Espaciado lateral
     paddingTop: 60,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 30,
-  },
   title: {
-    fontSize: 32,
+    fontSize: 24, // Título un poco más grande
     fontWeight: 'bold',
+    textAlign: 'center',
     marginBottom: 8,
-    color: '#333',
+    color: '#000000', // Negro
   },
   logoutButton: {
     padding: 8,
