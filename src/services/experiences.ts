@@ -1,6 +1,4 @@
-import { db } from '../../FirebaseConfig';
-import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from '../../FirebaseConfig';
 
 const experiencesCollection = collection(db, 'experiences');
 

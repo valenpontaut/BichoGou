@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
-import { auth } from '../../FirebaseConfig';
-import { getAuth } from 'firebase/auth';
+import { auth, signOut, onAuthStateChanged } from '../../FirebaseConfig';
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 
 interface Post {
@@ -31,7 +30,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   
-  getAuth().onAuthStateChanged((user) => {
+  onAuthStateChanged(auth, (user) => {
     if (!user) { onLogout?.() }
   });
   
@@ -62,7 +61,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
             <Text style={styles.title}>BichoGou 🐾</Text>
           </View>
           {onLogout && (
-            <TouchableOpacity onPress={() => auth.signOut()} style={styles.logoutButton}>
+            <TouchableOpacity onPress={() => signOut(auth)} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={24} color="#666" />
             </TouchableOpacity>
           )}
