@@ -11,7 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { ImagePickerComponent, CameraView } from './index';
-import { auth } from '../../../../FirebaseConfig';
+import { auth } from '../../../lib/firebase';
 import { addExperience } from '../../../services/experiences';
 
 interface Post {

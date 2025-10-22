@@ -1,4 +1,4 @@
-import { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from '../../FirebaseConfig';
+import { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from '../lib/firebase';
 
 const experiencesCollection = collection(db, 'experiences');
 

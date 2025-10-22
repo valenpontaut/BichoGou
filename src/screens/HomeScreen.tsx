@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
-import { auth, signOut, onAuthStateChanged } from '../../FirebaseConfig';
+import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
 
 interface Post {
   id: string;

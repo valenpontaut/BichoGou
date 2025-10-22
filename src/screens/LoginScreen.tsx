@@ -12,7 +12,7 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../../FirebaseConfig';
+import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
 
 interface LoginScreenProps {
   onLogin?: () => void;
