@@ -21,24 +21,12 @@ function App() {
     }
   };
 
-
-  // ------------------------------------------------------------------
-  // BLOQUE DE TESTING AISLADO (DESCOMENTA PARA VER SÓLO UNA PANTALLA)
-  // ------------------------------------------------------------------
-  
-    return (
+  return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <PetCreationScreen />  // Muestra SÓLO la pantalla de creación de mascota
+      {renderScreen()}
       <StatusBar style="auto" />
     </GestureHandlerRootView>
   );
-
-  // return (
-  //   <GestureHandlerRootView style={{ flex: 1 }}>
-  //     {renderScreen()}
-  //     <StatusBar style="auto" />
-  //   </GestureHandlerRootView>
-  // );
 }
 
 export default App;

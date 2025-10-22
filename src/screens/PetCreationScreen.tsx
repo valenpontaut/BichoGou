@@ -6,7 +6,7 @@ export const PetCreationScreen: React.FC = () => {
   // Función que se ejecutará al presionar el botón "Comenzar"
   const handleCreationComplete = (name: string, appearance: string) => {
     // ESTE ES EL PUNTO CLAVE DE INTEGRACIÓN CON FIREBASE Y NAVEGACIÓN
-    console.log(`Mascota lista: ${name} (${appearance}). ¡Ahora a guardar en Firebase y navegar!`);
+    console.log(`Mascota lista: ${name} (${appearance}).`);
     
     // FUTURO: 
     // 1. Llamar a una función para guardar 'name' y 'appearance' en Firestore.
