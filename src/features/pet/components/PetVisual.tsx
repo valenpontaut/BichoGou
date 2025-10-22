@@ -6,13 +6,14 @@ import Animated, {
   withSpring,
   withSequence,
   withTiming,
+  SharedValue,
 } from 'react-native-reanimated';
 import { PetMood } from '../types/pet.types';
 
 interface PetVisualProps {
   mood: PetMood;
-  scale: Animated.SharedValue<number>;
-  rotation: Animated.SharedValue<number>;
+  scale: SharedValue<number>;
+  rotation: SharedValue<number>;
 }
 
 export const PetVisual: React.FC<PetVisualProps> = ({ mood, scale, rotation }) => {
