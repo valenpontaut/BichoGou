@@ -3,8 +3,9 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PetScreen } from '../screens/PetScreen';
+import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 
-type MainScreen = 'Home' | 'Pet';
+type MainScreen = 'Home' | 'Experiences'| 'Pet' ;
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -19,6 +20,8 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
         return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
         return <PetScreen />;
+      case 'Experiences':
+        return <ExperiencesScreen />;
       default:
         return <HomeScreen onLogout={onLogout} />;
     }
@@ -44,6 +47,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
           />
           <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>
             Inicio
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
+          onPress={() => setCurrentScreen('Experiences')}
+        >
+          <Ionicons 
+            name={currentScreen === 'Experiences' ? 'list' : 'list-outline'} 
+            size={24} 
+            color={currentScreen === 'Experiences' ? '#007AFF' : '#999'} 
+          />
+          <Text style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}>
+            Experiencias
           </Text>
         </TouchableOpacity>
 

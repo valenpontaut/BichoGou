@@ -48,6 +48,12 @@ nvm use
 npm install
 ```
 
+### Firebase
+```bash
+# Loguearse a Firebase con el mail asociado al proyecto
+npx firebase login
+```
+
 ## 🛠️ Scripts Disponibles
 
 ### Desarrollo

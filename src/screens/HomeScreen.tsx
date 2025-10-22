@@ -1,31 +1,71 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { PetCreator } from '../features/pet/components/PetCreator'; // Importamos el componente de lógica
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Button } from '../shared/components';
+import { PostCreator } from '../features/camera';
+import { auth, signOut, onAuthStateChanged } from '../../FirebaseConfig';
 
-export const PetCreationScreen: React.FC = () => {
-  // Función que se ejecutará al presionar el botón "Comenzar"
-  const handleCreationComplete = (name: string, appearance: string) => {
-    // ESTE ES EL PUNTO CLAVE DE INTEGRACIÓN CON FIREBASE Y NAVEGACIÓN
-    console.log(`Mascota lista: ${name} (${appearance}). ¡Ahora a guardar en Firebase y navegar!`);
-    
-    // FUTURO: 
-    // 1. Llamar a una función para guardar 'name' y 'appearance' en Firestore.
-    // 2. Navegar a la pantalla principal (MainApp).
+interface Post {
+  id: string;
+  title: string;
+  description: string;
+  imageUri: string;
+  timestamp: Date;
+}
+
+interface HomeScreenProps {
+  onLogout?: () => void;
+}
+
+export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
+  const [showPostCreator, setShowPostCreator] = useState(false);
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) { onLogout?.() }
+  });
+
+  const handlePostCreated = (post: Post) => {
+    console.log('Nueva publicación creada:', post);
+    setPosts(prevPosts => [post, ...prevPosts]);
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        
-        {/* TÍTULOS */}
-        <Text style={styles.title}>¡Crea tu BichoGou!</Text>
-        <Text style={styles.subtitle}>Selecciona una apariencia y asígnale un nombre único.</Text>
-        
-        {/* COMPONENTE DE LÓGICA DE CREACIÓN */}
-        <View style={styles.creatorSection}>
-          <PetCreator onCreationComplete={handleCreationComplete} />
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.title}>BichoGou</Text>
+          </View>
+          {onLogout && (
+            <TouchableOpacity onPress={() => signOut(auth)} style={styles.logoutButton}>
+              <Ionicons name="log-out-outline" size={24} color="#666" />
+            </TouchableOpacity>
+          )}
         </View>
-        
+
+        <View style={styles.section}>
+          <Text style={styles.welcomeText}>
+            Bienvenido a BichoGou, tu compañero de experiencias virtual 🐾
+          </Text>
+          <Text style={styles.infoText}>
+            Usa la navegación inferior para explorar las diferentes secciones de la app.
+          </Text>
+        </View>
+
+        {/* Botón para crear publicación */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>📸 Crear Publicación</Text>
+          <Button 
+            title="Nueva Publicación con Foto" 
+            onPress={() => setShowPostCreator(true)}
+          />
+          {posts.length > 0 && (
+            <Text style={styles.postCount}>
+              {posts.length} publicación{posts.length !== 1 ? 'es' : ''} creada{posts.length !== 1 ? 's' : ''}
+            </Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -48,14 +88,36 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: '#000000', // Negro
   },
-  subtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 30,
-    color: '#333',
+  logoutButton: {
+    padding: 8,
   },
-  creatorSection: {
-    flex: 1,
-    // Aquí puedes poner un fondo si quieres separar visualmente el formulario
+  section: {
+    marginBottom: 30,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 10,
+    color: '#555',
+  },
+  postCount: {
+    fontSize: 14,
+    color: '#007AFF',
+    marginTop: 8,
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  welcomeText: {
+    fontSize: 18,
+    color: '#333',
+    marginBottom: 12,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  infoText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });
