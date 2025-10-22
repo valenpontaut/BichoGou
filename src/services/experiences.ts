@@ -1,71 +1,68 @@
-import { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from '../../FirebaseConfig';
+import {
+  db,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  where,
+  onSnapshot,
+} from "../lib/firebase";
 
-const experiencesCollection = collection(db, 'experiences');
-
-export type ExperienceDoc = {
-    id: string;
-    title: string;
-    description: string;
-    date: string;
-    userId: string;
-}
-
-export const fetchExperiences = async () => {
-    const q = query(experiencesCollection);
-    const data = await getDocs(q);
-    const experiences: ExperienceDoc[] = data.docs.map(d => d.data() as ExperienceDoc);
-    return experiences;
+export type ExperienceCore = {
+  title: string;
+  description: string;
+  date: string;
+  userId: string;
 };
 
-export const addExperience = async (experience: ExperienceDoc) => {
-    if (experiencesCollection != null) {
-        console.log('experiencesCollection is valid:', experiencesCollection);
-    }
-    console.log('addExperience - preparing to write to Firestore');
-    // Helper to wrap addDoc with a timeout so we can detect hangs
-    const addDocWithTimeout = (col: any, data: any, ms = 10000) => {
-        return new Promise<any>(async (resolve, reject) => {
-            const timer = setTimeout(() => {
-                reject(new Error(`addDoc timeout after ${ms}ms`));
-            }, ms);
-            try {
-                const docRef = await addDoc(col, data);
-                clearTimeout(timer);
-                resolve(docRef);
-            } catch (e) {
-                clearTimeout(timer);
-                reject(e);
-            }
-        });
-    };
-
-    try {
-        console.log('addExperience - calling addDoc (with timeout)');
-        const docRef = await addDocWithTimeout(experiencesCollection, { ...experience }, 10000);
-        console.log('addExperience successful, doc id:', docRef.id);
-        return docRef;
-    } catch (error: any) {
-        console.error('addExperience failed:', {
-            name: error?.name,
-            message: error?.message,
-            stack: error?.stack,
-        });
-        // Surface a clearer message if it was a timeout
-        if (error?.message && error.message.includes('timeout')) {
-            console.error('addExperience - operation timed out. This likely indicates a transport/network issue (WebChannel)');
-        }
-        throw error;
-    }
+export type ExperienceDetails = {
+  location?: { name: string; lat: number; lng: number };
+  time?: string;
+  eventType?: "evento" | "actividad";
+  photos?: string[];
+  rating?: number;
+  scheduleText?: string;
 };
 
-export const updateExperience = async (id: string, experience: ExperienceDoc) => {
-    const experienceDoc = doc(db, 'experiences', id);
-    await updateDoc(experienceDoc, { ...experience });
-    fetchExperiences();
+export type Experience = ExperienceCore & ExperienceDetails;
+export type ExperienceDoc = Experience & { id: string };
+
+const experiencesCollection = collection(db, "experiences");
+
+export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]> => {
+  const qRef = userId
+    ? query(experiencesCollection, where("userId", "==", userId))
+    : query(experiencesCollection);
+
+  const snap = await getDocs(qRef);
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) }));
+};
+
+export const addExperience = async (experience: ExperienceCore & ExperienceDetails): Promise<string> => {
+  const ref = await addDoc(experiencesCollection, {
+    ...experience,
+    photos: experience.photos ?? [],
+    rating: experience.rating ?? 0,
+  } as Experience);
+  return ref.id;
+};
+
+export const updateExperience = async (id: string, patch: Partial<Experience>) => {
+  const ref = doc(db, "experiences", id);
+  await updateDoc(ref, patch);
 };
 
 export const deleteExperience = async (id: string) => {
-    const experienceDoc = doc(db, 'experiences', id);
-    await deleteDoc(experienceDoc);
-    fetchExperiences();
+  const ref = doc(db, "experiences", id);
+  await deleteDoc(ref);
+};
+
+export const subscribeExperiences = (userId: string, cb: (rows: ExperienceDoc[]) => void) => {
+  const qRef = query(experiencesCollection, where("userId", "==", userId));
+  return onSnapshot(qRef, (snap) =>
+    cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) })))
+  );
 };

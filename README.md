@@ -48,6 +48,18 @@ nvm use
 npm install
 ```
 
+### Entorno y configuración
+
+```bash
+# 1. Crear tu .env desde el ejemplo:
+cp .env.example .env
+
+# 2. Completar los valores en .env
+
+# 3. Reiniciar Metro para que tome cambios:
+npm start -- --clear 
+```
+
 ### Firebase
 ```bash
 # Loguearse a Firebase con el mail asociado al proyecto
