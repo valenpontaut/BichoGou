@@ -24,23 +24,73 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const cleanEmail = (raw?: string) =>
+    (raw ?? "")
+      .normalize("NFKC")
+      .trim()
+      .replace(/\u200B/g, ""); // elimina zero-width chars
+  
+  const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+
   const signIn = async () => {
+    const e = cleanEmail(email);
+    const p = password ?? "";
+    
+    if (!isEmail(e)) {
+      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      return;
+    }
+    if (!p) {
+      Alert.alert("Contraseña requerida", "Ingresá tu contraseña.");
+      return;
+    }
+
     try {
-      const user = await signInWithEmailAndPassword(auth, email, password)
-      if (user) { onLogin?.() }
+      setIsLoading(true);
+      const cred = await signInWithEmailAndPassword(auth, e, p);
+      if (cred) onLogin?.();
     } catch (error: any) {
-      console.log(error)
-      Alert.alert('Error al iniciar sesión: ' + error.message);
+      console.log("auth error:", error?.code, error?.message);
+      const msg =
+        error?.code === "auth/invalid-email" ? "El correo no tiene un formato válido." :
+        error?.code === "auth/user-not-found" ? "No existe un usuario con ese correo." :
+        error?.code === "auth/wrong-password" ? "La contraseña es incorrecta." :
+        error?.code === "auth/invalid-credential" ? "Credenciales inválidas" :
+        error?.message;
+      Alert.alert("Error al iniciar sesión", msg);
+    } finally {
+      setIsLoading(false);
     }
   }
 
   const signUp = async () => {
+    const e = cleanEmail(email);
+    const p = password ?? "";
+
+    if (!isEmail(e)) {
+      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      return;
+    }
+    if (p.length < 6) {
+      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      return;
+    }
+
     try {
-      const user = await createUserWithEmailAndPassword(auth, email, password)
-      if (user) { onLogin?.() }
+      setIsLoading(true);
+      const cred = await createUserWithEmailAndPassword(auth, e, p);
+      if (cred) onLogin?.();
     } catch (error: any) {
-      console.log(error)
-      Alert.alert('Error al registrarse: ' + error.message);
+      console.log("signup error:", error?.code, error?.message);
+      const msg =
+        error?.code === "auth/email-already-in-use"
+          ? "Ese correo ya está registrado."
+          : error?.code === "auth/invalid-email"
+          ? "El correo no tiene un formato válido."
+          : "No pudimos registrar tu cuenta.";
+      Alert.alert("Error al registrarse", msg);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -66,11 +116,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   };
 
   const handleSignUp = () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
-      return;
-    }
-
     signUp();
   };
 

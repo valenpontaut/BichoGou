@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
@@ -21,9 +21,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
 
-  onAuthStateChanged(auth, (user) => {
-    if (!user) { onLogout?.() }
-  });
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!user) onLogout?.();
+    });
+    return () => unsub();
+  }, [onLogout]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth); // el listener de arriba hará onLogout cuando user==null
+    } catch (e: any) {
+      console.log('signOut error:', e?.code, e?.message);
+      Alert.alert('No se pudo cerrar sesión', 'Intentá de nuevo.');
+    }
+  };
 
   const handlePostCreated = (post: Post) => {
     console.log('Nueva publicación creada:', post);
@@ -38,7 +50,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
             <Text style={styles.title}>BichoGou</Text>
           </View>
           {onLogout && (
-            <TouchableOpacity onPress={() => signOut(auth)} style={styles.logoutButton}>
+            <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={24} color="#666" />
             </TouchableOpacity>
           )}
