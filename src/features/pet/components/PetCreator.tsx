@@ -40,9 +40,8 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
               selectedAppearance === pet.id && styles.selectedPet,
             ]}
           >
-            {/* Placeholder Visual de la Mascota */}
             <View style={styles.placeholderPet} />
-            {/* Texto de opción usando FONT_SIZE.T2 y color primario si está seleccionado */}
+            
             <Text 
               style={[
                 styles.petOptionText, 
