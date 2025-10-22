@@ -40,5 +40,6 @@ export {
   deleteDoc,
   doc,
   query,
+  onSnapshot,
   where
 } from "firebase/firestore";
