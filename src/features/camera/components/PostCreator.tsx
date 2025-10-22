@@ -28,10 +28,10 @@ interface PostCreatorProps {
   onClose: () => void;
 }
 
-export const PostCreator: React.FC<PostCreatorProps> = ({ 
-  onPostCreated, 
-  visible, 
-  onClose 
+export const PostCreator: React.FC<PostCreatorProps> = ({
+  onPostCreated,
+  visible,
+  onClose
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -77,7 +77,6 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
     (async () => {
       try {
         const docRef = await addExperience({
-          id: newPost.id,
           title: newPost.title,
           description: newPost.description,
           date: newPost.timestamp.toISOString(),
@@ -113,10 +112,10 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
             <Text style={styles.cancelText}>Cancelar</Text>
           </TouchableOpacity>
           <Text style={styles.title}>Nueva Publicación</Text>
-          <TouchableOpacity 
-            onPress={handleCreatePost} 
+          <TouchableOpacity
+            onPress={handleCreatePost}
             style={[
-              styles.publishButton, 
+              styles.publishButton,
               (!title.trim() || !imageUri) && styles.publishButtonDisabled
             ]}
             disabled={!title.trim() || !imageUri}
