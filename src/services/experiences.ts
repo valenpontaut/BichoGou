@@ -1,27 +1,53 @@
 import {
-  db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, onSnapshot
+  db,
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  where,
+  onSnapshot,
 } from "../lib/firebase";
 
-export type Experience = {
+export type ExperienceCore = {
   title: string;
   description: string;
-  date: string;   // ISO string (ej. "2025-10-22") o lo que uses
+  date: string;
   userId: string;
 };
 
+export type ExperienceDetails = {
+  location?: { name: string; lat: number; lng: number };
+  time?: string;
+  eventType?: "evento" | "actividad";
+  photos?: string[];
+  rating?: number;
+  scheduleText?: string;
+};
+
+export type Experience = ExperienceCore & ExperienceDetails;
 export type ExperienceDoc = Experience & { id: string };
 
 const experiencesCollection = collection(db, "experiences");
 
 export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]> => {
-  const q = userId ? query(experiencesCollection, where("userId", "==", userId)) : query(experiencesCollection);
-  const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...(d.data() as Experience) }));
+  const qRef = userId
+    ? query(experiencesCollection, where("userId", "==", userId))
+    : query(experiencesCollection);
+
+  const snap = await getDocs(qRef);
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) }));
 };
 
-export const addExperience = async (experience: Experience) => {
-  const docRef = await addDoc(experiencesCollection, { ...experience });
-  return docRef.id;
+export const addExperience = async (experience: ExperienceCore & ExperienceDetails): Promise<string> => {
+  const ref = await addDoc(experiencesCollection, {
+    ...experience,
+    photos: experience.photos ?? [],
+    rating: experience.rating ?? 0,
+  } as Experience);
+  return ref.id;
 };
 
 export const updateExperience = async (id: string, patch: Partial<Experience>) => {
@@ -35,6 +61,8 @@ export const deleteExperience = async (id: string) => {
 };
 
 export const subscribeExperiences = (userId: string, cb: (rows: ExperienceDoc[]) => void) => {
-  const q = query(experiencesCollection, where("userId", "==", userId));
-  return onSnapshot(q, (snap) => cb(snap.docs.map(d => ({ id: d.id, ...(d.data() as Experience) }))));
+  const qRef = query(experiencesCollection, where("userId", "==", userId));
+  return onSnapshot(qRef, (snap) =>
+    cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) })))
+  );
 };
