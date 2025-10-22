@@ -31,8 +31,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   };
 
   const truncateText = (text: string, maxLength: number = 120) => {
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength).trim() + '...';
+    // if (text.length <= maxLength) return text;
+    return text;
+    //return text.substring(0, maxLength).trim() + '...';
   };
 
   return (
