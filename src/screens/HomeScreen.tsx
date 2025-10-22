@@ -1,11 +1,9 @@
-  import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
-import { auth } from '../../FirebaseConfig';
-import { getAuth } from 'firebase/auth';
-import { ExperienceDoc, fetchExperiences } from '../services/experiences';
+import { auth, signOut, onAuthStateChanged } from '../../FirebaseConfig';
 
 interface Post {
   id: string;
@@ -19,39 +17,17 @@ interface HomeScreenProps {
   onLogout?: () => void;
 }
 
-const mapExperienceToPost = (experience: ExperienceDoc): Post => ({
-  id: experience.id,
-  title: experience.title,
-  description: experience.description,
-  imageUri: '', // Placeholder as ExperienceDoc does not have imageUri
-  timestamp: new Date(experience.date),
-});
-
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
-  
-  getAuth().onAuthStateChanged((user) => {
+
+  onAuthStateChanged(auth, (user) => {
     if (!user) { onLogout?.() }
   });
-  
-  const fetchAndSetPosts = async () => {
-    try {
-      const experiences = await fetchExperiences();
-      const mapped = experiences
-        .map(mapExperienceToPost)
-        .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-      setPosts(mapped);
-    } catch (error) {
-      console.error('Failed to load experiences:', error);
-    }
-  };
-  
-  fetchAndSetPosts();
 
   const handlePostCreated = (post: Post) => {
     console.log('Nueva publicación creada:', post);
-    fetchAndSetPosts();
+    setPosts(prevPosts => [post, ...prevPosts]);
   };
 
   return (
@@ -59,48 +35,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
       <View style={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>BichoGou 🐾</Text>
+            <Text style={styles.title}>BichoGou</Text>
           </View>
           {onLogout && (
-            <TouchableOpacity onPress={() => auth.signOut()} style={styles.logoutButton}>
+            <TouchableOpacity onPress={() => signOut(auth)} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={24} color="#666" />
             </TouchableOpacity>
           )}
         </View>
 
-          {/* Botón para crear publicación */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>📸 Crear Publicación</Text>
-            <Button 
-              title="Nueva Publicación con Foto" 
-              onPress={() => setShowPostCreator(true)}
-            />
-            {posts.length > 0 && (
-              <Text style={styles.postCount}>
-                {posts.length} publicación{posts.length !== 1 ? 'es' : ''} creada{posts.length !== 1 ? 's' : ''}
-              </Text>
-            )}
-          </View>
+        <View style={styles.section}>
+          <Text style={styles.welcomeText}>
+            Bienvenido a BichoGou, tu compañero de experiencias virtual 🐾
+          </Text>
+          <Text style={styles.infoText}>
+            Usa la navegación inferior para explorar las diferentes secciones de la app.
+          </Text>
+        </View>
 
-
-        {/* Lista de publicaciones recientes */}
-        {posts.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>📝 Tus Publicaciones</Text>
-            {posts.slice(0, 3).map((post) => (
-              <View key={post.id} style={styles.postItem}>
-                <Text style={styles.postTitle}>{post.title}</Text>
-                <Text style={styles.postDescription}>
-                  {post.description.substring(0, 100)}
-                  {post.description.length > 100 ? '...' : ''}
-                </Text>
-                <Text style={styles.postDate}>
-                  {post.timestamp.toLocaleDateString()}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
+        {/* Botón para crear publicación */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>📸 Crear Publicación</Text>
+          <Button 
+            title="Nueva Publicación con Foto" 
+            onPress={() => setShowPostCreator(true)}
+          />
+          {posts.length > 0 && (
+            <Text style={styles.postCount}>
+              {posts.length} publicación{posts.length !== 1 ? 'es' : ''} creada{posts.length !== 1 ? 's' : ''}
+            </Text>
+          )}
+        </View>
       </View>
 
       {/* Modal para crear publicaciones */}
@@ -134,10 +99,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: '#333',
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-  },
   logoutButton: {
     padding: 8,
   },
@@ -157,27 +118,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '500',
   },
-  postItem: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#e1e5e9',
-  },
-  postTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+  welcomeText: {
+    fontSize: 18,
     color: '#333',
-    marginBottom: 4,
+    marginBottom: 12,
+    textAlign: 'center',
+    fontWeight: '600',
   },
-  postDescription: {
-    fontSize: 14,
+  infoText: {
+    fontSize: 16,
     color: '#666',
-    marginBottom: 8,
-  },
-  postDate: {
-    fontSize: 12,
-    color: '#999',
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });
