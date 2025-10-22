@@ -1,23 +1,16 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { initializeAuth, getReactNativePersistence } from "firebase/auth";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeFirestore } from "firebase/firestore";
 
-// import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD5Nbp8YY6C_vvNHJHbxIv6SrqHHhHf6nw",
-  authDomain: "bichogou.firebaseapp.com",
-  projectId: "bichogou",
-  storageBucket: "bichogou.firebasestorage.app",
-  messagingSenderId: "935558687753",
-  appId: "1:935558687753:web:6e779e3563a9c627f75cd8",
-  measurementId: "G-482JEWL93L"
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
@@ -26,8 +19,6 @@ export const auth = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage)
 });
 // Initialize Firestore with options that make the web SDK work better on React Native.
-// This forces long polling and disables fetch streams which avoid WebChannel transport errors
-// seen on some React Native environments (see: WebChannelConnection RPC 'Write' stream errored).
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
