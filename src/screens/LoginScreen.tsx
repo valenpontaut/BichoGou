@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
+import { SignInScreen } from './SigninScreen';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -23,6 +24,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [singinin, setSigninin] = useState(false);
 
   const cleanEmail = (raw?: string) =>
     (raw ?? "")
@@ -63,37 +65,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
     }
   }
 
-  const signUp = async () => {
-    const e = cleanEmail(email);
-    const p = password ?? "";
-
-    if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
-      return;
-    }
-    if (p.length < 6) {
-      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      const cred = await createUserWithEmailAndPassword(auth, e, p);
-      if (cred) onLogin?.();
-    } catch (error: any) {
-      console.log("signup error:", error?.code, error?.message);
-      const msg =
-        error?.code === "auth/email-already-in-use"
-          ? "Ese correo ya está registrado."
-          : error?.code === "auth/invalid-email"
-          ? "El correo no tiene un formato válido."
-          : "No pudimos registrar tu cuenta.";
-      Alert.alert("Error al registrarse", msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Error', 'Por favor completa todos los campos');
@@ -116,8 +87,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   };
 
   const handleSignUp = () => {
-    signUp();
+    setSigninin(true)
   };
+
+  if (singinin) {
+    return (
+      <SignInScreen onSuccess={() => onLogin?.()} onReturn={() => setSigninin(false)} />
+    )
+  }
 
   return (
     <SafeAreaView style={styles.container}>
