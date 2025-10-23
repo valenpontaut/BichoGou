@@ -1,16 +1,20 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { PetCreator } from '../features/pet/components/PetCreator'; // Importamos el componente de lógica
+import { PetCreator } from '../features/pet/components/PetCreator'; // componente de lógica
 
-export const PetCreationScreen: React.FC = () => {
+interface PetCreationScreenProps {
+  onComplete?: () => void;
+}
+
+export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete }) => {
   // Función que se ejecutará al presionar el botón "Comenzar"
   const handleCreationComplete = (name: string, appearance: string) => {
     // ESTE ES EL PUNTO CLAVE DE INTEGRACIÓN CON FIREBASE Y NAVEGACIÓN
     console.log(`Mascota lista: ${name} (${appearance}).`);
-    
     // FUTURO: 
     // 1. Llamar a una función para guardar 'name' y 'appearance' en Firestore.
     // 2. Navegar a la pantalla principal (MainApp).
+    onComplete?.();
   };
 
   return (
@@ -56,6 +60,5 @@ const styles = StyleSheet.create({
   },
   creatorSection: {
     flex: 1,
-    // Aquí puedes poner un fondo si quieres separar visualmente el formulario
   },
 });

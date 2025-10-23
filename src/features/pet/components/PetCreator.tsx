@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme'; 
 
-interface PetCreatorProps {
+  interface PetCreatorProps {
   onCreationComplete: (name: string, appearance: string) => void;
 }
 
-// MOCK DE APARIENCIAS
+// Apariencias- TODO CAMBIARLAS POR LAS QUE CREO AGUS
 const PET_APPEARANCES = [
-  { id: 'dog', label: 'Perrito' }, 
-  { id: 'cat', label: 'Gatito' },
-  { id: 'bird', label: 'Pajarito' }, 
+  { id: 'Oso', label: 'Oso', image: require('../../../../assets/bichogou.png') },
+  { id: 'Sapo', label: 'Sapo', image: require('../../../../assets/bichogou.png') },
+  { id: 'Zorro', label: 'Zorro', image: require('../../../../assets/bichogou.png') },
 ];
 
 export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) => {
@@ -40,7 +40,7 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
               selectedAppearance === pet.id && styles.selectedPet,
             ]}
           >
-            <View style={styles.placeholderPet} />
+            <Image source={pet.image} style={styles.petImage} />
             
             <Text 
               style={[
@@ -58,7 +58,7 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
       <Text style={styles.label}>2. Dale un Nombre:</Text>
       <TextInput
         style={styles.input}
-        placeholder="Ej: Bicho, GuauGuau, Mishi"
+        placeholder="Ej: Bicho, Chispa, Osito"
         placeholderTextColor={COLORS.placeholder} 
         value={petName}
         onChangeText={setPetName}
@@ -124,14 +124,14 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary, 
     backgroundColor: COLORS.primaryLight, 
   },
-  placeholderPet: {
+  petImage: {
     width: 70,
     height: 70,
-    backgroundColor: COLORS.border,
     borderRadius: 35,
-    marginBottom: SPACING.sm, 
+    marginBottom: SPACING.sm,
     borderWidth: 2,
-    borderColor: COLORS.background, 
+    borderColor: COLORS.background,
+    resizeMode: 'cover',
   },
   // ESTILOS CLAVE DEL BOTÓN
   button: {

@@ -16,9 +16,10 @@ import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
 
 interface LoginScreenProps {
   onLogin?: () => void;
+  onSignUp?: () => void;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -48,7 +49,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
     try {
       setIsLoading(true);
       const cred = await signInWithEmailAndPassword(auth, e, p);
-      if (cred) onLogin?.();
+  if (cred) onLogin?.();
     } catch (error: any) {
       console.log("auth error:", error?.code, error?.message);
       const msg =
@@ -79,7 +80,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
     try {
       setIsLoading(true);
       const cred = await createUserWithEmailAndPassword(auth, e, p);
-      if (cred) onLogin?.();
+  if (cred) onSignUp?.();
     } catch (error: any) {
       console.log("signup error:", error?.code, error?.message);
       const msg =
