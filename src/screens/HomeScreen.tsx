@@ -106,6 +106,12 @@ const styles = StyleSheet.create({
   section: {
     marginBottom: 30,
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 30,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
