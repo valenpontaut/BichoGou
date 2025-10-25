@@ -29,6 +29,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<"reviews" | "photos">("reviews");
+
 
   // carrusel
   const flatRef = useRef<FlatList<string>>(null);
@@ -167,7 +169,6 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           {title}
         </Text>
 
-        {/* Chips horario / días */}
         <View style={styles.rowChips}>
           {row.time ? (
             <View style={styles.chip}>
@@ -196,6 +197,13 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           </View>
         ) : null}
 
+        {row.description && (
+          <>
+            <Text style={styles.sectionHeader}>Descripción</Text>
+            <Text style={styles.description}>{row.description}</Text>
+          </>
+        )}
+
         <View style={{ marginTop: 12 }}>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => { /* TODO: navegar a crear reseña */ }}>
             <Text style={styles.primaryBtnText}>Añadir reseña</Text>
@@ -206,6 +214,38 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
             <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Segmented: Reseñas | Fotos */}
+        <View style={styles.segmented}>
+          <TouchableOpacity
+            style={[styles.segment, tab === "reviews" && styles.segmentActive]}
+            onPress={() => setTab("reviews")}
+          >
+            <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
+              Reseñas
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.segment, tab === "photos" && styles.segmentActive]}
+            onPress={() => setTab("photos")}
+          >
+            <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
+              Fotos
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* TODO: contenido de cada tab (placeholder por ahora) */}
+        {tab === "reviews" ? (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>TODO: listar reseñas acá</Text>
+          </View>
+        ) : (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
+          </View>
+        )}
+
 
       </ScrollView>
     </View>
@@ -278,6 +318,44 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 8, color: "#666" },
   error: { color: "#cc0000" },
   backText: { color: "#2e67ff", fontSize: 16, fontWeight: "600" },
+
+  sectionHeader: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111",
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  description: {
+    fontSize: 16,
+    color: "#333",
+    lineHeight: 22,
+  },
+  segmented: {
+    flexDirection: "row",
+    backgroundColor: "#E6F0FF",
+    borderRadius: 999,
+    padding: 4,
+    marginTop: 18,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  segmentActive: { backgroundColor: "#2e67ff" },
+  segmentText: { fontSize: 16, fontWeight: "700", color: "#2e67ff" },
+  segmentTextActive: { color: "#fff" },
+  
+  placeholder: {
+    paddingVertical: 24,
+    alignItems: "center",
+  },
+  placeholderText: {
+    fontSize: 14,
+    color: "#666",
+  },
 });
 
 export default ExperienceDetails;
