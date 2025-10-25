@@ -90,13 +90,15 @@ export const Pet = ({ type = 'bear' }) => {
           const pct = Math.round(v * 100);
           return (
             <View key={key} style={styles.statRow}>
-              <Text style={styles.statLabel}>{key[0].toUpperCase() + key.slice(1)}</Text>
+              {/* Header: label and percent on the same line */}
+              <View style={styles.statHeader}>
+                <Text style={styles.statLabel}>{key[0].toUpperCase() + key.slice(1)}</Text>
+                <Text style={styles.percentInline}>{pct}%</Text>
+              </View>
 
               <View style={styles.progressBarBackground}>
                 <View style={[styles.progressBarFill, { width: `${pct}%` }]} />
               </View>
-
-              <Text style={styles.percent}>{pct}%</Text>
             </View>
           );
         })}
@@ -130,10 +132,10 @@ const styles = StyleSheet.create({
   },
   level: {
     color: COLORS.textSecondary,
-    marginTop: SPACING.xs,
+    marginTop: SPACING.sm,
   },
   xp: {
-    color: COLORS.placeholder,
+    color: COLORS.primary,
   },
   statsSection: {
     marginTop: SPACING.md,
@@ -146,26 +148,37 @@ const styles = StyleSheet.create({
   statRow: {
     marginBottom: SPACING.lg,
   },
+  statHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
   statLabel: {
     fontSize: FONT_SIZE.T3,
-    marginBottom: SPACING.xs,
+    marginBottom: SPACING.sm,
   },
   progressBarBackground: {
     width: '100%',
     height: SPACING.sm,
     borderRadius: SPACING.sm,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.bar,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
     backgroundColor: COLORS.textPrimary,
-    borderRadius: SPACING.sm,
+    borderRadius: SPACING.xl,
   },
   percent: {
     fontSize: FONT_SIZE.T3,
     color: '#777',
-    marginTop: SPACING.xs,
+    marginTop: SPACING.sm,
+  },
+  percentInline: {
+    fontSize: FONT_SIZE.T3,
+    color: '#777',
   },
   happinessCard: {
     width: '100%',
@@ -183,10 +196,10 @@ const styles = StyleSheet.create({
   happinessLabel: {
     fontSize: FONT_SIZE.T2,
     fontWeight: '600',
-    marginBottom: SPACING.xs,
+    marginBottom: SPACING.sm,
   },
   happinessRow: {
-    width: '100%',
+    width: '80%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

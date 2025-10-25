@@ -79,7 +79,6 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
       <TextInput
         style={styles.input}
         placeholder="Ej: Bicho, Chispa, Osito"
-        placeholderTextColor={COLORS.placeholder} 
         value={petName}
         onChangeText={setPetName}
         maxLength={15}
@@ -102,16 +101,16 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.T2, 
     fontWeight: '600',
     marginTop: SPACING.md, 
-    marginBottom: SPACING.xs, 
+    marginBottom: SPACING.sm, 
     color: COLORS.textPrimary, 
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.border, 
-    padding: SPACING.md - SPACING.xs, 
+    borderColor: COLORS.background, 
+    padding: SPACING.lg - SPACING.sm, 
     borderRadius: SPACING.sm,
     fontSize: FONT_SIZE.T2, 
-    backgroundColor: COLORS.background, 
+    backgroundColor: COLORS.surface, 
     marginBottom: SPACING.md, 
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -129,7 +128,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.sm, 
     borderRadius: SPACING.md,
-    borderWidth: SPACING.xs,
+    borderWidth: SPACING.sm,
     borderColor: 'transparent',
   },
   petOptionText: {
@@ -138,12 +137,14 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary
   },
   activePetOptionText: {
-    color: COLORS.primary, // Color de texto primario si está seleccionado
+    color: COLORS.textPrimary, // Color de texto primario si está seleccionado
   },
   selectedPet: {
-    borderColor: COLORS.primary, 
-    backgroundColor: COLORS.primaryLight, 
+    borderColor: COLORS.primary,      // Azul del logo
+    backgroundColor: COLORS.surface,  // Blanco, para buen contraste
+    borderWidth: 4,                 //
   },
+
   petImage: {
     width: 70,
     height: 70,
@@ -161,13 +162,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: SPACING.xl, 
     shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: SPACING.xs },
+    shadowOffset: { width: 0, height: SPACING.sm },
     shadowOpacity: 0.3,
-    shadowRadius: SPACING.xs,
-    elevation: SPACING.xs,
+    shadowRadius: SPACING.sm,
+    elevation: SPACING.sm,
   },
   buttonText: {
-    color: COLORS.background,
+    color: COLORS.surface,
     fontSize: FONT_SIZE.T1, 
     fontWeight: 'bold', 
   },

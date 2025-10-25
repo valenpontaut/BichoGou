@@ -42,7 +42,7 @@ export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) =>
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
   content: {
     flex: 1,
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   petSection: {
     flex: 1,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.background,
     borderRadius: SPACING.lg,
     overflow: 'hidden',
   },
@@ -75,13 +75,13 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   selectorButton: {
-    backgroundColor: COLORS.border,
+    backgroundColor: COLORS.primary,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: SPACING.sm,
   },
   activeButton: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.primary,
   },
   selectorText: {
     fontSize: FONT_SIZE.T2, 
