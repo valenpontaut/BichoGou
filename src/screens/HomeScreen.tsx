@@ -79,6 +79,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           )}
         </View>
       </View>
+      <PostCreator
+        visible={showPostCreator}
+        onClose={() => setShowPostCreator(false)}
+        onPostCreated={handlePostCreated}
+      />
     </View>
   );
 };
