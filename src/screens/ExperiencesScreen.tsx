@@ -3,6 +3,10 @@ import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl } f
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 import { ExperienceCard, ExperienceCardProps } from '../shared/components';
 
+type Props = {
+  onOpenDetails?: (id: string) => void;
+};
+
 const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => ({
   id: experience.id,
   title: experience.title,
@@ -12,7 +16,7 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   userId: experience.userId,
 });
 
-export const ExperiencesScreen: React.FC = () => {
+export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [experiences, setExperiences] = useState<ExperienceCardProps[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -39,8 +43,7 @@ export const ExperiencesScreen: React.FC = () => {
   };
 
   const handleCardPress = (id: string) => {
-    console.log('Experience pressed:', id);
-    // TODO: Navegar a detalle de la experiencia
+    onOpenDetails?.(id);
   };
 
   useEffect(() => {
