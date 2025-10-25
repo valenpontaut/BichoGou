@@ -8,9 +8,9 @@ import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
 
 // Apariencias- TODO CAMBIARLAS POR LAS QUE CREO AGUS
 const PET_APPEARANCES = [
-  { id: 'Oso', label: 'Oso', image: require('../../../../assets/bichogou.png') },
-  { id: 'Sapo', label: 'Sapo', image: require('../../../../assets/bichogou.png') },
-  { id: 'Zorro', label: 'Zorro', image: require('../../../../assets/bichogou.png') },
+  { id: 'Oso', label: 'Oso', image: require('../../../../assets/osito/default_1.png') },
+  { id: 'Sapo', label: 'Sapo', image: require('../../../../assets/sapito/default_1.png') },
+  { id: 'Zorro', label: 'Zorro', image: require('../../../../assets/zorrito/default_1.png') },
 ];
 
 export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) => {
@@ -88,8 +88,8 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: COLORS.border, 
-    padding: SPACING.md - 4, 
-    borderRadius: 8,
+    padding: SPACING.md - SPACING.xs, 
+    borderRadius: SPACING.sm,
     fontSize: FONT_SIZE.T2, 
     backgroundColor: COLORS.background, 
     marginBottom: SPACING.md, 
@@ -108,8 +108,8 @@ const styles = StyleSheet.create({
   petOption: {
     alignItems: 'center',
     padding: SPACING.sm, 
-    borderRadius: 12,
-    borderWidth: 2,
+    borderRadius: SPACING.md,
+    borderWidth: SPACING.xs,
     borderColor: 'transparent',
   },
   petOptionText: {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   petImage: {
     width: 70,
     height: 70,
-    borderRadius: 35,
+    borderRadius: SPACING.xl,
     marginBottom: SPACING.sm,
     borderWidth: 2,
     borderColor: COLORS.background,
@@ -137,14 +137,14 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: COLORS.primary,
     padding: SPACING.md + 2, 
-    borderRadius: 10,
+    borderRadius: SPACING.md,
     alignItems: 'center',
     marginTop: SPACING.xl, 
     shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: SPACING.xs },
     shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 5,
+    shadowRadius: SPACING.xs,
+    elevation: SPACING.xs,
   },
   buttonText: {
     color: COLORS.background,

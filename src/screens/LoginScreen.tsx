@@ -224,12 +224,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              ¿No tienes cuenta?{' '}
+            <Text style={styles.footerText}>¿No tienes cuenta?</Text>
               <TouchableOpacity onPress={handleSignUp}>
                 <Text style={styles.signUpText}>Regístrate</Text>
               </TouchableOpacity>
-            </Text>
           </View>
         </View>
       </KeyboardAvoidingView>

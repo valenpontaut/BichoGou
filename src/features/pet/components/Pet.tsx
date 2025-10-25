@@ -1,198 +1,121 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withSequence,
-  withTiming,
-  runOnJS,
-} from 'react-native-reanimated';
-import { usePetState } from '../hooks/usePetState';
-import { PetVisual } from './PetVisual';
+// src/features/pet/components/Pet.tsx
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { PetVisual } from './PetVisual'; // 🧸 tu osito animado
+import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
 
-export const Pet: React.FC = () => {
-  const { petState, currentAction, handleTap, handleLongPress } = usePetState();
-  
-  const scale = useSharedValue(1);
-  const rotation = useSharedValue(0);
-  const feedbackOpacity = useSharedValue(0);
+export type PetType = 'bear' | 'fox' | 'frog';
 
-  // Animación cuando se hace tap
-  useEffect(() => {
-    if (currentAction === 'tap') {
-      scale.value = withSequence(
-        withSpring(1.2, { damping: 2 }),
-        withSpring(1, { damping: 8 })
-      );
-      
-      rotation.value = withSequence(
-        withTiming(-10, { duration: 100 }),
-        withTiming(10, { duration: 100 }),
-        withTiming(0, { duration: 100 })
-      );
+type PetProps = {
+  type?: PetType; // puede venir o no
+};
 
-      // Mostrar feedback
-      feedbackOpacity.value = withSequence(
-        withTiming(1, { duration: 200 }),
-        withTiming(0, { duration: 800 })
-      );
-    }
-  }, [currentAction]);
 
-  // Animación cuando se hace long press
-  useEffect(() => {
-    if (currentAction === 'longPress') {
-      scale.value = withSequence(
-        withSpring(1.4, { damping: 2 }),
-        withSpring(1, { damping: 5 })
-      );
-
-      // Mostrar feedback
-      feedbackOpacity.value = withSequence(
-        withTiming(1, { duration: 200 }),
-        withTiming(0, { duration: 1500 })
-      );
-    }
-  }, [currentAction]);
-
-  // Gesto de tap
-  const tapGesture = Gesture.Tap()
-    .onEnd(() => {
-      runOnJS(handleTap)();
-    });
-
-  // Gesto de long press
-  const longPressGesture = Gesture.LongPress()
-    .minDuration(500)
-    .onEnd(() => {
-      runOnJS(handleLongPress)();
-    });
-
-  // Combinar gestos
-  const composedGesture = Gesture.Exclusive(longPressGesture, tapGesture);
-
-  // Estilo animado para el feedback
-  const feedbackStyle = useAnimatedStyle(() => ({
-    opacity: feedbackOpacity.value,
-  }));
-
-  // Obtener el texto de feedback según la acción
-  const getFeedbackText = () => {
-    if (currentAction === 'tap') return '❤️ ¡Me gusta!';
-    if (currentAction === 'longPress') return '🎉 ¡Woohoo!';
-    return '';
+export const Pet = ({ type = 'bear' }) => {
+  const pet = {
+    name: 'Chispa',
+    level: 3,
+    xp: 1200,
+    stats: {
+      aburrimiento: 0.2,
+      cansancio: 0.5,
+      hambre: 0.8,
+      sed: 0.1,
+    },
   };
 
   return (
-    <View style={styles.container}>
-      {/* Estadísticas */}
-      <View style={styles.statsContainer}>
-        <View style={styles.statBar}>
-          <Text style={styles.statLabel}>😊 Felicidad</Text>
-          <View style={styles.barBackground}>
-            <View style={[styles.barFill, { width: `${petState.happiness}%` }]} />
-          </View>
-          <Text style={styles.statValue}>{petState.happiness}%</Text>
-        </View>
-        
-        <View style={styles.statBar}>
-          <Text style={styles.statLabel}>⚡ Energía</Text>
-          <View style={styles.barBackground}>
-            <View style={[styles.barFill, { width: `${petState.energy}%`, backgroundColor: '#FFD700' }]} />
-          </View>
-          <Text style={styles.statValue}>{petState.energy}%</Text>
-        </View>
+    <ScrollView style={styles.container}>
+      {/* animacionnn */}
+      <View style={styles.avatarSection}>
+        <PetVisual type={type as PetType}  />
+        <Text style={styles.name}>{pet.name}</Text>
+        <Text style={styles.level}>Nivel {pet.level}</Text>
+        <Text style={styles.xp}>{pet.xp} XP</Text>
       </View>
 
-      {/* Mascota con gestos */}
-      <GestureDetector gesture={composedGesture}>
-        <View style={styles.petContainer}>
-          <PetVisual mood={petState.mood} scale={scale} rotation={rotation} />
-          
-          {/* Feedback visual */}
-          <Animated.View style={[styles.feedback, feedbackStyle]}>
-            <Text style={styles.feedbackText}>{getFeedbackText()}</Text>
-          </Animated.View>
-        </View>
-      </GestureDetector>
+      <View style={styles.statsSection}>
+        <Text style={styles.sectionTitle}>Necesidades</Text>
+        {Object.entries(pet.stats).map(([key, value]) => (
+          <View key={key} style={styles.statRow}>
+            <Text style={styles.statLabel}>
+              {key[0].toUpperCase() + key.slice(1)}
+            </Text>
 
-      {/* Instrucciones */}
-      <View style={styles.instructions}>
-        <Text style={styles.instructionText}>👆 Tap para jugar</Text>
-        <Text style={styles.instructionText}>👆 Mantén presionado para acariciar</Text>
+            <View style={styles.progressBarBackground}>
+              <View
+                style={[styles.progressBarFill, { width: `${value * 100}%` }]}
+              />
+            </View>
+
+            <Text style={styles.percent}>{Math.round(value * 100)}%</Text>
+          </View>
+        ))}
       </View>
-    </View>
+    </ScrollView>
   );
 };
+
+export default Pet;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F8FF',
+    backgroundColor: COLORS.background,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.xl,
+  },
+  header: {
+    fontSize: FONT_SIZE.T1,
+    fontWeight: '600',
+    marginBottom: SPACING.lg,
+  },
+  avatarSection: {
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
+    marginBottom: SPACING.xl,
   },
-  statsContainer: {
-    width: '100%',
-    maxWidth: 350,
-    marginBottom: 40,
+  name: {
+    fontSize: FONT_SIZE.H2,
+    fontWeight: '600',
+    marginTop: SPACING.md,
   },
-  statBar: {
-    marginBottom: 15,
+  level: {
+    color: COLORS.textSecondary,
+    marginTop: SPACING.xs,
+  },
+  xp: {
+    color: COLORS.placeholder,
+  },
+  statsSection: {
+    marginTop: SPACING.md,
+  },
+  sectionTitle: {
+    fontSize: FONT_SIZE.T2,
+    fontWeight: '600',
+    marginBottom: SPACING.md,
+  },
+  statRow: {
+    marginBottom: SPACING.lg,
   },
   statLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 5,
-    color: '#333',
+    fontSize: FONT_SIZE.T3,
+    marginBottom: SPACING.xs,
   },
-  barBackground: {
+  progressBarBackground: {
     width: '100%',
-    height: 20,
-    backgroundColor: '#E0E0E0',
-    borderRadius: 10,
+    height: SPACING.sm,
+    borderRadius: SPACING.sm,
+    backgroundColor: COLORS.primaryLight,
     overflow: 'hidden',
   },
-  barFill: {
+  progressBarFill: {
     height: '100%',
-    backgroundColor: '#FF69B4',
-    borderRadius: 10,
+    backgroundColor: COLORS.textPrimary,
+    borderRadius: SPACING.sm,
   },
-  statValue: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
-    textAlign: 'right',
-  },
-  petContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 40,
-  },
-  feedback: {
-    position: 'absolute',
-    top: -40,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  feedbackText: {
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  instructions: {
-    marginTop: 40,
-    alignItems: 'center',
-  },
-  instructionText: {
-    fontSize: 14,
-    color: '#666',
-    marginVertical: 5,
+  percent: {
+    fontSize: FONT_SIZE.T3,
+    color: '#777',
+    marginTop: SPACING.xs,
   },
 });
-

@@ -11,7 +11,7 @@ export const COLORS = {
   // Colores Primarios 
   primary: '#44B0F7',       // Botón principal
   primaryLight: '#E6F4FF',  // Fondo de selección activa (Azul muy claro)
-  
+
   // Colores Neutros
   background: '#FFFFFF',    // Fondo general de la pantalla
   textPrimary: '#000000',   // Títulos y etiquetas principales
@@ -49,4 +49,5 @@ export const SPACING = {
   md: 16, // Espaciado estándar entre elementos
   lg: 24,
   xl: 32,
+  xxl: 64,
 };
