@@ -7,10 +7,27 @@ import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
 }
 
 // Usar los mismos ids que PetVisual/ PetType: 'bear' | 'fox' | 'frog'
+// Añadimos `selectedImage` para mostrar una pose alternativa cuando la opción está seleccionada
 const PET_APPEARANCES = [
-  { id: 'bear', label: 'Oso', image: require('../../../../assets/osito/default_1.png') },
-  { id: 'frog', label: 'Sapo', image: require('../../../../assets/sapito/default_1.png') },
-  { id: 'fox', label: 'Zorro', image: require('../../../../assets/zorrito/default_1.png') },
+  {
+    id: 'bear',
+    label: 'Oso',
+    image: require('../../../../assets/osito/default_1.png'),
+    selectedImage: require('../../../../assets/osito/default_hi_talk.png'),
+  },
+  {
+    id: 'frog',
+    label: 'Sapo',
+    image: require('../../../../assets/sapito/default_1.png'),
+    selectedImage: require('../../../../assets/sapito/default_3_eat.png'),
+  },
+  {
+    id: 'fox',
+    label: 'Zorro',
+    image: require('../../../../assets/zorrito/default_1.png'),
+    // el repo tiene varias variantes para zorrito; usamos "center_dance" como alternativa visible
+    selectedImage: require('../../../../assets/zorrito/default_center_dance.png'),
+  },
 ];
 
 export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) => {
@@ -40,7 +57,10 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
               selectedAppearance === pet.id && styles.selectedPet,
             ]}
           >
-            <Image source={pet.image} style={styles.petImage} />
+            <Image
+              source={selectedAppearance === pet.id && pet.selectedImage ? pet.selectedImage : pet.image}
+              style={styles.petImage}
+            />
             
             <Text 
               style={[

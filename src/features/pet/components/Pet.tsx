@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { PetVisual } from './PetVisual'; // 🧸 tu osito animado
 import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
@@ -20,7 +20,7 @@ export const Pet = ({ type = 'bear' }) => {
   const petType = pet?.type ?? (type as PetType);
 
   // Build an initial PetState from stored pet values (Firestore may store happiness/energy/mood)
-  const initialState = {
+  const initialState = React.useMemo(() => ({
     mood: (pet?.mood as any) ?? 'neutral',
     happiness: typeof pet?.happiness === 'number'
       ? pet!.happiness!
@@ -32,9 +32,9 @@ export const Pet = ({ type = 'bear' }) => {
       : pet?.stats && typeof pet.stats.cansancio === 'number'
       ? Math.round((1 - pet.stats.cansancio) * 100)
       : 100,
-  };
+  }), [pet?.mood, pet?.happiness, pet?.energy, pet?.stats]);
 
-  const { petState } = usePetState(initialState);
+  const { petState, handleTap, handleLongPress, currentAction, startIncreasingHappiness, stopIncreasingHappiness } = usePetState(initialState);
 
   const displayName = pet?.name ?? 'BichoGou';
   const displayLevel = pet?.level ?? 1;
@@ -42,8 +42,8 @@ export const Pet = ({ type = 'bear' }) => {
 
   // Map the older stats object to label/value pairs for display (fallbacks)
   const needs = pet?.stats ?? {
-    aburrimiento: Math.round((100 - petState.happiness) / 100 * 1) /* 0-1 */, 
-    cansancio: Math.round((100 - petState.energy) / 100 * 1),
+    aburrimiento: (100 - petState.happiness) / 100,
+    cansancio: (100 - petState.energy) / 100,
     hambre: 0,
     sed: 0,
   };
@@ -52,10 +52,34 @@ export const Pet = ({ type = 'bear' }) => {
     <ScrollView style={styles.container}>
       {/* animacion */}
       <View style={styles.avatarSection}>
-        <PetVisual type={petType as PetType} />
+        <Pressable
+          onPress={handleTap}
+          onLongPress={handleLongPress}
+          onPressIn={() => startIncreasingHappiness(2, 200)}
+          onPressOut={() => stopIncreasingHappiness()}
+        >
+          <PetVisual
+            type={petType as PetType}
+            mood={petState.mood}
+            happiness={petState.happiness}
+            energy={petState.energy}
+            currentAction={currentAction}
+          />
+        </Pressable>
         <Text style={styles.name}>{displayName}</Text>
         <Text style={styles.level}>Nivel {displayLevel}</Text>
         <Text style={styles.xp}>{displayXp} XP</Text>
+
+        {/* Felicidad como tarjeta separada (fuera de Necesidades) */}
+        <View style={styles.happinessCard}>
+          <Text style={styles.happinessLabel}>Felicidad</Text>
+          <View style={styles.happinessRow}>
+            <View style={styles.progressBarBackground}>
+              <View style={[styles.progressBarFill, { width: `${Math.round(petState.happiness)}%` }]} />
+            </View>
+            <Text style={styles.percent}>{Math.round(petState.happiness)}%</Text>
+          </View>
+        </View>
       </View>
 
       <View style={styles.statsSection}>
@@ -142,5 +166,29 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.T3,
     color: '#777',
     marginTop: SPACING.xs,
+  },
+  happinessCard: {
+    width: '100%',
+    backgroundColor: '#FFF',
+    borderRadius: SPACING.md,
+    padding: SPACING.md,
+    marginTop: SPACING.md,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
+    alignItems: 'center',
+  },
+  happinessLabel: {
+    fontSize: FONT_SIZE.T2,
+    fontWeight: '600',
+    marginBottom: SPACING.xs,
+  },
+  happinessRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 });

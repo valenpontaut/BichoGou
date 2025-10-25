@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Image, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { Image, View, StyleSheet, Dimensions, ImageSourcePropType, Animated, Easing } from 'react-native';
+import { PetMood, PetAction } from '../types/pet.types';
 
 const { width } = Dimensions.get('window');
 const PET_SIZE = width * 0.6;
@@ -47,11 +48,19 @@ const animations: Record<'bear' | 'fox' | 'frog', Animation> = {
 
 type PetVisualProps = {
   type: 'bear' | 'fox'  | 'frog';
+  mood?: PetMood;
+  happiness?: number;
+  energy?: number;
+  currentAction?: PetAction;
 };
 
-export const PetVisual: React.FC<PetVisualProps>  = ({ type }) => {
+export const PetVisual: React.FC<PetVisualProps>  = ({ type, mood, happiness = 50, energy, currentAction }) => {
   const animation = animations[type];
   const [frameIndex, setFrameIndex] = useState(0);
+
+  // Animated values
+  const translateY = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const frameDuration = 1000 / animation.frameRate;
@@ -60,16 +69,68 @@ export const PetVisual: React.FC<PetVisualProps>  = ({ type }) => {
     }, frameDuration);
 
     return () => clearInterval(interval);
-  }, [type,animation]);
+  }, [type, animation]);
 
-  const currentFrame = animation.frames[frameIndex];
+  // When happiness changes, give the pet a subtle lift proportional to happiness
+  useEffect(() => {
+    // map happiness (0..100) to lift (-10 .. -25 px), happier => more lift
+    const lift = -Math.min(20, Math.max(0, (happiness - 40) / 3));
+    Animated.timing(translateY, {
+      toValue: lift,
+      duration: 500,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [happiness, translateY]);
+
+  // React to immediate interactions (tap / longPress)
+  useEffect(() => {
+    if (currentAction === 'tap') {
+      // quick pop up + scale
+      Animated.parallel([
+        Animated.sequence([
+          Animated.timing(translateY, { toValue: -18, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(translateY, { toValue: 0, duration: 300, easing: Easing.bounce, useNativeDriver: true }),
+        ]),
+        Animated.sequence([
+          Animated.timing(scaleAnim, { toValue: 1.12, duration: 120, useNativeDriver: true }),
+          Animated.timing(scaleAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
+        ])
+      ]).start();
+    } else if (currentAction === 'longPress') {
+      // squash then release
+      Animated.sequence([
+        Animated.timing(scaleAnim, { toValue: 0.9, duration: 160, useNativeDriver: true }),
+        Animated.timing(scaleAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [currentAction, translateY, scaleAnim]);
+
+  // Choose an override frame when user interacts or pet is happy.
+  // Use safe indices: prefer a dedicated "interaction" frame when available,
+  // otherwise show the next frame in the animation sequence.
+  let overrideFrameIndex: number | null = null;
+  const lastIndex = animation.frames.length - 1;
+  const interactionIndex = Math.min(3, lastIndex); // prefer index 3 if available
+  if (currentAction === 'tap') {
+    // show a different frame on tap: prefer interactionIndex, otherwise next frame
+    overrideFrameIndex = interactionIndex ?? ((frameIndex + 1) % animation.frames.length);
+  } else if (currentAction === 'longPress') {
+    overrideFrameIndex = lastIndex;
+  } else if (mood === 'happy' || happiness > 80) {
+    overrideFrameIndex = interactionIndex;
+  }
+
+  const currentFrame = animation.frames[overrideFrameIndex ?? frameIndex];
+
+  const AnimatedImage = Animated.createAnimatedComponent(Image);
 
   return (
     <View style={styles.container}>
       {currentFrame && (
-        <Image
+        <AnimatedImage
           source={currentFrame}
-          style={styles.image}
+          style={[styles.image, { transform: [{ translateY }, { scale: scaleAnim }] }]}
           resizeMode="contain"
         />
       )}
