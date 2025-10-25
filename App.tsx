@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { PetProvider } from './src/features/pet/context/PetContext';
 import { StatusBar } from 'expo-status-bar';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { MainApp } from './src/navigation/MainApp';
@@ -27,7 +28,7 @@ function App() {
           />
         );
       case 'MainApp':
-        return <MainApp onLogout={() => setCurrentScreen('Login')} />;
+        return <MainApp onLogout={() => setCurrentScreen('Login')} onRequestPetCreation={() => setCurrentScreen('PetCreation')} />;
       default:
         return (
           <LoginScreen
@@ -40,8 +41,10 @@ function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {renderScreen()}
-      <StatusBar style="auto" />
+      <PetProvider>
+        {renderScreen()}
+        <StatusBar style="auto" />
+      </PetProvider>
     </GestureHandlerRootView>
   );
 }

@@ -1,49 +1,39 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Pet } from '../features/pet';
 import { COLORS, FONT_SIZE, SPACING } from '../styles/theme';
+import { usePet } from '../features/pet/context/PetContext';
+import { useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
-export const PetScreen: React.FC = () => {
-  const [petType, setPetType] = useState<'bear' | 'fox' | 'frog'>('bear');
+type PetScreenProps = {
+  onRequestPetCreation?: () => void;
+};
+
+export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) => {
+  const { pet } = usePet();
+
+  const petType = pet?.type ?? null;
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.selectorRow}>
-          <TouchableOpacity
-            style={[
-              styles.selectorButton,
-              petType === 'bear' && styles.activeButton,
-            ]}
-            onPress={() => setPetType('bear')}
-          >
-            <Text style={styles.selectorText}>Oso</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.selectorButton,
-              petType === 'fox' && styles.activeButton,
-            ]}
-            onPress={() => setPetType('fox')}
-          >
-            <Text style={styles.selectorText}>Zorro</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.selectorButton,
-              petType === 'frog' && styles.activeButton,
-            ]}
-            onPress={() => setPetType('frog')}
-          >
-            <Text style={styles.selectorText}>Sapo</Text>
-          </TouchableOpacity>
-
-        </View>
-        
-        <View style={styles.petSection}>
-          <Pet type={petType} />
-        </View>
+        {!petType ? (
+          <View style={{ padding: SPACING.lg, alignItems: 'center' }}>
+            <Text style={[styles.title, { marginBottom: SPACING.md }]}>Aún no tenés una mascota</Text>
+            <Text style={styles.subtitle}>Crea tu BichoGou para verlo aquí.</Text>
+            <TouchableOpacity
+              style={[styles.selectorButton, { marginTop: SPACING.lg }]}
+              onPress={() => onRequestPetCreation?.()}
+            >
+              <Text style={styles.selectorText}>Crear Mascota</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.petSection}>
+            <Pet type={petType} />
+          </View>
+        )}
       </View>
     </View>
   );

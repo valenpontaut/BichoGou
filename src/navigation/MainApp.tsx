@@ -5,13 +5,14 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 
-type MainScreen = 'Home' | 'Experiences'| 'Pet' ;
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' ;
 
 interface MainAppProps {
   onLogout?: () => void;
+  onRequestPetCreation?: () => void;
 }
 
-export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
+export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Home');
 
   const renderScreen = () => {
@@ -19,7 +20,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
       case 'Home':
         return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
-        return <PetScreen />;
+          return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
       case 'Experiences':
         return <ExperiencesScreen />;
       default:

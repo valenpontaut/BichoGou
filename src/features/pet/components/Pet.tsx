@@ -3,6 +3,8 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { PetVisual } from './PetVisual'; // 🧸 tu osito animado
 import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
+import { usePet } from '../context/PetContext';
+import { usePetState } from '../hooks/usePetState';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -12,45 +14,68 @@ type PetProps = {
 
 
 export const Pet = ({ type = 'bear' }) => {
-  const pet = {
-    name: 'Chispa',
-    level: 3,
-    xp: 1200,
-    stats: {
-      aburrimiento: 0.2,
-      cansancio: 0.5,
-      hambre: 0.8,
-      sed: 0.1,
-    },
+  const { pet } = usePet();
+
+  // Determine the visual type to show (prop fallback to context)
+  const petType = pet?.type ?? (type as PetType);
+
+  // Build an initial PetState from stored pet values (Firestore may store happiness/energy/mood)
+  const initialState = {
+    mood: (pet?.mood as any) ?? 'neutral',
+    happiness: typeof pet?.happiness === 'number'
+      ? pet!.happiness!
+      : pet?.stats && typeof pet.stats.aburrimiento === 'number'
+      ? Math.round((1 - pet.stats.aburrimiento) * 100)
+      : 50,
+    energy: typeof pet?.energy === 'number'
+      ? pet!.energy!
+      : pet?.stats && typeof pet.stats.cansancio === 'number'
+      ? Math.round((1 - pet.stats.cansancio) * 100)
+      : 100,
+  };
+
+  const { petState } = usePetState(initialState);
+
+  const displayName = pet?.name ?? 'BichoGou';
+  const displayLevel = pet?.level ?? 1;
+  const displayXp = pet?.xp ?? 0;
+
+  // Map the older stats object to label/value pairs for display (fallbacks)
+  const needs = pet?.stats ?? {
+    aburrimiento: Math.round((100 - petState.happiness) / 100 * 1) /* 0-1 */, 
+    cansancio: Math.round((100 - petState.energy) / 100 * 1),
+    hambre: 0,
+    sed: 0,
   };
 
   return (
     <ScrollView style={styles.container}>
-      {/* animacionnn */}
+      {/* animacion */}
       <View style={styles.avatarSection}>
-        <PetVisual type={type as PetType}  />
-        <Text style={styles.name}>{pet.name}</Text>
-        <Text style={styles.level}>Nivel {pet.level}</Text>
-        <Text style={styles.xp}>{pet.xp} XP</Text>
+        <PetVisual type={petType as PetType} />
+        <Text style={styles.name}>{displayName}</Text>
+        <Text style={styles.level}>Nivel {displayLevel}</Text>
+        <Text style={styles.xp}>{displayXp} XP</Text>
       </View>
 
       <View style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Necesidades</Text>
-        {Object.entries(pet.stats).map(([key, value]) => (
-          <View key={key} style={styles.statRow}>
-            <Text style={styles.statLabel}>
-              {key[0].toUpperCase() + key.slice(1)}
-            </Text>
+        {Object.entries(needs).map(([key, value]) => {
+          // ensure value is a 0-1 number
+          const v = typeof value === 'number' ? value : 0;
+          const pct = Math.round(v * 100);
+          return (
+            <View key={key} style={styles.statRow}>
+              <Text style={styles.statLabel}>{key[0].toUpperCase() + key.slice(1)}</Text>
 
-            <View style={styles.progressBarBackground}>
-              <View
-                style={[styles.progressBarFill, { width: `${value * 100}%` }]}
-              />
+              <View style={styles.progressBarBackground}>
+                <View style={[styles.progressBarFill, { width: `${pct}%` }]} />
+              </View>
+
+              <Text style={styles.percent}>{pct}%</Text>
             </View>
-
-            <Text style={styles.percent}>{Math.round(value * 100)}%</Text>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </ScrollView>
   );

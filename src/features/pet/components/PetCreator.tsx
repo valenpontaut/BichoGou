@@ -6,11 +6,11 @@ import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
   onCreationComplete: (name: string, appearance: string) => void;
 }
 
-// Apariencias- TODO CAMBIARLAS POR LAS QUE CREO AGUS
+// Usar los mismos ids que PetVisual/ PetType: 'bear' | 'fox' | 'frog'
 const PET_APPEARANCES = [
-  { id: 'Oso', label: 'Oso', image: require('../../../../assets/osito/default_1.png') },
-  { id: 'Sapo', label: 'Sapo', image: require('../../../../assets/sapito/default_1.png') },
-  { id: 'Zorro', label: 'Zorro', image: require('../../../../assets/zorrito/default_1.png') },
+  { id: 'bear', label: 'Oso', image: require('../../../../assets/osito/default_1.png') },
+  { id: 'frog', label: 'Sapo', image: require('../../../../assets/sapito/default_1.png') },
+  { id: 'fox', label: 'Zorro', image: require('../../../../assets/zorrito/default_1.png') },
 ];
 
 export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) => {
