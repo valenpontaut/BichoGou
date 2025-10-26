@@ -6,13 +6,14 @@ import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
 
-type MainScreen = 'Home' | 'Experiences' | 'Pet' | 'ExperienceDetails';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'ExperienceDetails';
 
 interface MainAppProps {
   onLogout?: () => void;
+  onRequestPetCreation?: () => void;
 }
 
-export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
+export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Home');
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
@@ -26,7 +27,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
       case 'Home':
         return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
-        return <PetScreen />;
+          return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
       case 'Experiences':
         return <ExperiencesScreen onOpenDetails={openDetails}/>;
       case 'ExperienceDetails':

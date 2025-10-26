@@ -1,52 +1,33 @@
-/**
- * src/styles/theme.ts
- * * Este archivo centraliza los tokens de diseño (colores, tipografía, espaciado)
- * para asegurar consistencia en toda la aplicación BichoGou.
- */
-
-// ==========================================
-// 1. PALETA DE COLORES (COLORS)
-// ==========================================
+// styles/theme.ts
 export const COLORS = {
-  // Colores Primarios 
-  primary: '#44B0F7',       // Botón principal
-  primaryLight: '#E6F4FF',  // Fondo de selección activa (Azul muy claro)
-  
-  // Colores Neutros
-  background: '#FFFFFF',    // Fondo general de la pantalla
-  textPrimary: '#000000',   // Títulos y etiquetas principales
-  textSecondary: '#666666', // Subtítulos y texto de ayuda
-  placeholder: '#B0B0B0',   // Texto de placeholder en inputs
-  border: '#E0E0E0',        // Borde inputs
-  
-  // Colores de Feedback
-  success: '#4CAF50',
-  error: '#F44336',
-  warning: '#FFC107',
+  background: '#c9e8f699',    // Celeste cálido, fondo general
+  primary: '#34496bff',       // Azul gorra - botones principales
+  accent: '#E64626',        // Rojo gorra - detalles destacados
+  secondary: '#F4C542',     // Amarillo pico - acentos y elementos lúdicos
+  surface: '#FFFFFF',       // Blanco - paneles o tarjetas
+  textPrimary: '#1A1A1A',   // Negro - texto principal
+  textSecondary: '#3A3A3A', // Gris oscuro - texto secundario
+  bar: '#3A3A3A', // Gris oscuro - texto secundario
+
 };
 
-// ==========================================
-// 2. FONT_SIZE
-// ==========================================
+export const FONT_FAMILY = {
+  title: 'PressStart2P_400Regular', // Títulos retro
+  regular: 'VT323_400Regular',      // Texto general legible
+};
+
 export const FONT_SIZE = {
-  // Títulos
-  H1: 24, // Título principal 
-  H2: 20, // Título de sección
-  
-  // Texto Principal
-  T1: 18, // Texto de botón principal
-  T2: 16, // Etiquetas e Inputs
-  T3: 14, // Texto de cuerpo o notas
+  H1: 28,
+  H2: 22,
+  T1: 18,
+  T2: 16,
+  T3: 14,
 };
 
-// ==========================================
-// 3. ESPACIADO
-// ==========================================
-// Basado en una escala de 4 puntos (4, 8, 12, 16, 20, 24, 32, etc.)
 export const SPACING = {
-  xs: 4,
   sm: 8,
-  md: 16, // Espaciado estándar entre elementos
+  md: 16,
   lg: 24,
   xl: 32,
+  xxl: 48,
 };
