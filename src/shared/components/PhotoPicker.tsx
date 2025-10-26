@@ -1,0 +1,145 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  FlatList,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+
+interface PhotoPickerProps {
+  photos: string[];
+  onPhotosChange: (photos: string[]) => void;
+  maxPhotos?: number;
+}
+
+export const PhotoPicker: React.FC<PhotoPickerProps> = ({
+  photos,
+  onPhotosChange,
+  maxPhotos = 5,
+}) => {
+  const pickImage = async () => {
+    // Solicitar permisos
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permisos', 'Necesitamos acceso a tu galería para agregar fotos');
+      return;
+    }
+
+    // Abrir selector de imágenes
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.8,
+      allowsMultipleSelection: true,
+      selectionLimit: maxPhotos - photos.length,
+    });
+
+    if (!result.canceled && result.assets) {
+      const newPhotos = result.assets.map(asset => asset.uri);
+      onPhotosChange([...photos, ...newPhotos]);
+    }
+  };
+
+  const removePhoto = (index: number) => {
+    const newPhotos = photos.filter((_, i) => i !== index);
+    onPhotosChange(newPhotos);
+  };
+
+  const renderPhoto = ({ item, index }: { item: string; index: number }) => (
+    <View style={styles.photoContainer}>
+      <Image source={{ uri: item }} style={styles.photo} />
+      <TouchableOpacity
+        style={styles.removeButton}
+        onPress={() => removePhoto(index)}
+      >
+        <Ionicons name="close-circle" size={20} color="#FF3B30" />
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderAddButton = () => (
+    <TouchableOpacity style={styles.addButton} onPress={pickImage}>
+      <Ionicons name="camera" size={24} color="#007AFF" />
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Fotos</Text>
+      <Text style={styles.subtitle}>
+        {photos.length}/{maxPhotos} fotos agregadas
+      </Text>
+      
+      <View style={styles.content}>
+        <FlatList
+          data={[...photos, ...(photos.length < maxPhotos ? ['add'] : [])]}
+          renderItem={({ item, index }) => 
+            item === 'add' ? renderAddButton() : renderPhoto({ item, index })
+          }
+          keyExtractor={(item, index) => item === 'add' ? 'add-button' : `${item}-${index}`}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.photosList}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#000000',
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#666666',
+    marginBottom: 12,
+  },
+  content: {
+    minHeight: 100,
+  },
+  photosList: {
+    paddingVertical: 8,
+  },
+  photoContainer: {
+    position: 'relative',
+    marginRight: 12,
+  },
+  photo: {
+    width: 80,
+    height: 80,
+    borderRadius: 12,
+    backgroundColor: '#F5F5F5',
+  },
+  removeButton: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+  },
+  addButton: {
+    width: 80,
+    height: 80,
+    borderRadius: 12,
+    backgroundColor: '#F5F5F5',
+    borderWidth: 2,
+    borderColor: '#E5E5E5',
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+});
