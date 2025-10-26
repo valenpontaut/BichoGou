@@ -79,6 +79,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           )}
         </View>
       </View>
+      <PostCreator
+        visible={showPostCreator}
+        onClose={() => setShowPostCreator(false)}
+        onPostCreated={handlePostCreated}
+      />
     </View>
   );
 };
@@ -104,6 +109,12 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   section: {
+    marginBottom: 30,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginBottom: 30,
   },
   sectionTitle: {

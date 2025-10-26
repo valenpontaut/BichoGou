@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
+import { SignInScreen } from './SigninScreen';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -24,6 +25,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [singinin, setSigninin] = useState(false);
 
   const cleanEmail = (raw?: string) =>
     (raw ?? "")
@@ -117,8 +119,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   };
 
   const handleSignUp = () => {
-    signUp();
+    setSigninin(true)
   };
+
+  if (singinin) {
+    return (
+      // Cuando el usuario se registra con éxito en SignInScreen
+      // queremos llevarlo a la creación de mascota (onSignUp)
+      // en lugar de navegar directamente a la app principal (onLogin).
+      <SignInScreen onSuccess={() => onSignUp?.()} onReturn={() => setSigninin(false)} />
+    )
+  }
 
   return (
     <SafeAreaView style={styles.container}>

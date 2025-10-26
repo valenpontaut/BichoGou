@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { PetCreator } from '../features/pet/components/PetCreator'; // componente de lógica
 import { usePet, PetType } from '../features/pet/context/PetContext';
-import { auth, db, doc, setDoc } from '../lib/firebase';
+import { auth, db, doc, setDoc, onAuthStateChanged } from '../lib/firebase';
 
 interface PetCreationScreenProps {
   onComplete?: () => void;
@@ -32,6 +32,9 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
         hambre: 0,
         sed: 0,
       },
+      // runtime defaults
+      happiness: 0,
+      energy: 100,
       createdAt: new Date().toISOString(),
     };
 
@@ -44,7 +47,18 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
       if (uid) {
         await setDoc(doc(db, 'users', uid), { pet: petData }, { merge: true });
       } else {
-        console.warn('Usuario no autenticado - no se guardó la mascota en Firebase');
+        // If auth hasn't propagated yet (race after signup), wait for the auth state once
+        console.warn('Usuario no autenticado todavía - esperaré a que auth esté listo para guardar la mascota');
+        const unsub = onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          try {
+            await setDoc(doc(db, 'users', user.uid), { pet: petData }, { merge: true });
+          } catch (e) {
+            console.warn('Error guardando la mascota tras auth', e);
+          } finally {
+            unsub();
+          }
+        });
       }
     } catch (e) {
       console.warn('Error guardando la mascota en Firebase', e);

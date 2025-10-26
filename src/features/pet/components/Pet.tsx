@@ -26,7 +26,7 @@ export const Pet = ({ type = 'bear' }) => {
       ? pet!.happiness!
       : pet?.stats && typeof pet.stats.aburrimiento === 'number'
       ? Math.round((1 - pet.stats.aburrimiento) * 100)
-      : 50,
+      : 0,
     energy: typeof pet?.energy === 'number'
       ? pet!.energy!
       : pet?.stats && typeof pet.stats.cansancio === 'number'
