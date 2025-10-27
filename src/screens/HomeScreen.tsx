@@ -59,6 +59,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           )}
         </View>
 
+        <View style={styles.section}>
+          <Text style={styles.welcomeText}>
+            Bienvenido a BichoGou, tu compañero de experiencias virtual 🐾
+          </Text>
+
+        </View>
         {/* Welcome banner with user's pet integrated */}
         <View style={styles.welcomeBanner}>
           <View style={styles.petPreview}>
@@ -72,11 +78,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
               />
             </View>
           </View>
+          
+          
           <View style={styles.welcomeTextWrap}>
             <Text style={styles.welcomeTextSmall}>¡Hola {pet?.name ?? ''}!</Text>
             <Text style={styles.infoTextSmall}>Tu mascota está lista para ayudarte a crear una publicación.</Text>
             {/* <Button title="Crear publicación" onPress={() => setShowPostCreator(true)} /> */}
           </View>
+
+
+          
         </View>
 
         {/* Botón para crear publicación */}
@@ -92,6 +103,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
             </Text>
           )}
         </View>
+      <Text style={styles.infoText}>
+          Usa la navegación inferior para explorar las diferentes secciones de la app.
+      </Text>
       </View>
       <PostCreator
         visible={showPostCreator}
@@ -99,6 +113,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
         onPostCreated={handlePostCreated}
       />
     </View>
+    
   );
 };
 
