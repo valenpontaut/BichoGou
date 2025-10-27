@@ -11,7 +11,7 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   id: experience.id,
   title: experience.title,
   description: experience.description,
-  imageUri: require('../../images/cafecito-patio.jpeg'), // Imagen hardcodeada temporalmente
+  imageUri: experience.thumbnailUrl ? experience.thumbnailUrl : require('../../images/cafecito-patio.jpeg'),
   timestamp: new Date(experience.date),
   userId: experience.userId,
 });

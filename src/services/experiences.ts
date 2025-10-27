@@ -10,6 +10,11 @@ import {
   query,
   where,
   onSnapshot,
+  storage,
+  ref,
+  listAll,
+  getDownloadURL,
+  getMetadata,
 } from "../lib/firebase";
 
 export type ExperienceCore = {
@@ -29,7 +34,7 @@ export type ExperienceDetails = {
 };
 
 export type Experience = ExperienceCore & ExperienceDetails;
-export type ExperienceDoc = Experience & { id: string };
+export type ExperienceDoc = Experience & { id: string; thumbnailUrl?: string };
 
 const experiencesCollection = collection(db, "experiences");
 
@@ -38,8 +43,19 @@ export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]
     ? query(experiencesCollection, where("userId", "==", userId))
     : query(experiencesCollection);
 
-  const snap = await getDocs(qRef);
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) }));
+  var snap = await getDocs(qRef);
+  // get thumbnail URLs
+  var experiences: ExperienceDoc[] = [];
+  for (var docSnap of snap.docs) {
+    const id = docSnap.id;
+    const listRef = ref(storage, `experiences/${id}`);
+    const photos = await listAll(listRef);
+    const thumbnailUrl = photos.items.length
+      ? await getDownloadURL(photos.items[0])
+      : undefined;
+    experiences.push({ id, thumbnailUrl, ...(docSnap.data() as Experience) });
+  }
+  return experiences;
 };
 
 export const fetchExperienceById = async (id: string): Promise<ExperienceDoc | null> => {
@@ -83,4 +99,19 @@ export const subscribeExperiences = (userId: string, cb: (rows: ExperienceDoc[])
   return onSnapshot(qRef, (snap) =>
     cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) })))
   );
+};
+
+export const getImageUrls = async (experience_id: string): Promise<string[]> => {
+  const listRef = ref(storage, `experiences/${experience_id}`);
+  const photos = await listAll(listRef);
+  const urls = await Promise.all(photos.items.map((item) => getDownloadURL(item)));
+  return urls;
+};
+
+export const getThumbnailUrl = async (experience_id: string): Promise<string> => {
+  const listRef = ref(storage, `experiences/${experience_id}`);
+  const photos = await listAll(listRef);
+  if (photos.items.length === 0) throw new Error("No photos found");
+  const url = await getDownloadURL(photos.items[0]);
+  return url;
 };

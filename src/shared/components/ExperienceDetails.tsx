@@ -9,8 +9,9 @@ import {
   FlatList,
   ScrollView,
   TouchableOpacity,
+  BackHandler,
 } from "react-native";
-import { ExperienceDoc, fetchExperienceById } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls } from "../../services/experiences";
 
 type Props = {
   id: string;
@@ -39,6 +40,14 @@ const PhotoItem: React.FC<{ uri: string }> = ({ uri }) => (
 export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
+  const [photos, setPhotos] = useState<string[]>([]);
+
+  const onReturn = () => {
+      onBack?.();
+      sub.remove();
+      return true;
+    };
+  const sub = BackHandler.addEventListener('hardwareBackPress', onReturn);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,7 +55,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       try {
         setLoading(true);
         const data = await fetchExperienceById(id);
-        if (!cancelled) setRow(data);
+        const photoUrls = await getImageUrls(id);
+        if (!cancelled) {
+          setRow(data);
+          setPhotos(photoUrls);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -71,8 +84,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>No se encontró la experiencia.</Text>
-        {onBack && (
-          <TouchableOpacity onPress={onBack} style={styles.backBtn}>
+        {onReturn && (
+          <TouchableOpacity onPress={onReturn} style={styles.backBtn}>
             <Text style={styles.backText}>Volver</Text>
           </TouchableOpacity>
         )}
@@ -82,8 +95,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {onBack && (
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
+      {onReturn && (
+        <TouchableOpacity onPress={onReturn} style={styles.backBtn}>
           <Text style={styles.backText}>← Volver</Text>
         </TouchableOpacity>
       )}
@@ -109,11 +122,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
         </>
       )}
 
-      {row.photos?.length ? (
+      {photos?.length ? (
         <>
           <Text style={styles.sectionHeader}>Fotos</Text>
           <FlatList
-            data={row.photos}
+            data={photos}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={(u, i) => `${u}-${i}`}
