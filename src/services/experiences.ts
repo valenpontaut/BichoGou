@@ -24,6 +24,7 @@ export type ExperienceDetails = {
   eventType?: "evento" | "actividad";
   photos?: string[];
   rating?: number;
+  reviewsCount: number;
   scheduleText?: string;
 };
 
@@ -45,7 +46,8 @@ export const addExperience = async (experience: ExperienceCore & ExperienceDetai
   const ref = await addDoc(experiencesCollection, {
     ...experience,
     photos: experience.photos ?? [],
-    rating: experience.rating ?? 0,
+    rating: experience.rating ?? undefined,
+    reviewsCount: experience.reviewsCount ?? 0,
   } as Experience);
   return ref.id;
 };
