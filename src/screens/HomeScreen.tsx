@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../shared/components';
 import { PostCreator } from '../features/camera';
+import { usePet } from '../features/pet/context/PetContext';
+import { PetVisual } from '../features/pet/components/PetVisual';
 import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
 
 interface Post {
@@ -20,6 +22,7 @@ interface HomeScreenProps {
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
+  const { pet } = usePet();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
@@ -56,13 +59,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.welcomeText}>
-            Bienvenido a BichoGou, tu compañero de experiencias virtual 🐾
-          </Text>
-          <Text style={styles.infoText}>
-            Usa la navegación inferior para explorar las diferentes secciones de la app.
-          </Text>
+        {/* Welcome banner with user's pet integrated */}
+        <View style={styles.welcomeBanner}>
+          <View style={styles.petPreview}>
+            {/* scale down PetVisual so it fits nicely in the banner */}
+            <View style={styles.petScaleWrap}>
+              <PetVisual
+                type={(pet?.type as any) ?? 'bear'}
+                happiness={pet?.happiness}
+                energy={pet?.energy}
+                mood={pet?.mood as any}
+              />
+            </View>
+          </View>
+          <View style={styles.welcomeTextWrap}>
+            <Text style={styles.welcomeTextSmall}>¡Hola {pet?.name ?? ''}!</Text>
+            <Text style={styles.infoTextSmall}>Tu mascota está lista para ayudarte a crear una publicación.</Text>
+            {/* <Button title="Crear publicación" onPress={() => setShowPostCreator(true)} /> */}
+          </View>
         </View>
 
         {/* Botón para crear publicación */}
@@ -142,5 +156,38 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     lineHeight: 24,
+  },
+  welcomeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAFAFA',
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  petPreview: {
+    width: 110,
+    height: 110,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  petScaleWrap: {
+    // scale down the internal PetVisual which uses a large default size
+    transform: [{ scale: 0.35 }],
+  },
+  welcomeTextWrap: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  welcomeTextSmall: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#222',
+    marginBottom: 6,
+  },
+  infoTextSmall: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
   },
 });

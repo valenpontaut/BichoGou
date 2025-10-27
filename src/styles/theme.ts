@@ -7,7 +7,7 @@ export const COLORS = {
   surface: '#FFFFFF',       // Blanco - paneles o tarjetas
   textPrimary: '#1A1A1A',   // Negro - texto principal
   textSecondary: '#3A3A3A', // Gris oscuro - texto secundario
-  bar: '#3A3A3A', // Gris oscuro - texto secundario
+  bar: '#706868c1', // Gris oscuro - texto secundario
 
 };
 
