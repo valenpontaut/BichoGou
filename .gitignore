@@ -47,3 +47,7 @@ yarn-error.*
 # coverage reports
 coverage/
 *.lcov
+
+# personal configurations
+.github/
+scripts/
