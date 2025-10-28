@@ -14,21 +14,22 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StarRating } from './StarRating';
 import { PhotoPicker } from './PhotoPicker';
+import { Review, createReviewWithPhotos } from '../../services/reviews';
+import { auth } from '../../lib/firebase';
+import { fetchExperienceById } from '../../services/experiences';
 
 interface ReviewCreatorProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (reviewData: {
-    rating: number;
-    comment: string;
-    photos: string[];
-  }) => void;
+  onSubmit: (reviewData: Review) => void;
+  experienceId: string;
 }
 
 export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
   visible,
   onClose,
   onSubmit,
+  experienceId,
 }) => {
   const [reviewData, setReviewData] = useState({
     rating: 0,
@@ -47,15 +48,16 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
 
     try {
       // Simular envío de reseña
-      const newReview = {
-        id: Date.now().toString(),
+      const newReview: Review = {
+        userId: auth.currentUser?.uid || 'anonymous',
+        date: Date.now().toString(),
         rating: reviewData.rating,
         comment: reviewData.comment.trim(),
         photos: reviewData.photos,
       };
 
-      // Simular delay de red
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Submiteo la review completa
+      await createReviewWithPhotos(experienceId, newReview);
 
       Alert.alert(
         '¡Reseña creada!',

@@ -255,6 +255,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
          visible={showCreateReview}
          onClose={() => setShowCreateReview(false)}
          onSubmit={handleReviewSubmit}
+         experienceId={id}
        />
      </View>
    );
