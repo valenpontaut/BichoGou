@@ -3,6 +3,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
   updateDoc,
   deleteDoc,
   doc,
@@ -40,6 +41,23 @@ export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]
 
   const snap = await getDocs(qRef);
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) }));
+};
+
+export const fetchExperienceById = async (id: string): Promise<ExperienceDoc | null> => {
+  const ref = doc(db, "experiences", id);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...(snap.data() as Experience) };
+};
+
+export const subscribeExperienceById = (
+  id: string,
+  cb: (row: ExperienceDoc | null) => void
+) => {
+  const ref = doc(db, "experiences", id);
+  return onSnapshot(ref, (snap) => {
+    cb(snap.exists() ? { id: snap.id, ...(snap.data() as Experience) } : null);
+  });
 };
 
 export const addExperience = async (experience: ExperienceCore & ExperienceDetails): Promise<string> => {
