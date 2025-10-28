@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ExperienceDoc, fetchExperienceById } from "../../services/experiences";
 import { ReviewCreator } from "./ReviewCreator";
 import { LocationInfo } from "./LocationInfo";
+import { ReviewDoc, subscribeReviews } from "../../services/reviews";
 
 type Props = { id: string; onBack?: () => void };
 
@@ -92,9 +93,29 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
     Linking.openURL(url).catch(() => {});
   };
 
-  const handleReviewSubmit = (reviewData: any) => {
-    console.log('Reseña creada:', reviewData);
-    // Aquí podrías actualizar el estado global o hacer otras acciones
+  // Reviews
+
+  const [reviews, setReviews] = useState<ReviewDoc[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+
+  // Suscripción en tiempo real a reviews
+  useEffect(() => {
+    if (tab !== 'reviews') return;
+
+    setReviewsLoading(true);
+    
+    const unsubscribe = subscribeReviews(id, (fetchedReviews) => {
+      setReviews(fetchedReviews);
+      setReviewsLoading(false);
+    });
+
+    // Cleanup: cancelar suscripción al desmontar o cambiar de tab
+    return () => unsubscribe();
+  }, [tab, id]);
+
+  const handleReviewSubmit = () => {
+    // La suscripción actualizará automáticamente cuando se agregue la review
+    console.log('Review creada - la lista se actualizará automáticamente');
   };
 
 
@@ -240,9 +261,27 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
         {/* TODO: contenido de cada tab (placeholder por ahora) */}
         {tab === "reviews" ? (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>TODO: listar reseñas acá</Text>
-          </View>
+          reviewsLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#2e67ff" />
+            </View>
+          ) : reviews.length > 0 ? (
+            <View style={styles.reviewsList}>
+              {reviews.map((review) => (
+                <View key={review.id} style={styles.reviewItem}>
+                  <Text style={styles.reviewRating}>⭐ {review.rating}</Text>
+                  <Text style={styles.reviewComment}>{review.comment || ''}</Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.placeholder}>
+              <Ionicons name="chatbox-outline" size={48} color="#ccc" />
+              <Text style={styles.placeholderText}>
+                Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
+              </Text>
+            </View>
+          )
         ) : (
           <View style={styles.placeholder}>
             <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
@@ -359,6 +398,34 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontSize: 14,
     color: "#666",
+  },
+
+  // Reviews hecho asi nomas rapidito
+  loadingContainer: {
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  reviewsList: {
+    marginTop: 16,
+    gap: 12,
+  },
+  reviewItem: {
+    backgroundColor: '#F5F5F5',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+  },
+  reviewRating: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111',
+    marginBottom: 8,
+  },
+  reviewComment: {
+    fontSize: 15,
+    color: '#333',
+    lineHeight: 21,
   },
 });
 
