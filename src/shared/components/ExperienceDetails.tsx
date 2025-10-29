@@ -1,5 +1,5 @@
 // src/screens/ExperienceDetails.tsx
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -9,38 +9,32 @@ import {
   FlatList,
   ScrollView,
   TouchableOpacity,
+  Dimensions,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Linking,
   BackHandler,
 } from "react-native";
+import type { FlatListProps } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+// ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
 import { ExperienceDoc, fetchExperienceById, getImageUrls } from "../../services/experiences";
+import { ReviewCreator } from "./ReviewCreator";
+import { LocationInfo } from "./LocationInfo";
 
-type Props = {
-  id: string;
-  onBack?: () => void;
-};
+type Props = { id: string; onBack?: () => void };
 
-const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString("es-AR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-};
-
-const RatingStars: React.FC<{ rating?: number }> = ({ rating = 0 }) => {
-  const full = Math.floor(rating);
-  const stars = Array.from({ length: 5 }, (_, i) => (i < full ? "★" : "☆")).join(" ");
-  return <Text style={styles.rating}>{stars}</Text>;
-};
-
-const PhotoItem: React.FC<{ uri: string }> = ({ uri }) => (
-  <Image source={{ uri }} style={styles.photo} resizeMode="cover" />
-);
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const HERO_HEIGHT = 280;
+const AUTOPLAY_MS = 3000;
 
 export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<"reviews" | "photos">("reviews");
+  const [showCreateReview, setShowCreateReview] = useState(false);
 
   const onReturn = () => {
       onBack?.();
@@ -48,6 +42,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       return true;
     };
   const sub = BackHandler.addEventListener('hardwareBackPress', onReturn);
+
+  // carrusel
+  const flatRef = useRef<FlatList<string>>(null);
+  const indexRef = useRef(0);
+  const [visibleIndex, setVisibleIndex] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,7 +68,47 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
     };
   }, [id]);
 
-  const headerTitle = useMemo(() => row?.title ?? "Detalle de experiencia", [row?.title]);
+  // autoplay + loop
+  useEffect(() => {
+    const total = row?.photos?.length ?? 0;
+    if (total < 2) return;
+    const t = setInterval(() => {
+      const next = (indexRef.current + 1) % total;
+      flatRef.current?.scrollToIndex({ index: next, animated: true });
+      indexRef.current = next;
+      setVisibleIndex(next);
+    }, AUTOPLAY_MS);
+    return () => clearInterval(t);
+  }, [row?.photos?.length]);
+
+  const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+    indexRef.current = next;
+    setVisibleIndex(next);
+  };
+
+  const getItemLayout: FlatListProps<string>["getItemLayout"] = (_data, index) => ({
+    length: SCREEN_WIDTH,
+    offset: SCREEN_WIDTH * index,
+    index,
+  });
+
+  const title = useMemo(() => row?.title ?? "Detalle de experiencia", [row?.title]);
+
+  const openMaps = () => {
+    const q =
+      row?.location?.lat && row?.location?.lng
+        ? `${row.location.lat},${row.location.lng}`
+        : encodeURIComponent(row?.location?.name || title);
+    const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+    Linking.openURL(url).catch(() => {});
+  };
+
+  const handleReviewSubmit = (reviewData: any) => {
+    console.log('Reseña creada:', reviewData);
+    // Aquí podrías actualizar el estado global o hacer otras acciones
+  };
+
 
   if (loading) {
     return (
@@ -84,8 +123,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>No se encontró la experiencia.</Text>
-        {onReturn && (
-          <TouchableOpacity onPress={onReturn} style={styles.backBtn}>
+        {onBack && (
+          <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
             <Text style={styles.backText}>Volver</Text>
           </TouchableOpacity>
         )}
@@ -94,76 +133,242 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {onReturn && (
-        <TouchableOpacity onPress={onReturn} style={styles.backBtn}>
-          <Text style={styles.backText}>← Volver</Text>
-        </TouchableOpacity>
-      )}
+    <View style={styles.container}>
+      {/* Carrusel */}
+      <View style={styles.hero}>
+        {onBack && (
+          <TouchableOpacity
+            onPress={onBack}
+            style={styles.closeBtn}
+            hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
+            accessibilityLabel="Cerrar"
+            accessibilityRole="button"
+          >
+            <Ionicons name="close" size={30} color="#fff" />
+          </TouchableOpacity>
+        )}
 
-      <Text style={styles.title}>{headerTitle}</Text>
+        {photos.length ? (
+          <>
+            <FlatList
+              ref={flatRef}
+              data={photos}
+              keyExtractor={(u, i) => `${u}-${i}`}
+              renderItem={({ item }) => (
+                <Image source={{ uri: item }} style={styles.heroImage} resizeMode="cover" />
+              )}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={onMomentumEnd}
+              getItemLayout={getItemLayout}
+            />
+            <View style={styles.dots}>
+              {photos.map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.dot,
+                    visibleIndex === i && styles.dotActive,
+                    i !== photos.length - 1 && { marginRight: 6 },
+                  ]}
+                />
+              ))}
+            </View>
+          </>
+        ) : (
+          <View style={[styles.heroImage, styles.heroFallback]}>
+            <Text style={{ color: "#999" }}>Sin fotos</Text>
+          </View>
+        )}
+      </View>
 
-      <Text style={styles.meta}>
-        {row.eventType ? row.eventType.toUpperCase() : "EXPERIENCIA"} · {formatDate(row.date)}
-      </Text>
+      <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
+        <Text style={styles.title} numberOfLines={2}>
+          {title}
+        </Text>
 
-      {row.location?.name && <Text style={styles.location}>📍 {row.location.name}</Text>}
+        <View style={styles.rowChips}>
+          {row.time ? (
+            <View style={styles.chip}>
+              <Ionicons name="time-outline" size={16} color="#2e67ff" />
+              <Text style={styles.chipText}>{row.time}</Text>
+            </View>
+          ) : null}
+          {row.scheduleText ? (
+            <View style={styles.chip}>
+              <Ionicons name="calendar-outline" size={16} color="#2e67ff" />
+              <Text style={styles.chipText}>{row.scheduleText}</Text>
+            </View>
+          ) : null}
+        </View>
 
-      {row.time && <Text style={styles.time}>🕒 {row.time}</Text>}
-
-      {!!row.rating && <RatingStars rating={row.rating} />}
-
-      <Text style={styles.description}>{row.description}</Text>
-
-      {row.scheduleText && (
-        <>
-          <Text style={styles.sectionHeader}>Horarios</Text>
-          <Text style={styles.schedule}>{row.scheduleText}</Text>
-        </>
-      )}
-
-      {photos?.length ? (
-        <>
-          <Text style={styles.sectionHeader}>Fotos</Text>
-          <FlatList
-            data={photos}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(u, i) => `${u}-${i}`}
-            renderItem={({ item }) => <PhotoItem uri={item} />}
-            contentContainerStyle={styles.photosList}
+        {row.location?.name ? (
+          <LocationInfo 
+            locationName={row.location.name}
+            onNavigatePress={openMaps}
           />
-        </>
-      ) : null}
+        ) : null}
 
-      {row.userId && <Text style={styles.footer}>Recomendado por: {row.userId}</Text>}
-    </ScrollView>
-  );
-};
+        {row.description && (
+          <>
+            <Text style={styles.sectionHeader}>Descripción</Text>
+            <Text style={styles.description}>{row.description}</Text>
+          </>
+        )}
+
+        <View style={{ marginTop: 12 }}>
+          <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
+            <Text style={styles.primaryBtnText}>Añadir reseña</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
+            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color="#3c3c43" />
+            <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Segmented: Reseñas | Fotos */}
+        <View style={styles.segmented}>
+          <TouchableOpacity
+            style={[styles.segment, tab === "reviews" && styles.segmentActive]}
+            onPress={() => setTab("reviews")}
+          >
+            <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
+              Reseñas
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.segment, tab === "photos" && styles.segmentActive]}
+            onPress={() => setTab("photos")}
+          >
+            <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
+              Fotos
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* TODO: contenido de cada tab (placeholder por ahora) */}
+        {tab === "reviews" ? (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>TODO: listar reseñas acá</Text>
+          </View>
+        ) : (
+          <View style={styles.placeholder}>
+            <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
+          </View>
+         )}
+
+       </ScrollView>
+
+       <ReviewCreator
+         visible={showCreateReview}
+         onClose={() => setShowCreateReview(false)}
+         onSubmit={handleReviewSubmit}
+       />
+     </View>
+   );
+ };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  content: { padding: 20, paddingBottom: 40 },
+
+  // HERO
+  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: "#000" },
+  heroImage: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
+  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: "#eee" },
+
+  closeBtn: {
+    position: "absolute",
+    top: 30,
+    right: 14,
+    zIndex: 10,
+    backgroundColor: "rgba(0,0,0,0.35)",
+    borderRadius: 20,
+    padding: 6,
+  },
+  closeBtnInline: { marginTop: 10, padding: 8 },
+
+  dots: {
+    position: "absolute",
+    bottom: 10,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "center",
+  },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.4)" },
+  dotActive: { backgroundColor: "#fff" },
+
+  // DETALLE
+  details: { flex: 1 },
+  detailsContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+
+  title: { fontSize: 28, fontWeight: "800", color: "#111", marginBottom: 12 },
+
+  rowChips: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginBottom: 10 },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#E6F0FF",
+  },
+  chipText: { marginLeft: 6, color: "#2e67ff", fontWeight: "600" },
+  primaryBtn: {
+    backgroundColor: "#2e67ff",
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  primaryBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+
+  saveRow: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", marginTop: 12 },
+  saveText: { fontSize: 16, color: "#222" },
+
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
   loadingText: { marginTop: 8, color: "#666" },
   error: { color: "#cc0000" },
+  backText: { color: "#2e67ff", fontSize: 16, fontWeight: "600" },
 
-  backBtn: { marginBottom: 8 },
-  backText: { color: "#007AFF", fontSize: 16, fontWeight: "600" },
-
-  title: { fontSize: 24, fontWeight: "800", color: "#111", marginBottom: 6 },
-  meta: { color: "#666", marginBottom: 10 },
-  location: { fontSize: 14, color: "#333", marginBottom: 4 },
-  time: { fontSize: 14, color: "#333", marginBottom: 10 },
-  rating: { fontSize: 18, color: "#f5a623", marginBottom: 12 },
-
-  description: { fontSize: 16, color: "#333", lineHeight: 22, marginTop: 8 },
-
-  sectionHeader: { fontSize: 16, fontWeight: "700", marginTop: 18, marginBottom: 8, color: "#222" },
-  schedule: { fontSize: 14, color: "#444", lineHeight: 20 },
-
-  photosList: { gap: 10 },
-  photo: { width: 180, height: 120, borderRadius: 10, backgroundColor: "#eee" },
-
-  footer: { marginTop: 22, fontSize: 12, color: "#888", fontStyle: "italic" },
+  sectionHeader: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111",
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  description: {
+    fontSize: 16,
+    color: "#333",
+    lineHeight: 22,
+  },
+  segmented: {
+    flexDirection: "row",
+    backgroundColor: "#E6F0FF",
+    borderRadius: 999,
+    padding: 4,
+    marginTop: 18,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  segmentActive: { backgroundColor: "#2e67ff" },
+  segmentText: { fontSize: 16, fontWeight: "700", color: "#2e67ff" },
+  segmentTextActive: { color: "#fff" },
+  
+  placeholder: {
+    paddingVertical: 24,
+    alignItems: "center",
+  },
+  placeholderText: {
+    fontSize: 14,
+    color: "#666",
+  },
 });
+
+export default ExperienceDetails;
