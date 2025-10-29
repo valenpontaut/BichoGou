@@ -3,26 +3,45 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PetScreen } from '../screens/PetScreen';
+import { ExperiencesScreen } from '../screens/ExperiencesScreen';
+import { ExperienceDetails } from '../shared/components/ExperienceDetails';
 
-type MainScreen = 'Home' | 'Pet';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'ExperienceDetails';
 
 interface MainAppProps {
   onLogout?: () => void;
+  onRequestPetCreation?: () => void;
 }
 
-export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
+export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Home');
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+
+  const openDetails = (id: string) => {
+    setSelectedId(id);
+    setCurrentScreen('ExperienceDetails');
+  };
 
   const renderScreen = () => {
     switch (currentScreen) {
       case 'Home':
         return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
-        return <PetScreen />;
+          return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
+      case 'Experiences':
+        return <ExperiencesScreen onOpenDetails={openDetails}/>;
+      case 'ExperienceDetails':
+        return selectedId ? (
+          <ExperienceDetails id={selectedId} onBack={() => setCurrentScreen('Experiences')} />
+        ) : (
+          <Text style={{ padding: 20 }}>No hay detalle para mostrar</Text>
+        );
       default:
         return <HomeScreen onLogout={onLogout} />;
     }
   };
+
+  const showBottomNav = currentScreen !== 'ExperienceDetails';
 
   return (
     <View style={styles.container}>
@@ -44,6 +63,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout }) => {
           />
           <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>
             Inicio
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
+          onPress={() => setCurrentScreen('Experiences')}
+        >
+          <Ionicons 
+            name={currentScreen === 'Experiences' ? 'list' : 'list-outline'} 
+            size={24} 
+            color={currentScreen === 'Experiences' ? '#007AFF' : '#999'} 
+          />
+          <Text style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}>
+            Experiencias
           </Text>
         </TouchableOpacity>
 

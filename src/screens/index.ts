@@ -1,3 +1,5 @@
 export { HomeScreen } from './HomeScreen';
 export { PetScreen } from './PetScreen';
 export { LoginScreen } from './LoginScreen';
+export { ExperiencesScreen } from './ExperiencesScreen';
+export { default as ExperienceDetailsScreen } from './ExperienceDetailsScreen';
