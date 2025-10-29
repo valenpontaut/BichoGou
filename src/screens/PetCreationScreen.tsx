@@ -1,16 +1,70 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { PetCreator } from '../features/pet/components/PetCreator'; // Importamos el componente de lógica
+import { PetCreator } from '../features/pet/components/PetCreator'; // componente de lógica
+import { usePet, PetType } from '../features/pet/context/PetContext';
+import { auth, db, doc, setDoc, onAuthStateChanged } from '../lib/firebase';
 
-export const PetCreationScreen: React.FC = () => {
+interface PetCreationScreenProps {
+  onComplete?: () => void;
+}
+
+export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete }) => {
+  const { setPet } = usePet();
   // Función que se ejecutará al presionar el botón "Comenzar"
-  const handleCreationComplete = (name: string, appearance: string) => {
+  const handleCreationComplete = async (name: string, appearance: string) => {
     // ESTE ES EL PUNTO CLAVE DE INTEGRACIÓN CON FIREBASE Y NAVEGACIÓN
     console.log(`Mascota lista: ${name} (${appearance}).`);
-    
     // FUTURO: 
     // 1. Llamar a una función para guardar 'name' y 'appearance' en Firestore.
     // 2. Navegar a la pantalla principal (MainApp).
+    // Guardar en contexto la mascota seleccionada
+    // Normalize type
+    const type = appearance as PetType;
+
+    const petData = {
+      name,
+      type,
+      level: 1,
+      xp: 0,
+      stats: {
+        aburrimiento: 0,
+        cansancio: 0,
+        hambre: 0,
+        sed: 0,
+      },
+      // runtime defaults
+      happiness: 0,
+      energy: 100,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      // set context first so UI updates immediately
+      setPet({ name, type });
+
+      // persist to Firestore under users/{uid}.merge pet field
+      const uid = auth.currentUser?.uid;
+      if (uid) {
+        await setDoc(doc(db, 'users', uid), { pet: petData }, { merge: true });
+      } else {
+        // If auth hasn't propagated yet (race after signup), wait for the auth state once
+        console.warn('Usuario no autenticado todavía - esperaré a que auth esté listo para guardar la mascota');
+        const unsub = onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          try {
+            await setDoc(doc(db, 'users', user.uid), { pet: petData }, { merge: true });
+          } catch (e) {
+            console.warn('Error guardando la mascota tras auth', e);
+          } finally {
+            unsub();
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Error guardando la mascota en Firebase', e);
+    }
+
+    onComplete?.();
   };
 
   return (
@@ -56,6 +110,5 @@ const styles = StyleSheet.create({
   },
   creatorSection: {
     flex: 1,
-    // Aquí puedes poner un fondo si quieres separar visualmente el formulario
   },
 });

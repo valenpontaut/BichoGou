@@ -5,21 +5,22 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   Alert,
   Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
 import { SignInScreen } from './SigninScreen';
 
 interface LoginScreenProps {
   onLogin?: () => void;
+  onSignUp?: () => void;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,7 +51,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
     try {
       setIsLoading(true);
       const cred = await signInWithEmailAndPassword(auth, e, p);
-      if (cred) onLogin?.();
+  if (cred) onLogin?.();
     } catch (error: any) {
       console.log("auth error:", error?.code, error?.message);
       const msg =
@@ -60,6 +61,37 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
         error?.code === "auth/invalid-credential" ? "Credenciales inválidas" :
         error?.message;
       Alert.alert("Error al iniciar sesión", msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  const signUp = async () => {
+    const e = cleanEmail(email);
+    const p = password ?? "";
+
+    if (!isEmail(e)) {
+      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      return;
+    }
+    if (p.length < 6) {
+      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const cred = await createUserWithEmailAndPassword(auth, e, p);
+  if (cred) onSignUp?.();
+    } catch (error: any) {
+      console.log("signup error:", error?.code, error?.message);
+      const msg =
+        error?.code === "auth/email-already-in-use"
+          ? "Ese correo ya está registrado."
+          : error?.code === "auth/invalid-email"
+          ? "El correo no tiene un formato válido."
+          : "No pudimos registrar tu cuenta.";
+      Alert.alert("Error al registrarse", msg);
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +124,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
 
   if (singinin) {
     return (
-      <SignInScreen onSuccess={() => onLogin?.()} onReturn={() => setSigninin(false)} />
+      // Cuando el usuario se registra con éxito en SignInScreen
+      // queremos llevarlo a la creación de mascota (onSignUp)
+      // en lugar de navegar directamente a la app principal (onLogin).
+      <SignInScreen onSuccess={() => onSignUp?.()} onReturn={() => setSigninin(false)} />
     )
   }
 
@@ -200,12 +235,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              ¿No tienes cuenta?{' '}
+            <Text style={styles.footerText}>¿No tienes cuenta?</Text>
               <TouchableOpacity onPress={handleSignUp}>
                 <Text style={styles.signUpText}>Regístrate</Text>
               </TouchableOpacity>
-            </Text>
           </View>
         </View>
       </KeyboardAvoidingView>
