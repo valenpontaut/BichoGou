@@ -13,11 +13,12 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Linking,
+  BackHandler,
 } from "react-native";
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 // ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
-import { ExperienceDoc, fetchExperienceById } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls } from "../../services/experiences";
 import { ReviewCreator } from "./ReviewCreator";
 import { LocationInfo } from "./LocationInfo";
 
@@ -30,10 +31,17 @@ const AUTOPLAY_MS = 3000;
 export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
   const [showCreateReview, setShowCreateReview] = useState(false);
 
+  const onReturn = () => {
+      onBack?.();
+      sub.remove();
+      return true;
+    };
+  const sub = BackHandler.addEventListener('hardwareBackPress', onReturn);
 
   // carrusel
   const flatRef = useRef<FlatList<string>>(null);
@@ -46,7 +54,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       try {
         setLoading(true);
         const data = await fetchExperienceById(id);
-        if (!cancelled) setRow(data);
+        const photoUrls = await getImageUrls(id);
+        if (!cancelled) {
+          setRow(data);
+          setPhotos(photoUrls);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -112,15 +124,13 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       <View style={styles.center}>
         <Text style={styles.error}>No se encontró la experiencia.</Text>
         {onBack && (
-          <TouchableOpacity onPress={onBack} style={styles.closeBtnInline}>
+          <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
             <Text style={styles.backText}>Volver</Text>
           </TouchableOpacity>
         )}
       </View>
     );
   }
-
-  const photos = row.photos ?? [];
 
   return (
     <View style={styles.container}>

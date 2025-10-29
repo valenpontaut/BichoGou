@@ -1,18 +1,39 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Pet } from '../features/pet';
+import { COLORS, FONT_SIZE, SPACING } from '../styles/theme';
+import { usePet } from '../features/pet/context/PetContext';
+import { useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
-export const PetScreen: React.FC = () => {
+type PetScreenProps = {
+  onRequestPetCreation?: () => void;
+};
+
+export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) => {
+  const { pet } = usePet();
+
+  const petType = pet?.type ?? null;
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Mi Mascota Virtual 🐾</Text>
-        <Text style={styles.subtitle}>¡Interactúa con tu mascota!</Text>
-        
-        {/* Componente de la Mascota */}
-        <View style={styles.petSection}>
-          <Pet />
-        </View>
+        {!petType ? (
+          <View style={{ padding: SPACING.lg, alignItems: 'center' }}>
+            <Text style={[styles.title, { marginBottom: SPACING.md }]}>Aún no tenés una mascota</Text>
+            <Text style={styles.subtitle}>Crea tu BichoGou para verlo aquí.</Text>
+            <TouchableOpacity
+              style={[styles.selectorButton, { marginTop: SPACING.lg }]}
+              onPress={() => onRequestPetCreation?.()}
+            >
+              <Text style={styles.selectorText}>Crear Mascota</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.petSection}>
+            <Pet type={petType} />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -21,30 +42,49 @@ export const PetScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.background,
   },
   content: {
     flex: 1,
-    padding: 20,
-    paddingTop: 60,
+    padding: SPACING.lg,
+    paddingTop: SPACING.xxl,
   },
   title: {
-    fontSize: 28,
+    fontSize: FONT_SIZE.H1,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 8,
-    color: '#333',
+    marginBottom: SPACING.sm,
+    color: COLORS.textSecondary,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: FONT_SIZE.T2,
     textAlign: 'center',
-    marginBottom: 20,
-    color: '#666',
+    marginBottom: SPACING.lg,
+    color: COLORS.textSecondary,
   },
   petSection: {
     flex: 1,
-    backgroundColor: '#F0F8FF',
-    borderRadius: 20,
+    backgroundColor: COLORS.background,
+    borderRadius: SPACING.lg,
     overflow: 'hidden',
+  },
+    selectorRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  selectorButton: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: SPACING.sm,
+  },
+  activeButton: {
+    backgroundColor: COLORS.primary,
+  },
+  selectorText: {
+    fontSize: FONT_SIZE.T2, 
+    fontWeight: '500',
   },
 });

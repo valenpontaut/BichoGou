@@ -80,8 +80,8 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
           title: newPost.title,
           description: newPost.description,
           date: newPost.timestamp.toISOString(),
-          userId: user.uid
-        });
+          userId: user.uid,
+        }, newPost.imageUri);
         console.log('PostCreator - addExperience returned:', docRef);
         onPostCreated(newPost);
 

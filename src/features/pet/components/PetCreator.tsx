@@ -1,16 +1,33 @@
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme'; 
 
-interface PetCreatorProps {
+  interface PetCreatorProps {
   onCreationComplete: (name: string, appearance: string) => void;
 }
 
-// MOCK DE APARIENCIAS
+// Usar los mismos ids que PetVisual/ PetType: 'bear' | 'fox' | 'frog'
+// Añadimos `selectedImage` para mostrar una pose alternativa cuando la opción está seleccionada
 const PET_APPEARANCES = [
-  { id: 'dog', label: 'Perrito' }, 
-  { id: 'cat', label: 'Gatito' },
-  { id: 'bird', label: 'Pajarito' }, 
+  {
+    id: 'bear',
+    label: 'Oso',
+    image: require('../../../../assets/osito/default_1.png'),
+    selectedImage: require('../../../../assets/osito/default_hi_talk.png'),
+  },
+  {
+    id: 'frog',
+    label: 'Sapo',
+    image: require('../../../../assets/sapito/default_1.png'),
+    selectedImage: require('../../../../assets/sapito/default_3_eat.png'),
+  },
+  {
+    id: 'fox',
+    label: 'Zorro',
+    image: require('../../../../assets/zorrito/default_1.png'),
+    // el repo tiene varias variantes para zorrito; usamos "center_dance" como alternativa visible
+    selectedImage: require('../../../../assets/zorrito/default_center_dance.png'),
+  },
 ];
 
 export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) => {
@@ -40,7 +57,10 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
               selectedAppearance === pet.id && styles.selectedPet,
             ]}
           >
-            <View style={styles.placeholderPet} />
+            <Image
+              source={selectedAppearance === pet.id && pet.selectedImage ? pet.selectedImage : pet.image}
+              style={styles.petImage}
+            />
             
             <Text 
               style={[
@@ -58,8 +78,7 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
       <Text style={styles.label}>2. Dale un Nombre:</Text>
       <TextInput
         style={styles.input}
-        placeholder="Ej: Bicho, GuauGuau, Mishi"
-        placeholderTextColor={COLORS.placeholder} 
+        placeholder="Ej: Bicho, Chispa, Osito"
         value={petName}
         onChangeText={setPetName}
         maxLength={15}
@@ -82,16 +101,16 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.T2, 
     fontWeight: '600',
     marginTop: SPACING.md, 
-    marginBottom: SPACING.xs, 
+    marginBottom: SPACING.sm, 
     color: COLORS.textPrimary, 
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.border, 
-    padding: SPACING.md - 4, 
-    borderRadius: 8,
+    borderColor: COLORS.background, 
+    padding: SPACING.lg - SPACING.sm, 
+    borderRadius: SPACING.sm,
     fontSize: FONT_SIZE.T2, 
-    backgroundColor: COLORS.background, 
+    backgroundColor: COLORS.surface, 
     marginBottom: SPACING.md, 
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -108,8 +127,8 @@ const styles = StyleSheet.create({
   petOption: {
     alignItems: 'center',
     padding: SPACING.sm, 
-    borderRadius: 12,
-    borderWidth: 2,
+    borderRadius: SPACING.md,
+    borderWidth: SPACING.sm,
     borderColor: 'transparent',
   },
   petOptionText: {
@@ -118,36 +137,38 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary
   },
   activePetOptionText: {
-    color: COLORS.primary, // Color de texto primario si está seleccionado
+    color: COLORS.textPrimary, // Color de texto primario si está seleccionado
   },
   selectedPet: {
-    borderColor: COLORS.primary, 
-    backgroundColor: COLORS.primaryLight, 
+    borderColor: COLORS.primary,      // Azul del logo
+    backgroundColor: COLORS.surface,  // Blanco, para buen contraste
+    borderWidth: 4,                 //
   },
-  placeholderPet: {
+
+  petImage: {
     width: 70,
     height: 70,
-    backgroundColor: COLORS.border,
-    borderRadius: 35,
-    marginBottom: SPACING.sm, 
+    borderRadius: SPACING.xl,
+    marginBottom: SPACING.sm,
     borderWidth: 2,
-    borderColor: COLORS.background, 
+    borderColor: COLORS.background,
+    resizeMode: 'cover',
   },
   // ESTILOS CLAVE DEL BOTÓN
   button: {
     backgroundColor: COLORS.primary,
     padding: SPACING.md + 2, 
-    borderRadius: 10,
+    borderRadius: SPACING.md,
     alignItems: 'center',
     marginTop: SPACING.xl, 
     shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: SPACING.sm },
     shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 5,
+    shadowRadius: SPACING.sm,
+    elevation: SPACING.sm,
   },
   buttonText: {
-    color: COLORS.background,
+    color: COLORS.surface,
     fontSize: FONT_SIZE.T1, 
     fontWeight: 'bold', 
   },

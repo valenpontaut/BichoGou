@@ -10,6 +10,12 @@ import {
   query,
   where,
   onSnapshot,
+  storage,
+  ref,
+  listAll,
+  getDownloadURL,
+  getMetadata,
+  uploadBytes,
 } from "../lib/firebase";
 
 export type ExperienceCore = {
@@ -29,7 +35,7 @@ export type ExperienceDetails = {
 };
 
 export type Experience = ExperienceCore & ExperienceDetails;
-export type ExperienceDoc = Experience & { id: string };
+export type ExperienceDoc = Experience & { id: string; thumbnailUrl?: string };
 
 const experiencesCollection = collection(db, "experiences");
 
@@ -38,8 +44,15 @@ export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]
     ? query(experiencesCollection, where("userId", "==", userId))
     : query(experiencesCollection);
 
-  const snap = await getDocs(qRef);
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) }));
+  var snap = await getDocs(qRef);
+  // get thumbnail URLs
+  var experiences: ExperienceDoc[] = [];
+  for (var docSnap of snap.docs) {
+    const id = docSnap.id;
+    const thumbnailUrl = await getThumbnailUrl(id).catch(() => undefined);
+    experiences.push({ id, thumbnailUrl, ...(docSnap.data() as Experience) });
+  }
+  return experiences;
 };
 
 export const fetchExperienceById = async (id: string): Promise<ExperienceDoc | null> => {
@@ -59,13 +72,19 @@ export const subscribeExperienceById = (
   });
 };
 
-export const addExperience = async (experience: ExperienceCore & ExperienceDetails): Promise<string> => {
-  const ref = await addDoc(experiencesCollection, {
+export const addExperience = async (experience: ExperienceCore & ExperienceDetails, imageUri?: string): Promise<string> => {
+  const experienceRef = await addDoc(experiencesCollection, {
     ...experience,
     photos: experience.photos ?? [],
     rating: experience.rating ?? 0,
   } as Experience);
-  return ref.id;
+  
+  const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
+  if (imageUri) {
+    const blob = await (await fetch(imageUri)).blob();
+    await uploadBytes(thumbnailRef, blob);
+  }
+  return experienceRef.id;
 };
 
 export const updateExperience = async (id: string, patch: Partial<Experience>) => {
@@ -83,4 +102,31 @@ export const subscribeExperiences = (userId: string, cb: (rows: ExperienceDoc[])
   return onSnapshot(qRef, (snap) =>
     cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Experience) })))
   );
+};
+
+export const getImageUrls = async (experience_id: string): Promise<string[]> => {
+  const listRef = ref(storage, `experiences/${experience_id}`);
+  const photos = await listAll(listRef);
+  const urls = await Promise.all(photos.items.map((item) => getDownloadURL(item)));
+  return urls;
+};
+
+export const getThumbnailUrl = async (experience_id: string): Promise<string> => {
+  const thumbnailRef = ref(storage, `experiences/${experience_id}/thumbnail.jpg`);
+  try {
+    const metadata = await getMetadata(thumbnailRef);
+    if (metadata) {
+      const url = await getDownloadURL(thumbnailRef);
+      return url;
+    } else {
+      throw new Error("No thumbnail found");
+    }
+  } catch (e) {
+    // Fallback: return first image as thumbnail
+    const listRef = ref(storage, `experiences/${experience_id}`);
+    const photos = await listAll(listRef);
+    if (photos.items.length === 0) throw new Error("No photos found");
+    const url = await getDownloadURL(photos.items[0]);
+    return url;
+  }
 };
