@@ -19,6 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 // ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
 import { ExperienceDoc, fetchExperienceById } from "../../services/experiences";
 import { ReviewCreator } from "./ReviewCreator";
+import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
 import { ReviewDoc, subscribeReviews } from "../../services/reviews";
 
@@ -268,10 +269,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           ) : reviews.length > 0 ? (
             <View style={styles.reviewsList}>
               {reviews.map((review) => (
-                <View key={review.id} style={styles.reviewItem}>
-                  <Text style={styles.reviewRating}>⭐ {review.rating}</Text>
-                  <Text style={styles.reviewComment}>{review.comment || ''}</Text>
-                </View>
+                <ReviewCard key={review.id} review={review} />
               ))}
             </View>
           ) : (
@@ -408,24 +406,6 @@ const styles = StyleSheet.create({
   reviewsList: {
     marginTop: 16,
     gap: 12,
-  },
-  reviewItem: {
-    backgroundColor: '#F5F5F5',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  reviewRating: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111',
-    marginBottom: 8,
-  },
-  reviewComment: {
-    fontSize: 15,
-    color: '#333',
-    lineHeight: 21,
   },
 });
 
