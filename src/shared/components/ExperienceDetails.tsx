@@ -72,7 +72,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   // autoplay + loop
   useEffect(() => {
-    const total = row?.photos?.length ?? 0;
+    const total = photos.length;
     if (total < 2) return;
     const t = setInterval(() => {
       const next = (indexRef.current + 1) % total;
@@ -81,7 +81,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       setVisibleIndex(next);
     }, AUTOPLAY_MS);
     return () => clearInterval(t);
-  }, [row?.photos?.length]);
+  }, [photos.length]);
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
