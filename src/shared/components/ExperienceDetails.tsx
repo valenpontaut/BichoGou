@@ -18,6 +18,8 @@ import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 // ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
 import { ExperienceDoc, fetchExperienceById } from "../../services/experiences";
+import { ReviewCreator } from "./ReviewCreator";
+import { LocationInfo } from "./LocationInfo";
 
 type Props = { id: string; onBack?: () => void };
 
@@ -30,6 +32,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
+  const [showCreateReview, setShowCreateReview] = useState(false);
 
 
   // carrusel
@@ -88,6 +91,12 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
     const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
     Linking.openURL(url).catch(() => {});
   };
+
+  const handleReviewSubmit = (reviewData: any) => {
+    console.log('Reseña creada:', reviewData);
+    // Aquí podrías actualizar el estado global o hacer otras acciones
+  };
+
 
   if (loading) {
     return (
@@ -185,16 +194,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
         </View>
 
         {row.location?.name ? (
-          <View style={{ marginTop: 8 }}>
-            <View style={styles.rowIconText}>
-              <Ionicons name="location-outline" size={18} color="#3c3c43" />
-              <Text style={styles.location}>{row.location.name}</Text>
-            </View>
-            <TouchableOpacity onPress={openMaps} style={styles.rowIconText} accessibilityRole="link">
-              <Ionicons name="navigate-outline" size={18} color="#2e67ff" />
-              <Text style={styles.link}>Cómo llegar</Text>
-            </TouchableOpacity>
-          </View>
+          <LocationInfo 
+            locationName={row.location.name}
+            onNavigatePress={openMaps}
+          />
         ) : null}
 
         {row.description && (
@@ -205,7 +208,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
         )}
 
         <View style={{ marginTop: 12 }}>
-          <TouchableOpacity style={styles.primaryBtn} onPress={() => { /* TODO: navegar a crear reseña */ }}>
+          <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
             <Text style={styles.primaryBtnText}>Añadir reseña</Text>
           </TouchableOpacity>
 
@@ -244,13 +247,18 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           <View style={styles.placeholder}>
             <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
           </View>
-        )}
+         )}
 
+       </ScrollView>
 
-      </ScrollView>
-    </View>
-  );
-};
+       <ReviewCreator
+         visible={showCreateReview}
+         onClose={() => setShowCreateReview(false)}
+         onSubmit={handleReviewSubmit}
+       />
+     </View>
+   );
+ };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
@@ -298,11 +306,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#E6F0FF",
   },
   chipText: { marginLeft: 6, color: "#2e67ff", fontWeight: "600" },
-
-  rowIconText: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
-  location: { fontSize: 16, color: "#333" },
-  link: { fontSize: 16, color: "#2e67ff", fontWeight: "600" },
-
   primaryBtn: {
     backgroundColor: "#2e67ff",
     borderRadius: 14,
