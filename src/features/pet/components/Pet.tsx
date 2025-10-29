@@ -24,8 +24,6 @@ export const Pet = ({ type = 'bear' }) => {
     mood: (pet?.mood as any) ?? 'neutral',
     happiness: typeof pet?.happiness === 'number'
       ? pet!.happiness!
-      : pet?.stats && typeof pet.stats.aburrimiento === 'number'
-      ? Math.round((1 - pet.stats.aburrimiento) * 100)
       : 0,
     energy: typeof pet?.energy === 'number'
       ? pet!.energy!
@@ -49,7 +47,7 @@ export const Pet = ({ type = 'bear' }) => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       {/* animacion */}
       <View style={styles.avatarSection}>
         <Pressable
@@ -82,12 +80,12 @@ export const Pet = ({ type = 'bear' }) => {
         </View>
       </View>
 
-      <View style={styles.statsSection}>
+  <View style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Necesidades</Text>
         {Object.entries(needs).map(([key, value]) => {
           // ensure value is a 0-1 number
           const v = typeof value === 'number' ? value : 0;
-          const pct = Math.round(v * 100);
+          const pct = Math.round(v);
           return (
             <View key={key} style={styles.statRow}>
               {/* Header: label and percent on the same line */}
@@ -203,5 +201,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  // ensure the ScrollView content can grow to fill the screen and leave room at the bottom
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: SPACING.xl * 2,
   },
 });

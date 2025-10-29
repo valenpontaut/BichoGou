@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, db, doc, getDoc, onAuthStateChanged } from '../../../lib/firebase';
+import { auth, db, doc, getDoc, onAuthStateChanged, updateDoc, setDoc } from '../../../lib/firebase';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -29,6 +29,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pet, setPetState] = useState<PetRecord | undefined>(undefined);
   // Track whether we've finished the initial load
   const [ready, setReady] = useState(false);
+  const decayTimersRef = useRef<Array<number>>([]);
 
   // When auth state changes, load the pet for that user (Firestore -> local cache).
   // Use a per-UID AsyncStorage key so different users don't overwrite each other's cached pet.
@@ -85,6 +86,85 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     return () => unsubscribe();
   }, []);
+
+  // Decay logic: for each stat, schedule a periodic decrement every 10s with
+  // a small randomized delta and a small randomized initial offset so they
+  // don't all step at the same time nor by the same amount.
+  useEffect(() => {
+    // clear previous timers
+  decayTimersRef.current.forEach((id: number) => clearInterval(id));
+    decayTimersRef.current = [];
+
+    const uid = auth.currentUser?.uid;
+    if (!uid || !pet) return;
+
+    const userRef = doc(db, 'users', uid);
+
+    // ensure stats exist and are normalized to 0..100
+    const baseStats = {
+      aburrimiento: typeof pet.stats?.aburrimiento === 'number' ? pet.stats.aburrimiento : 100,
+      cansancio: typeof pet.stats?.cansancio === 'number' ? pet.stats.cansancio : 100,
+      hambre: typeof pet.stats?.hambre === 'number' ? pet.stats.hambre : 100,
+      sed: typeof pet.stats?.sed === 'number' ? pet.stats.sed : 100,
+    };
+
+    // helper to schedule a repeating decrement for a stat
+    const scheduleStat = (key: keyof typeof baseStats, minDelta: number, maxDelta: number, initialOffsetMs: number) => {
+      // initial timeout to stagger
+      const timeoutId = setTimeout(() => {
+        const intervalId = setInterval(() => {
+          try {
+            // update local cache via functional state update so we always base on latest
+            setPetState((prev) => {
+              const prevStats = (prev && prev.stats) ? prev.stats : baseStats;
+              const prevVal = typeof prevStats[key] === 'number' ? prevStats[key] : baseStats[key];
+              const delta = Math.floor(Math.random() * (maxDelta - minDelta + 1)) + minDelta; // inclusive
+              const next = Math.max(0, Math.min(100, prevVal - delta));
+              const nextStats = { ...prevStats, [key]: next };
+              const nextPet = { ...(prev ?? {}), stats: nextStats } as PetRecord;
+
+              // persist local per-uid cache and to Firestore asynchronously
+              (async () => {
+                try {
+                  const storageKey = uid ? `bichogou_pet_${uid}` : 'bichogou_pet';
+                  await AsyncStorage.setItem(storageKey, JSON.stringify(nextPet));
+                } catch (e) {
+                  console.warn('Fallo al persistir la mascota (decay)', e);
+                }
+
+                try {
+                  // prefer setDoc with merge to avoid failures when the user document doesn't exist yet
+                  await setDoc(userRef, { pet: { stats: { [key]: next }, updatedAt: new Date().toISOString() } }, { merge: true });
+                } catch (e) {
+                  console.warn('Error al decrementar stat (persist)', key, e);
+                }
+              })();
+
+              return nextPet;
+            });
+          } catch (e) {
+            console.warn('Error al decrementar stat (outer)', key, e);
+          }
+        }, 10000);
+        decayTimersRef.current.push(intervalId as unknown as number);
+      }, initialOffsetMs);
+      // store the timeout id too so we can clear if needed
+      decayTimersRef.current.push(timeoutId as unknown as number);
+    };
+
+    // schedule each stat with different delta ranges and small random offsets
+    scheduleStat('aburrimiento', 1, 5, Math.floor(Math.random() * 7000));
+    scheduleStat('cansancio', 1, 3, Math.floor(Math.random() * 7000));
+    scheduleStat('hambre', 1, 4, Math.floor(Math.random() * 7000));
+    scheduleStat('sed', 1, 4, Math.floor(Math.random() * 7000));
+
+    return () => {
+      decayTimersRef.current.forEach((id: number) => {
+        try { clearInterval(id); } catch {};
+      });
+      decayTimersRef.current = [];
+    };
+  }, [pet, auth.currentUser]);
 
   const setPet = async (p: Partial<PetRecord>) => {
     // merge with existing so callers can provide partial updates

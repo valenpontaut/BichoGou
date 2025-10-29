@@ -83,6 +83,7 @@ export const PetVisual: React.FC<PetVisualProps>  = ({ type, mood, happiness = 5
     }).start();
   }, [happiness, translateY]);
 
+
   // React to immediate interactions (tap / longPress)
   useEffect(() => {
     if (currentAction === 'tap') {

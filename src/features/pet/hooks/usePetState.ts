@@ -39,7 +39,7 @@ export const usePetState = (initialState?: PetState) => {
       const userRef = doc(db, 'users', uid);
       // map patch fields into pet.* fields
       const dbPatch: Record<string, any> = {};
-      if (typeof patch.happiness === 'number') dbPatch['pet.happiness'] = patch.happiness;
+      if (typeof patch.happiness === 'number') dbPatch['pet.happiness'] = Math.round(Math.max(0, Math.min(100, patch.happiness)));
       if (typeof patch.energy === 'number') dbPatch['pet.energy'] = patch.energy;
       if (typeof patch.mood === 'string') dbPatch['pet.mood'] = patch.mood;
       if (Object.keys(dbPatch).length === 0) return;
@@ -100,7 +100,7 @@ export const usePetState = (initialState?: PetState) => {
       const next: PetState = {
         ...prev,
         mood: 'happy' as PetMood,
-        happiness: Math.min(prev.happiness + 5, 100),
+        happiness: Math.min(prev.happiness + 10, 100),
       };
       // schedule a debounced persist
       schedulePersist();
@@ -142,4 +142,3 @@ export const usePetState = (initialState?: PetState) => {
     stopIncreasingHappiness,
   };
 };
-
