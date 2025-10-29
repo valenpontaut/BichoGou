@@ -27,10 +27,10 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
       level: 1,
       xp: 0,
       stats: {
-        aburrimiento: 0,
-        cansancio: 0,
-        hambre: 0,
-        sed: 0,
+        aburrimiento: 100,
+        cansancio: 100,
+        hambre: 100,
+        sed: 100,
       },
       // runtime defaults
       happiness: 0,
@@ -39,8 +39,8 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
     };
 
     try {
-      // set context first so UI updates immediately
-      setPet({ name, type });
+      // set context first so UI updates immediately — include full petData so UI shows correct initial stats
+      setPet(petData as any);
 
       // persist to Firestore under users/{uid}.merge pet field
       const uid = auth.currentUser?.uid;
