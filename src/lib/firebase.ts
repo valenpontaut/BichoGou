@@ -23,7 +23,6 @@ export const auth = initializeAuth(app, {
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
-// Initialize Storage
 export const storage = getStorage(app);
 
 // Re-export auth functions for use in the app
@@ -50,12 +49,13 @@ export {
   limit
 } from "firebase/firestore";
 
-// Re-export storage functions for use in the app
 export {
   ref,
   uploadBytes,
   uploadBytesResumable,
   getDownloadURL,
+  listAll,
+  getMetadata,
+  updateMetadata,
   deleteObject,
-  listAll
 } from "firebase/storage";
