@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { PetCreator } from '../features/pet/components/PetCreator'; // componente de lógica
+import { PetCreator } from '../features/pet/components/PetCreator';
 import { usePet, PetType } from '../features/pet/context/PetContext';
 import { auth, db, doc, setDoc, onAuthStateChanged } from '../lib/firebase';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 
 interface PetCreationScreenProps {
   onComplete?: () => void;
@@ -88,25 +89,26 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF', // Fondo Blanco (según Figma)
+    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 20, // Espaciado lateral
+    paddingHorizontal: SPACING.md,
     paddingTop: 60,
   },
   title: {
-    fontSize: 24, // Título un poco más grande
-    fontWeight: 'bold',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
     textAlign: 'center',
-    marginBottom: 8,
-    color: '#000000', // Negro
+    marginBottom: SPACING.sm,
+    color: COLORS.mainText,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     textAlign: 'center',
-    marginBottom: 30,
-    color: '#333',
+    marginBottom: SPACING.xl,
+    color: COLORS.text,
   },
   creatorSection: {
     flex: 1,

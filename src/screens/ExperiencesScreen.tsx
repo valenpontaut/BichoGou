@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList } from '../shared/components';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -54,10 +55,10 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>Experiencias</Text>
+          <Text style={styles.title}>EXPERIENCIAS</Text>
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={COLORS.primary} />
           <Text style={styles.loadingText}>Cargando experiencias...</Text>
         </View>
       </View>
@@ -86,25 +87,28 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.mainBackground,
   },
   header: {
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.md,
     paddingTop: 60,
-    paddingBottom: 16,
-    backgroundColor: '#fff',
+    paddingBottom: SPACING.md,
+    backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
-    borderBottomColor: '#e1e5e9',
+    borderBottomColor: COLORS.primary,
+    alignItems: 'center',
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#222',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.mainText,
     marginBottom: 4,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   loadingContainer: {
     flex: 1,
@@ -113,8 +117,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    fontSize: 16,
-    color: '#666',
-    marginTop: 8,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+    marginTop: SPACING.sm,
   },
 });

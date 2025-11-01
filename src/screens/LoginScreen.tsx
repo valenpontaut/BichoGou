@@ -14,6 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
 import { SignInScreen } from './SigninScreen';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import BichoGouLogo from '../styles/logo';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -147,7 +149,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
                 resizeMode="contain"
               />
             </View>
-            <Text style={styles.title}>BichoGou</Text>
+            <View style={{ padding: 10}}><BichoGouLogo size={37} /></View>
             <Text style={styles.subtitle}>Conecta con tu comunidad local</Text>
           </View>
 
@@ -249,14 +251,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.mainBackground,
   },
   keyboardView: {
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.lg,
     paddingTop: 60,
     paddingBottom: 40,
   },
@@ -268,45 +270,46 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: '#F0F8FF',
+    backgroundColor: COLORS.secondaryBackground,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   logo: {
     width: 50,
     height: 50,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
   },
   form: {
     flex: 1,
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: SPACING.md + 4,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.writingBackground,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1E5E9',
+    borderColor: COLORS.primary + '40',
     paddingHorizontal: 16,
     height: 56,
   },
@@ -315,29 +318,30 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
   eyeIcon: {
     padding: 4,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 32,
+    marginBottom: SPACING.xl,
   },
   forgotPasswordText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
   loginButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
-    shadowColor: '#007AFF',
+    marginBottom: SPACING.lg,
+    shadowColor: COLORS.primary,
     shadowOffset: {
       width: 0,
       height: 4,
@@ -347,56 +351,58 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   loginButtonDisabled: {
-    backgroundColor: '#CCCCCC',
+    backgroundColor: COLORS.text + '80',
   },
   loginButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainBackground,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: SPACING.lg,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E1E5E9',
+    backgroundColor: COLORS.primary + '40',
   },
   dividerText: {
-    marginHorizontal: 16,
-    fontSize: 14,
-    color: '#999999',
+    marginHorizontal: SPACING.md,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   socialButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.secondaryBackground,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1E5E9',
+    borderColor: COLORS.primary + '40',
     height: 56,
     marginBottom: 12,
   },
   socialButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
     marginLeft: 12,
   },
   footer: {
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: SPACING.lg,
   },
   footerText: {
-    fontSize: 14,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   signUpText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
   },
 });

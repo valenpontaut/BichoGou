@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 
 interface ImagePickerProps {
   onImageSelected: (uri: string) => void;
@@ -133,13 +134,13 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
           )}
           {/* Overlay más transparente para APK */}
           <TouchableOpacity style={styles.overlay} onPress={pickImage}>
-            <Ionicons name="camera" size={24} color="white" />
+            <Ionicons name="camera" size={24} color={COLORS.mainBackground} />
             <Text style={styles.overlayText}>Cambiar</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <TouchableOpacity style={styles.placeholder} onPress={pickImage}>
-          <Ionicons name="camera" size={40} color="#ccc" />
+          <Ionicons name="camera" size={40} color={COLORS.text} />
           <Text style={styles.placeholderText}>{placeholder}</Text>
         </TouchableOpacity>
       )}
@@ -149,7 +150,7 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 10,
+    marginVertical: SPACING.sm,
   },
   imageContainer: {
     position: 'relative',
@@ -175,26 +176,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   overlayText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.boldText,
     marginLeft: 4,
   },
   placeholder: {
     width: '100%',
     height: 200,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.secondaryBackground,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#ddd',
+    borderColor: COLORS.border,
     borderStyle: 'dashed',
   },
   placeholderText: {
-    color: '#666',
-    fontSize: 16,
-    marginTop: 10,
+    color: COLORS.text,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    marginTop: SPACING.sm,
   },
   loadingOverlay: {
     position: 'absolute',
@@ -207,8 +209,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.boldText,
   },
 });

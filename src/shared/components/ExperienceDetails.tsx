@@ -23,6 +23,7 @@ import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
 import { ReviewDoc, subscribeReviews } from "../../services/reviews";
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../styles/theme";
 
 type Props = { id: string; onBack?: () => void };
 
@@ -166,7 +167,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
             accessibilityLabel="Cerrar"
             accessibilityRole="button"
           >
-            <Ionicons name="close" size={30} color="#fff" />
+            <Ionicons name="close" size={30} color={COLORS.mainBackground} />
           </TouchableOpacity>
         )}
 
@@ -200,7 +201,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           </>
         ) : (
           <View style={[styles.heroImage, styles.heroFallback]}>
-            <Text style={{ color: "#999" }}>Sin fotos</Text>
+            <Text style={{ color: COLORS.text, fontFamily: FONT_FAMILY.regularText }}>Sin fotos</Text>
           </View>
         )}
       </View>
@@ -213,13 +214,13 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
         <View style={styles.rowChips}>
           {row.time ? (
             <View style={styles.chip}>
-              <Ionicons name="time-outline" size={16} color="#2e67ff" />
+              <Ionicons name="time-outline" size={16} color={COLORS.primary} />
               <Text style={styles.chipText}>{row.time}</Text>
             </View>
           ) : null}
           {row.scheduleText ? (
             <View style={styles.chip}>
-              <Ionicons name="calendar-outline" size={16} color="#2e67ff" />
+              <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
               <Text style={styles.chipText}>{row.scheduleText}</Text>
             </View>
           ) : null}
@@ -239,13 +240,13 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
           </>
         )}
 
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: SPACING.md }}>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
             <Text style={styles.primaryBtnText}>Añadir reseña</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
-            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color="#3c3c43" />
+            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
             <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
           </TouchableOpacity>
         </View>
@@ -274,7 +275,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
         {tab === "reviews" ? (
           reviewsLoading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#2e67ff" />
+              <ActivityIndicator size="large" color={COLORS.primary} />
             </View>
           ) : reviews.length > 0 ? (
             <View style={styles.reviewsList}>
@@ -284,7 +285,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
             </View>
           ) : (
             <View style={styles.placeholder}>
-              <Ionicons name="chatbox-outline" size={48} color="#ccc" />
+              <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
               <Text style={styles.placeholderText}>
                 Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
               </Text>
@@ -309,12 +310,12 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
  };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: COLORS.mainBackground },
 
   // HERO
-  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: "#000" },
+  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: COLORS.shadow },
   heroImage: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: "#eee" },
+  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.secondaryBackground },
 
   closeBtn: {
     position: "absolute",
@@ -323,9 +324,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
     backgroundColor: "rgba(0,0,0,0.35)",
     borderRadius: 20,
-    padding: 6,
+    padding: SPACING.sm,
   },
-  closeBtnInline: { marginTop: 10, padding: 8 },
+  closeBtnInline: { marginTop: SPACING.sm, padding: SPACING.sm },
 
   dots: {
     position: "absolute",
@@ -336,76 +337,113 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.4)" },
-  dotActive: { backgroundColor: "#fff" },
+  dotActive: { backgroundColor: COLORS.mainBackground },
 
   // DETALLE
   details: { flex: 1 },
-  detailsContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+  detailsContent: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md, paddingBottom: 40 },
 
-  title: { fontSize: 28, fontWeight: "800", color: "#111", marginBottom: 12 },
+  title: { 
+    fontSize: FONT_SIZE.Title2, 
+    fontFamily: FONT_FAMILY.highlightedText, 
+    color: COLORS.mainText, 
+    marginBottom: SPACING.md 
+  },
 
-  rowChips: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginBottom: 10 },
+  rowChips: { flexDirection: "row", gap: SPACING.sm, flexWrap: "wrap", marginBottom: SPACING.sm },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "#E6F0FF",
+    backgroundColor: COLORS.primary + '20',
   },
-  chipText: { marginLeft: 6, color: "#2e67ff", fontWeight: "600" },
+  chipText: { 
+    marginLeft: 6, 
+    color: COLORS.primary, 
+    fontFamily: FONT_FAMILY.highlightedText,
+    fontSize: FONT_SIZE.Regular3
+  },
   primaryBtn: {
-    backgroundColor: "#2e67ff",
+    backgroundColor: COLORS.primary,
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  primaryBtnText: { 
+    color: COLORS.mainBackground, 
+    fontSize: FONT_SIZE.Button2, 
+    fontFamily: FONT_FAMILY.highlightedText 
+  },
 
-  saveRow: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", marginTop: 12 },
-  saveText: { fontSize: 16, color: "#222" },
+  saveRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm, alignSelf: "center", marginTop: SPACING.md },
+  saveText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText 
+  },
 
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  loadingText: { marginTop: 8, color: "#666" },
-  error: { color: "#cc0000" },
-  backText: { color: "#2e67ff", fontSize: 16, fontWeight: "600" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACING.md },
+  loadingText: { 
+    marginTop: SPACING.sm, 
+    color: COLORS.text,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText
+  },
+  error: { 
+    color: COLORS.alert,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText
+  },
+  backText: { 
+    color: COLORS.primary, 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.highlightedText 
+  },
 
   sectionHeader: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#111",
-    marginTop: 12,
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
+    marginTop: SPACING.md,
     marginBottom: 6,
   },
   description: {
-    fontSize: 16,
-    color: "#333",
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
     lineHeight: 22,
   },
   segmented: {
     flexDirection: "row",
-    backgroundColor: "#E6F0FF",
+    backgroundColor: COLORS.primary + '20',
     borderRadius: 999,
     padding: 4,
-    marginTop: 18,
+    marginTop: SPACING.lg,
   },
   segment: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: SPACING.sm,
     borderRadius: 999,
     alignItems: "center",
   },
-  segmentActive: { backgroundColor: "#2e67ff" },
-  segmentText: { fontSize: 16, fontWeight: "700", color: "#2e67ff" },
-  segmentTextActive: { color: "#fff" },
+  segmentActive: { backgroundColor: COLORS.primary },
+  segmentText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.highlightedText, 
+    color: COLORS.primary 
+  },
+  segmentTextActive: { color: COLORS.mainBackground },
   
   placeholder: {
-    paddingVertical: 24,
+    paddingVertical: SPACING.lg,
     alignItems: "center",
   },
   placeholderText: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
 
   // Reviews hecho asi nomas rapidito
@@ -414,8 +452,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reviewsList: {
-    marginTop: 16,
-    gap: 12,
+    marginTop: SPACING.md,
+    gap: SPACING.md,
   },
 });
 

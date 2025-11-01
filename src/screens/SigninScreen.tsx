@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword } from '../lib/firebase';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 
 interface SignInScreenProps {
   onSuccess: () => void;
@@ -114,11 +115,11 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Correo electrónico</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="tu@email.com"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.text}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -132,11 +133,11 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Contraseña</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="••••••••"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.text}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -150,7 +151,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
                   <Ionicons 
                     name={showPassword ? "eye-off-outline" : "eye-outline"} 
                     size={20} 
-                    color="#999" 
+                    color={COLORS.text} 
                   />
                 </TouchableOpacity>
               </View>
@@ -160,11 +161,11 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Confirmar Contraseña</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="••••••••"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.text}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry={!showPassword}
@@ -178,7 +179,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
                   <Ionicons
                     name={showPassword ? "eye-off-outline" : "eye-outline"}
                     size={20}
-                    color="#999"
+                    color={COLORS.text}
                   />
                 </TouchableOpacity>
               </View>
@@ -211,14 +212,14 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.mainBackground,
   },
   keyboardView: {
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.lg,
     paddingTop: 60,
     paddingBottom: 40,
   },
@@ -230,46 +231,47 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: '#F0F8FF',
+    backgroundColor: COLORS.secondaryBackground,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   logo: {
     width: 50,
     height: 50,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
   },
   form: {
     flex: 1,
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: SPACING.md,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.secondaryBackground,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1E5E9',
-    paddingHorizontal: 16,
+    borderColor: COLORS.primary + '40',
+    paddingHorizontal: SPACING.md,
     height: 56,
   },
   inputIcon: {
@@ -277,29 +279,30 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
   eyeIcon: {
     padding: 4,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 32,
+    marginBottom: SPACING.xl,
   },
   forgotPasswordText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.primary,
   },
   SigninButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
-    shadowColor: '#007AFF',
+    marginBottom: SPACING.lg,
+    shadowColor: COLORS.primary,
     shadowOffset: {
       width: 0,
       height: 4,
@@ -309,56 +312,58 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   SigninButtonDisabled: {
-    backgroundColor: '#CCCCCC',
+    backgroundColor: COLORS.text,
   },
   SigninButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainBackground,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: SPACING.lg,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E1E5E9',
+    backgroundColor: COLORS.primary,
   },
   dividerText: {
-    marginHorizontal: 16,
-    fontSize: 14,
-    color: '#999999',
+    marginHorizontal: SPACING.md,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   socialButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.secondaryBackground,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1E5E9',
+    borderColor: COLORS.mainText,
     height: 56,
     marginBottom: 12,
   },
   socialButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
     marginLeft: 12,
   },
   footer: {
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: SPACING.lg,
   },
   footerText: {
-    fontSize: 14,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   signUpText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
   },
 });

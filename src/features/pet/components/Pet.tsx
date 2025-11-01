@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { PetVisual } from './PetVisual'; // 🧸 tu osito animado
-import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
 
@@ -110,13 +110,13 @@ export default Pet;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.mainBackground,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
   },
   header: {
-    fontSize: FONT_SIZE.T1,
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.highlightedText,
     marginBottom: SPACING.lg,
   },
   avatarSection: {
@@ -124,23 +124,27 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xl,
   },
   name: {
-    fontSize: FONT_SIZE.H2,
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.highlightedText,
     marginTop: SPACING.md,
   },
   level: {
-    color: COLORS.textSecondary,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     marginTop: SPACING.sm,
   },
   xp: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     color: COLORS.primary,
   },
   statsSection: {
     marginTop: SPACING.md,
   },
   sectionTitle: {
-    fontSize: FONT_SIZE.T2,
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
     marginBottom: SPACING.md,
   },
   statRow: {
@@ -154,46 +158,49 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   statLabel: {
-    fontSize: FONT_SIZE.T3,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     marginBottom: SPACING.sm,
   },
   progressBarBackground: {
     width: '100%',
     height: SPACING.sm,
     borderRadius: SPACING.sm,
-    backgroundColor: COLORS.bar,
+    backgroundColor: COLORS.secondaryBackground,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: COLORS.textPrimary,
+    backgroundColor: COLORS.primary,
     borderRadius: SPACING.xl,
   },
   percent: {
-    fontSize: FONT_SIZE.T3,
-    color: '#777',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     marginTop: SPACING.sm,
   },
   percentInline: {
-    fontSize: FONT_SIZE.T3,
-    color: '#777',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   happinessCard: {
     width: '100%',
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.mainBackground,
     borderRadius: SPACING.md,
     padding: SPACING.md,
     marginTop: SPACING.md,
     shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 2,
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 4,
     alignItems: 'center',
   },
   happinessLabel: {
-    fontSize: FONT_SIZE.T2,
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
     marginBottom: SPACING.sm,
   },
   happinessRow: {

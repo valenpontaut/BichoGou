@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Pet } from '../features/pet';
-import { COLORS, FONT_SIZE, SPACING } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { usePet } from '../features/pet/context/PetContext';
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -42,7 +42,7 @@ export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) =>
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
@@ -50,21 +50,22 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xxl,
   },
   title: {
-    fontSize: FONT_SIZE.H1,
-    fontWeight: 'bold',
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.titles,
     textAlign: 'center',
     marginBottom: SPACING.sm,
-    color: COLORS.textSecondary,
+    color: COLORS.mainText,
   },
   subtitle: {
-    fontSize: FONT_SIZE.T2,
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.regularText,
     textAlign: 'center',
     marginBottom: SPACING.lg,
-    color: COLORS.textSecondary,
+    color: COLORS.text,
   },
   petSection: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.mainBackground,
     borderRadius: SPACING.lg,
     overflow: 'hidden',
   },
@@ -84,7 +85,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   selectorText: {
-    fontSize: FONT_SIZE.T2, 
-    fontWeight: '500',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainBackground,
   },
 });

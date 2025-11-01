@@ -17,6 +17,7 @@ import { PhotoPicker } from './PhotoPicker';
 import { Review, createReviewWithPhotos } from '../../services/reviews';
 import { auth } from '../../lib/firebase';
 import { fetchExperienceById } from '../../services/experiences';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 interface ReviewCreatorProps {
   visible: boolean;
@@ -100,7 +101,7 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
             onPress={handleClose}
             style={styles.modalCloseButton}
           >
-            <Ionicons name="close" size={24} color="#666" />
+            <Ionicons name="close" size={24} color={COLORS.text} />
           </TouchableOpacity>
           <View style={styles.modalPlaceholder} />
           <View style={styles.modalPlaceholder} />
@@ -117,7 +118,7 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
               rating={reviewData.rating}
               onRatingChange={(rating) => setReviewData({ ...reviewData, rating })}
               size={40}
-              color="#FFD700"
+              color={COLORS.highlights}
             />
           </View>
 
@@ -168,75 +169,88 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
 };
 
 const styles = StyleSheet.create({
-  modalContainer: { flex: 1, backgroundColor: "#FFFFFF" },
+  modalContainer: { flex: 1, backgroundColor: COLORS.mainBackground },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 8,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
+    borderBottomColor: COLORS.border,
   },
-  modalCloseButton: { padding: 8 },
+  modalCloseButton: { padding: SPACING.sm },
   modalPlaceholder: { width: 40 },
-  modalContent: { flex: 1, paddingHorizontal: 20 },
+  modalContent: { flex: 1, paddingHorizontal: SPACING.md },
   modalHeaderContent: {
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
     marginBottom: 4,
   },
   modalHeaderTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000000',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   modalHeaderSubtitle: {
-    fontSize: 16,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
   },
-  modalSection: { marginBottom: 16 },
+  modalSection: { marginBottom: SPACING.md },
   modalTextInput: {
     borderWidth: 1,
-    borderColor: '#E5E5E5',
+    borderColor: COLORS.primary,
     borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    backgroundColor: COLORS.writingBackground,
+    color: COLORS.mainText,
   },
   modalCommentInput: { height: 120, textAlignVertical: 'top' },
-  modalCharacterCount: { fontSize: 12, color: '#999999', textAlign: 'right', marginTop: 4 },
+  modalCharacterCount: { 
+    fontSize: FONT_SIZE.Regular3, 
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text, 
+    textAlign: 'right', 
+    marginTop: 4 
+  },
   modalFooter: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    paddingBottom: 40,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    paddingBottom: SPACING.xxl,
     borderTopWidth: 1,
-    borderTopColor: '#E5E5E5',
-    gap: 12,
+    borderTopColor: COLORS.border,
+    gap: SPACING.sm,
   },
   modalCancelButton: {
     flex: 1,
-    paddingVertical: 16,
+    paddingVertical: SPACING.md,
     borderRadius: 16,
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#E5E5E5',
-    backgroundColor: '#FFFFFF',
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.mainBackground,
   },
-  modalCancelButtonText: { fontSize: 16, fontWeight: '600', color: '#666666' },
+  modalCancelButtonText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.boldText, 
+    color: COLORS.text 
+  },
   modalSubmitButton: {
     flex: 1,
-    backgroundColor: '#2e67ff',
-    paddingVertical: 16,
+    backgroundColor: COLORS.primary,
+    paddingVertical: SPACING.md,
     borderRadius: 16,
     alignItems: 'center',
-    shadowColor: '#2e67ff',
+    shadowColor: COLORS.primary,
     shadowOffset: {
       width: 0,
       height: 4,
@@ -246,9 +260,13 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   modalSubmitButtonDisabled: { 
-    backgroundColor: '#CCCCCC',
+    backgroundColor: COLORS.text,
     shadowOpacity: 0,
     elevation: 0,
   },
-  modalSubmitButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  modalSubmitButtonText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.boldText, 
+    color: COLORS.mainBackground 
+  },
 });

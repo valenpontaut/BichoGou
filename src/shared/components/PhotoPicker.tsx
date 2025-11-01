@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 interface PhotoPickerProps {
   photos: string[];
@@ -58,14 +59,14 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
         style={styles.removeButton}
         onPress={() => removePhoto(index)}
       >
-        <Ionicons name="close-circle" size={20} color="#FF3B30" />
+        <Ionicons name="close-circle" size={20} color={COLORS.highlights} />
       </TouchableOpacity>
     </View>
   );
 
   const renderAddButton = () => (
     <TouchableOpacity style={styles.addButton} onPress={pickImage}>
-      <Ionicons name="camera" size={24} color="#007AFF" />
+      <Ionicons name="camera" size={24} color={COLORS.primary} />
     </TouchableOpacity>
   );
 
@@ -94,52 +95,53 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000000',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#666666',
-    marginBottom: 12,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
   },
   content: {
     minHeight: 100,
   },
   photosList: {
-    paddingVertical: 8,
+    paddingVertical: SPACING.sm,
   },
   photoContainer: {
     position: 'relative',
-    marginRight: 12,
+    marginRight: SPACING.sm,
   },
   photo: {
     width: 80,
     height: 80,
     borderRadius: 12,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: COLORS.secondaryBackground,
   },
   removeButton: {
     position: 'absolute',
     top: -6,
     right: -6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.mainBackground,
     borderRadius: 10,
   },
   addButton: {
     width: 80,
     height: 80,
     borderRadius: 12,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: COLORS.secondaryBackground,
     borderWidth: 2,
-    borderColor: '#E5E5E5',
+    borderColor: COLORS.primary + '40',
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: SPACING.sm,
   },
 });

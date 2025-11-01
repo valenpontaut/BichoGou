@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Modal, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ReviewDoc } from '../../services/reviews';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 interface ReviewCardProps {
   review: ReviewDoc;
@@ -32,7 +33,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
           key={i}
           name={i <= review.rating ? 'star' : 'star-outline'}
           size={18}
-          color="#FFD700"
+          color={COLORS.highlights}
         />
       );
     }
@@ -98,7 +99,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
               style={styles.closeButton}
               onPress={() => setSelectedPhotoIndex(null)}
             >
-              <Ionicons name="close" size={30} color="#fff" />
+              <Ionicons name="close" size={30} color={COLORS.mainBackground} />
             </TouchableOpacity>
 
             {/* Navegación entre fotos */}
@@ -110,7 +111,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
                     style={[styles.navButton, styles.navButtonLeft]}
                     onPress={goToPreviousPhoto}
                   >
-                    <Ionicons name="chevron-back" size={30} color="#fff" />
+                    <Ionicons name="chevron-back" size={30} color={COLORS.mainBackground} />
                   </TouchableOpacity>
                 )}
 
@@ -120,7 +121,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
                     style={[styles.navButton, styles.navButtonRight]}
                     onPress={goToNextPhoto}
                   >
-                    <Ionicons name="chevron-forward" size={30} color="#fff" />
+                    <Ionicons name="chevron-forward" size={30} color={COLORS.mainBackground} />
                   </TouchableOpacity>
                 )}
 
@@ -141,24 +142,31 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.mainBackground,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    shadowColor: COLORS.shadow,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 8,
   },
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
     gap: 2,
   },
   comment: {
-    fontSize: 15,
-    color: '#333',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     lineHeight: 21,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
   photosRow: {
     flexDirection: 'row',
@@ -198,7 +206,7 @@ const styles = StyleSheet.create({
     right: 20,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     borderRadius: 20,
-    padding: 8,
+    padding: SPACING.sm,
     zIndex: 10,
   },
   navButton: {
@@ -206,7 +214,7 @@ const styles = StyleSheet.create({
     top: '50%',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     borderRadius: 20,
-    padding: 8,
+    padding: SPACING.sm,
     zIndex: 10,
   },
   navButtonLeft: {
@@ -220,13 +228,13 @@ const styles = StyleSheet.create({
     bottom: 40,
     alignSelf: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 16,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: SPACING.md,
   },
   photoCounterText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
   },
 });

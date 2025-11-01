@@ -6,6 +6,8 @@ import { PostCreator } from '../features/camera';
 import { usePet } from '../features/pet/context/PetContext';
 import { PetVisual } from '../features/pet/components/PetVisual';
 import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import BichoGouLogo from '../styles/logo';
 
 interface Post {
   id: string;
@@ -49,9 +51,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
     <View style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>BichoGou</Text>
-          </View>
+          <View style={{ padding: 10}}><BichoGouLogo size={27} /></View>
           {onLogout && (
             <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={24} color="#666" />
@@ -61,7 +61,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
 
         <View style={styles.section}>
           <Text style={styles.welcomeText}>
-            Bienvenido a BichoGou, tu compañero de experiencias virtual 🐾
+            Bienvenido a tu compañero de experiencias virtual 🐾
           </Text>
 
         </View>
@@ -120,65 +120,66 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF', // Fondo Blanco (según Figma)
+    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 20, // Espaciado lateral
+    paddingHorizontal: SPACING.md,
     paddingTop: 60,
   },
   title: {
-    fontSize: 24, // Título un poco más grande
-    fontWeight: 'bold',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
     textAlign: 'center',
-    marginBottom: 8,
-    color: '#000000', // Negro
+    marginBottom: SPACING.sm,
+    color: COLORS.mainText,
   },
   logoutButton: {
-    padding: 8,
+    padding: SPACING.sm,
   },
   section: {
-    marginBottom: 30,
+    marginBottom: SPACING.xl,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 30,
+    marginBottom: SPACING.xl,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 10,
-    color: '#555',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
+    marginBottom: SPACING.sm,
+    color: COLORS.text,
   },
   postCount: {
-    fontSize: 14,
-    color: '#007AFF',
-    marginTop: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.primary,
+    marginTop: SPACING.sm,
     textAlign: 'center',
-    fontWeight: '500',
   },
   welcomeText: {
-    fontSize: 18,
-    color: '#333',
-    marginBottom: 12,
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.md,
     textAlign: 'center',
-    fontWeight: '600',
   },
   infoText: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
     lineHeight: 24,
   },
   welcomeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FAFAFA',
-    padding: 12,
+    backgroundColor: COLORS.secondaryBackground,
+    padding: SPACING.md,
     borderRadius: 12,
-    marginBottom: 20,
+    marginBottom: SPACING.md,
   },
   petPreview: {
     width: 110,
@@ -187,22 +188,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   petScaleWrap: {
-    // scale down the internal PetVisual which uses a large default size
     transform: [{ scale: 0.35 }],
   },
   welcomeTextWrap: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: SPACING.md,
   },
   welcomeTextSmall: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#222',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
     marginBottom: 6,
   },
   infoTextSmall: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 10,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
   },
 });

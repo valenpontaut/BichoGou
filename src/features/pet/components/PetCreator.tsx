@@ -98,21 +98,21 @@ const styles = StyleSheet.create({
     padding: SPACING.md, 
   },
   label: {
-    fontSize: FONT_SIZE.T2, 
+    fontSize: FONT_SIZE.Regular1, 
     fontWeight: '600',
     marginTop: SPACING.md, 
     marginBottom: SPACING.sm, 
-    color: COLORS.textPrimary, 
+    color: COLORS.mainText, 
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.background, 
+    borderColor: COLORS.secondaryBackground, 
     padding: SPACING.lg - SPACING.sm, 
     borderRadius: SPACING.sm,
-    fontSize: FONT_SIZE.T2, 
-    backgroundColor: COLORS.surface, 
+    fontSize: FONT_SIZE.Regular1, 
+    backgroundColor: COLORS.mainBackground, 
     marginBottom: SPACING.md, 
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -133,16 +133,16 @@ const styles = StyleSheet.create({
   },
   petOptionText: {
     fontWeight: '600',
-    fontSize: FONT_SIZE.T3,
-    color: COLORS.textSecondary
+    fontSize: FONT_SIZE.Regular3,
+    color: COLORS.text
   },
   activePetOptionText: {
-    color: COLORS.textPrimary, // Color de texto primario si está seleccionado
+    color: COLORS.mainText,
   },
   selectedPet: {
-    borderColor: COLORS.primary,      // Azul del logo
-    backgroundColor: COLORS.surface,  // Blanco, para buen contraste
-    borderWidth: 4,                 //
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.mainBackground,
+    borderWidth: 4,
   },
 
   petImage: {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: SPACING.xl,
     marginBottom: SPACING.sm,
     borderWidth: 2,
-    borderColor: COLORS.background,
+    borderColor: COLORS.secondaryBackground,
     resizeMode: 'cover',
   },
   // ESTILOS CLAVE DEL BOTÓN
@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     elevation: SPACING.sm,
   },
   buttonText: {
-    color: COLORS.surface,
-    fontSize: FONT_SIZE.T1, 
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Title1, 
     fontWeight: 'bold', 
   },
 });

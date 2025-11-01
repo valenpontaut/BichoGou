@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 interface LocationInfoProps {
   locationName: string;
@@ -11,11 +12,11 @@ export const LocationInfo: React.FC<LocationInfoProps> = ({ locationName, onNavi
   return (
     <View style={styles.locationContainer}>
       <View style={styles.rowIconText}>
-        <Ionicons name="location-outline" size={18} color="#3c3c43" />
+        <Ionicons name="location-outline" size={18} color={COLORS.mainText} />
         <Text style={styles.location}>{locationName}</Text>
       </View>
       <TouchableOpacity onPress={onNavigatePress} style={styles.rowIconText} accessibilityRole="link">
-        <Ionicons name="navigate-outline" size={18} color="#2e67ff" />
+        <Ionicons name="navigate-outline" size={18} color={COLORS.primary} />
         <Text style={styles.link}>Cómo llegar</Text>
       </TouchableOpacity>
     </View>
@@ -27,20 +28,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 8,
+    marginTop: SPACING.sm,
   },
   rowIconText: { 
     flexDirection: "row", 
     alignItems: "center", 
-    gap: 8 
+    gap: SPACING.sm 
   },
   location: { 
-    fontSize: 16, 
-    color: "#333" 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText 
   },
   link: { 
-    fontSize: 16, 
-    color: "#2e67ff", 
-    fontWeight: "600" 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary
   },
 });

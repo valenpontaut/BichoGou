@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import { COLORS, FONT_FAMILY, FONT_SIZE } from '../../styles/theme';
 
 interface ButtonProps {
   title: string;
@@ -50,28 +51,28 @@ const styles = StyleSheet.create({
     minWidth: 120,
   },
   primaryButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: COLORS.primary,
   },
   secondaryButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#007AFF',
+    borderColor: COLORS.primary,
   },
   disabledButton: {
-    backgroundColor: '#CCCCCC',
-    borderColor: '#CCCCCC',
+    backgroundColor: COLORS.text,
+    borderColor: COLORS.text,
   },
   text: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
   },
   primaryText: {
-    color: '#FFFFFF',
+    color: COLORS.mainBackground,
   },
   secondaryText: {
-    color: '#007AFF',
+    color: COLORS.primary,
   },
   disabledText: {
-    color: '#999999',
+    color: COLORS.text,
   },
 });

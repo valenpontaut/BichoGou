@@ -13,6 +13,7 @@ import {
 import { ImagePickerComponent, CameraView } from './index';
 import { auth } from '../../../lib/firebase';
 import { addExperience } from '../../../services/experiences';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 
 interface Post {
   id: string;
@@ -81,6 +82,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
           description: newPost.description,
           date: newPost.timestamp.toISOString(),
           userId: user.uid,
+          reviewsCount: 0,
         }, newPost.imageUri);
         console.log('PostCreator - addExperience returned:', docRef);
         onPostCreated(newPost);
@@ -147,7 +149,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
                 value={title}
                 onChangeText={setTitle}
                 maxLength={100}
-                placeholderTextColor="#999"
+                placeholderTextColor={COLORS.text}
               />
             </View>
 
@@ -161,7 +163,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
                 numberOfLines={4}
                 maxLength={500}
                 textAlignVertical="top"
-                placeholderTextColor="#999"
+                placeholderTextColor={COLORS.text}
               />
             </View>
 
@@ -190,88 +192,92 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: COLORS.mainBackground,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: 'white',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
-    borderBottomColor: '#e1e5e9',
+    borderBottomColor: COLORS.primary + '40',
   },
   cancelButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
   },
   cancelText: {
-    fontSize: 16,
-    color: '#007AFF',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.primary,
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
   },
   publishButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.primary,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
     borderRadius: 8,
   },
   publishButtonDisabled: {
-    backgroundColor: '#ccc',
+    backgroundColor: COLORS.text,
   },
   publishText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'white',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainBackground,
   },
   publishTextDisabled: {
-    color: '#666',
+    color: COLORS.text,
   },
   content: {
     flex: 1,
-    padding: 16,
+    padding: SPACING.md,
   },
   form: {
-    marginTop: 16,
+    marginTop: SPACING.md,
   },
   inputContainer: {
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
     marginLeft: 4,
   },
   titleInput: {
-    backgroundColor: 'white',
+    backgroundColor: COLORS.writingBackground,
     borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
+    padding: SPACING.md,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     borderWidth: 1,
-    borderColor: '#e1e5e9',
-    color: '#333',
+    borderColor: COLORS.primary + '40',
+    color: COLORS.mainText,
   },
   descriptionInput: {
-    backgroundColor: 'white',
+    backgroundColor: COLORS.writingBackground,
     borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
+    padding: SPACING.md,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     minHeight: 120,
     borderWidth: 1,
-    borderColor: '#e1e5e9',
-    color: '#333',
+    borderColor: COLORS.primary + '40',
+    color: COLORS.mainText,
   },
   characterCount: {
     textAlign: 'right',
-    fontSize: 12,
-    color: '#666',
-    marginTop: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+    marginTop: SPACING.sm,
   },
 });

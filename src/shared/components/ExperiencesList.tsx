@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 interface ExperiencesListProps {
   experiences: ExperienceCardProps[];
@@ -44,7 +45,7 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor="#007AFF"
+          tintColor={COLORS.primary}
         />
       }
       showsVerticalScrollIndicator={false}
@@ -54,7 +55,7 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
 
 const styles = StyleSheet.create({
   listContent: {
-    padding: 16,
+    padding: SPACING.md,
     paddingBottom: 100,
   },
   emptyContainer: {
@@ -65,19 +66,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   emptyText: {
-    fontSize: 48,
-    marginBottom: 16,
+    fontSize: FONT_SIZE.Title1,
+    marginBottom: SPACING.md,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   emptySubtext: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
     lineHeight: 22,
   },

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 export interface ExperienceCardProps {
   id: string;
@@ -52,7 +53,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           />
         ) : (
           <View style={styles.placeholderImage}>
-            <Ionicons name="image-outline" size={32} color="#ccc" />
+            <Ionicons name="image-outline" size={32} color={COLORS.text} />
           </View>
         )}
       </View>
@@ -65,11 +66,6 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
         <Text style={styles.description} numberOfLines={2}>
           {truncateText(description, 80)}
         </Text>
-        {userId && (
-          <Text style={styles.recommendedBy}>
-            recomendado por: {userId}
-          </Text>
-        )}
       </View>
     </TouchableOpacity>
   );
@@ -78,23 +74,22 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.mainBackground,
     borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
+    marginBottom: SPACING.md,
+    shadowColor: COLORS.shadow,
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 8,
     overflow: 'hidden',
   },
   imageContainer: {
     width: 100,
     height: 100,
-    backgroundColor: '#f0f0f0',
   },
   image: {
     width: '100%',
@@ -105,32 +100,26 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
   },
   content: {
     flex: 1,
-    padding: 12,
+    padding: SPACING.md,
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#222',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
     marginBottom: 4,
     lineHeight: 20,
   },
   description: {
-    fontSize: 13,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     lineHeight: 18,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
     flex: 1,
-  },
-  recommendedBy: {
-    fontSize: 11,
-    color: '#999',
-    textAlign: 'right',
-    fontStyle: 'italic',
   },
   footer: {
     flexDirection: 'row',
@@ -138,8 +127,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   date: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     marginLeft: 2,
   },
 });
