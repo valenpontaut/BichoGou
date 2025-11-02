@@ -8,6 +8,7 @@ export const COLORS = {
   mainText: '#365574', // (azul oscuro) → Textos principales, navegación, footer
   highlights: '#EBB746', // (amarillo dorado) → Highlights, badges, notificaciones
   text: '#2A3240', // (gris oscuro) → Textos secundarios, descripciones
+  greyText:'#b9b9b9ff',
   alert: '#dd5327', // (rojo) → Mensajes de error, alertas
   shadow: '#365574', // Sombra de tarjetas
   lightShadow: '#DD53274D' // (naranja translúcido) → Sombra clara para logo

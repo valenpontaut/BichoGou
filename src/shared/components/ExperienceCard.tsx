@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
+    fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
     marginBottom: 4,
     lineHeight: 20,

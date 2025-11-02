@@ -160,11 +160,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Correo electrónico</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="tu@email.com"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.greyText}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -178,11 +178,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Contraseña</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="••••••••"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.greyText}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -196,7 +196,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
                   <Ionicons 
                     name={showPassword ? "eye-off-outline" : "eye-outline"} 
                     size={20} 
-                    color="#999" 
+                    color={COLORS.greyText}
                   />
                 </TouchableOpacity>
               </View>
@@ -230,7 +230,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               style={styles.socialButton}
               onPress={() => handleSocialLogin('Google')}
             >
-              <Ionicons name="logo-google" size={20} color="#DB4437" />
+              <Ionicons name="logo-google" size={20} color={COLORS.alert} />
               <Text style={styles.socialButtonText}>Continuar con Google</Text>
             </TouchableOpacity>
           </View>

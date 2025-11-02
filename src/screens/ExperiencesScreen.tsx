@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PostCreatorScreen } from './PostCreatorScreen';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -17,10 +18,33 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   userId: experience.userId,
 });
 
+interface Post {
+  id: string;
+  title: string;
+  description: string;
+  imageUri: string;
+  timestamp: Date;
+}
+
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [experiences, setExperiences] = useState<ExperienceCardProps[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showPostCreator, setShowPostCreator] = useState(false);
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  const handleAddPost = () => {
+    setShowPostCreator(true);
+  };
+
+  const handlePostCreatorClose = () => {
+    setShowPostCreator(false);
+  };
+
+  const handlePostCreated = (post: Post) => {
+    console.log('Nueva publicación creada:', post);
+    setPosts(prevPosts => [post, ...prevPosts]);
+  };
 
   const fetchAndSetExperiences = async () => {
     try {
@@ -51,34 +75,32 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     fetchAndSetExperiences();
   }, []);
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>EXPERIENCIAS</Text>
-        </View>
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.addButton} onPress={() => setShowPostCreator(true)}>
+          <Text style={styles.addButtonText}>+</Text>
+        </TouchableOpacity>
+      </View>
+
+      {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
           <Text style={styles.loadingText}>Cargando experiencias...</Text>
         </View>
-      </View>
-    );
-  }
+      ) : (
+        <ExperiencesList
+          experiences={experiences}
+          onCardPress={handleCardPress}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+        />
+      )}
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Experiencias</Text>
-        {experiences.length > 0 && (
-          <Text style={styles.subtitle}>{experiences.length} experiencias</Text>
-        )}
-      </View>
-
-      <ExperiencesList
-        experiences={experiences}
-        onCardPress={handleCardPress}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
+      <PostCreatorScreen
+        visible={showPostCreator}
+        onClose={() => setShowPostCreator(false)}
+        onPostCreated={handlePostCreated}
       />
     </View>
   );
@@ -90,25 +112,32 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.mainBackground,
   },
   header: {
-    paddingHorizontal: SPACING.md,
-    paddingTop: 60,
-    paddingBottom: SPACING.md,
+    paddingHorizontal: SPACING.sm,
+    paddingTop: 40,
+    paddingBottom: SPACING.sm,
     backgroundColor: COLORS.mainBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.primary,
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingStart: SPACING.md,
     alignItems: 'center',
   },
-  title: {
-    fontSize: FONT_SIZE.Title2,
-    fontFamily: FONT_FAMILY.titles,
-    color: COLORS.mainText,
-    marginBottom: 4,
-    textAlign: 'center',
+  addButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.secondaryBackground,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    elevation: 8,
   },
-  subtitle: {
-    fontSize: FONT_SIZE.Regular3,
+  addButtonText: {
+    fontSize: 38,
     fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
+    color: COLORS.mainText,
   },
   loadingContainer: {
     flex: 1,
