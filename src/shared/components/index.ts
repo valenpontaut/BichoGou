@@ -6,3 +6,4 @@ export { PhotoPicker } from './PhotoPicker';
 export { ReviewCreator } from './ReviewCreator';
 export { LocationInfo } from './LocationInfo';
 export { ExperiencesList } from './ExperiencesList';
+export { LittleButton } from './LittleButton';

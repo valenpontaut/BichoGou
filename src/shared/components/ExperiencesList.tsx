@@ -3,20 +3,26 @@ import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import ExperienceDetails from './ExperienceDetails';
 
-interface ExperiencesListProps {
+type ExperiencesListProps = {
   experiences: ExperienceCardProps[];
-  onCardPress: (id: string) => void;
-  refreshing: boolean;
+  refreshing: boolean; 
   onRefresh: () => void;
-}
+};
 
 export const ExperiencesList: React.FC<ExperiencesListProps> = ({
   experiences,
-  onCardPress,
   refreshing,
   onRefresh,
 }) => {
+  const [selectedId, setSelectedId] = React.useState<string>('');
+  const [showExperienceDetail, setShowExperienceDetail] = React.useState(false);
+
+  const onCardPress = (id: string) => {
+    setSelectedId(id);
+    setShowExperienceDetail(true);
+  };
   const renderItem = ({ item }: { item: ExperienceCardProps }) => (
     <ExperienceCard
       {...item}
@@ -26,50 +32,54 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
 
   const renderEmptyComponent = () => (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>📝</Text>
-      <Text style={styles.emptyTitle}>No hay experiencias aún</Text>
+      <Text style={styles.emptyText}>No hay experiencias aún</Text>
     </View>
   );
 
   return (
-    <FlatList
-      data={experiences}
-      renderItem={renderItem}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.listContent}
-      ListEmptyComponent={renderEmptyComponent}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={COLORS.primary}
-        />
-      }
-      showsVerticalScrollIndicator={false}
-    />
+
+    <View style={styles.container}>
+      <FlatList
+        data={experiences}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={renderEmptyComponent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={COLORS.primary}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      />
+
+      <ExperienceDetails
+        id={selectedId}
+        onBack={() => setShowExperienceDetail(false)}
+        visible={showExperienceDetail}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   listContent: {
     padding: SPACING.md,
     paddingBottom: 100,
   },
   emptyContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 40,
   },
   emptyText: {
-    fontSize: FONT_SIZE.Title1,
-    marginBottom: SPACING.md,
-  },
-  emptyTitle: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainText,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.greyText,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },

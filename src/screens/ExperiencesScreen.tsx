@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
-import { ExperienceCardProps, ExperiencesList } from '../shared/components';
+import { ExperienceCardProps, ExperiencesList, LittleButton } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
 
@@ -67,10 +67,6 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     setRefreshing(false);
   };
 
-  const handleCardPress = (id: string) => {
-    onOpenDetails?.(id);
-  };
-
   useEffect(() => {
     fetchAndSetExperiences();
   }, []);
@@ -78,9 +74,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.addButton} onPress={() => setShowPostCreator(true)}>
-          <Text style={styles.addButtonText}>+</Text>
-        </TouchableOpacity>
+        <LittleButton text="+" onPress={() => setShowPostCreator(true)} />
       </View>
 
       {loading ? (
@@ -91,7 +85,6 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
       ) : (
         <ExperiencesList
           experiences={experiences}
-          onCardPress={handleCardPress}
           refreshing={refreshing}
           onRefresh={handleRefresh}
         />
@@ -120,24 +113,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingStart: SPACING.md,
     alignItems: 'center',
-  },
-  addButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: COLORS.secondaryBackground,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4.65,
-    elevation: 8,
-  },
-  addButtonText: {
-    fontSize: 38,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.mainText,
   },
   loadingContainer: {
     flex: 1,

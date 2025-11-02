@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button } from '../shared/components';
-import { PostCreatorScreen } from './PostCreatorScreen';
+import { ExperienceCardProps, ExperiencesList } from '../shared/components';
 import { usePet } from '../features/pet/context/PetContext';
 import { PetVisual } from '../features/pet/components/PetVisual';
 import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
@@ -42,10 +41,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
     }
   };
 
-  const handlePostCreated = (post: Post) => {
-    console.log('Nueva publicación creada:', post);
-    setPosts(prevPosts => [post, ...prevPosts]);
-  };
+  const savedEvents: ExperienceCardProps[] = [];
+  const savedExperiences: ExperienceCardProps[] = [];
+  const suggestions: ExperienceCardProps[] = [];
 
   return (
     <View style={styles.container}>
@@ -82,6 +80,39 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
             {/* <Button title="Crear publicación" onPress={() => setShowPostCreator(true)} /> */}
           </View>
 
+        </View>
+
+        <View style={styles.newsSection}>
+          <View style={styles.sectionTitle}>
+            <Text style={styles.subtitle}>No olvides tus próximos eventos!</Text>
+            <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
+          </View>
+          <ExperiencesList
+            experiences={savedEvents}
+            refreshing={false}
+            onRefresh={() => {}}
+          />
+
+          <View style={styles.sectionTitle}>
+            <Text style={styles.subtitle}>Tienes experiencias esperándote</Text>
+            <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
+          </View>
+          <ExperiencesList
+            experiences={savedExperiences}
+            refreshing={false}
+            onRefresh={() => {}}
+          />
+
+          <View style={styles.sectionTitle}>
+            <Text style={styles.subtitle}>{pet?.name ?? 'tu mascota'} te invita a explorar</Text>
+            <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
+          </View>
+          <ExperiencesList
+            experiences={suggestions}
+            refreshing={false}
+            onRefresh={() => {}}
+          />
+        
         </View>
       </View>
     </View>
@@ -154,5 +185,29 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     marginBottom: SPACING.sm,
+  },
+  newsSection: {
+    flex: 1,
+    paddingTop: SPACING.sm,
+  },
+  sectionTitle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: SPACING.sm,
+  },
+  subtitle: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
+    paddingRight: SPACING.sm,
+  },
+  arrow: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.primary,
+    marginBottom: SPACING.sm,
+    paddingRight: SPACING.sm,
   },
 });

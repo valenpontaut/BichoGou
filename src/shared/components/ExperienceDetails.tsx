@@ -14,6 +14,7 @@ import {
   NativeSyntheticEvent,
   Linking,
   BackHandler,
+  Modal,
 } from "react-native";
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,13 +26,13 @@ import { LocationInfo } from "./LocationInfo";
 import { ReviewDoc, subscribeReviews } from "../../services/reviews";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../styles/theme";
 
-type Props = { id: string; onBack?: () => void };
+type Props = { id: string; onBack?: () => void; visible: boolean; };
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const HERO_HEIGHT = 280;
 const AUTOPLAY_MS = 3000;
 
-export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
+export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -114,7 +115,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   // Suscripción en tiempo real a reviews
   useEffect(() => {
-    if (tab !== 'reviews') return;
+    if (tab !== 'reviews' || !id) return;
 
     setReviewsLoading(true);
     
@@ -135,177 +136,183 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" />
-        <Text style={styles.loadingText}>Cargando...</Text>
-      </View>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+        <View style={styles.center}>
+          <ActivityIndicator size="large" />
+          <Text style={styles.loadingText}>Cargando...</Text>
+        </View>
+      </Modal>
     );
   }
 
   if (!row) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>No se encontró la experiencia.</Text>
-        {onBack && (
-          <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
-            <Text style={styles.backText}>Volver</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+        <View style={styles.center}>
+          <Text style={styles.error}>No se encontró la experiencia.</Text>
+          {onBack && (
+            <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
+              <Text style={styles.backText}>Volver</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </Modal>
     );
   }
 
   return (
-    <View style={styles.container}>
-      {/* Carrusel */}
-      <View style={styles.hero}>
-        {onBack && (
-          <TouchableOpacity
-            onPress={onBack}
-            style={styles.closeBtn}
-            hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
-            accessibilityLabel="Cerrar"
-            accessibilityRole="button"
-          >
-            <Ionicons name="close" size={30} color={COLORS.mainBackground} />
-          </TouchableOpacity>
-        )}
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+      <View style={styles.container}>
+        {/* Carrusel */}
+        <View style={styles.hero}>
+          {onBack && (
+            <TouchableOpacity
+              onPress={onBack}
+              style={styles.closeBtn}
+              hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
+              accessibilityLabel="Cerrar"
+              accessibilityRole="button"
+            >
+              <Ionicons name="close" size={30} color={COLORS.mainBackground} />
+            </TouchableOpacity>
+          )}
 
-        {photos.length ? (
-          <>
-            <FlatList
-              ref={flatRef}
-              data={photos}
-              keyExtractor={(u, i) => `${u}-${i}`}
-              renderItem={({ item }) => (
-                <Image source={{ uri: item }} style={styles.heroImage} resizeMode="cover" />
-              )}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onMomentumEnd}
-              getItemLayout={getItemLayout}
-            />
-            <View style={styles.dots}>
-              {photos.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    visibleIndex === i && styles.dotActive,
-                    i !== photos.length - 1 && { marginRight: 6 },
-                  ]}
-                />
-              ))}
+          {photos.length ? (
+            <>
+              <FlatList
+                ref={flatRef}
+                data={photos}
+                keyExtractor={(u, i) => `${u}-${i}`}
+                renderItem={({ item }) => (
+                  <Image source={{ uri: item }} style={styles.heroImage} resizeMode="cover" />
+                )}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onMomentumScrollEnd={onMomentumEnd}
+                getItemLayout={getItemLayout}
+              />
+              <View style={styles.dots}>
+                {photos.map((_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.dot,
+                      visibleIndex === i && styles.dotActive,
+                      i !== photos.length - 1 && { marginRight: 6 },
+                    ]}
+                  />
+                ))}
+              </View>
+            </>
+          ) : (
+            <View style={[styles.heroImage, styles.heroFallback]}>
+              <Text style={{ color: COLORS.text, fontFamily: FONT_FAMILY.regularText }}>Sin fotos</Text>
             </View>
-          </>
-        ) : (
-          <View style={[styles.heroImage, styles.heroFallback]}>
-            <Text style={{ color: COLORS.text, fontFamily: FONT_FAMILY.regularText }}>Sin fotos</Text>
+          )}
+        </View>
+
+        <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+
+          <View style={styles.rowChips}>
+            {row.time ? (
+              <View style={styles.chip}>
+                <Ionicons name="time-outline" size={16} color={COLORS.primary} />
+                <Text style={styles.chipText}>{row.time}</Text>
+              </View>
+            ) : null}
+            {row.scheduleText ? (
+              <View style={styles.chip}>
+                <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
+                <Text style={styles.chipText}>{row.scheduleText}</Text>
+              </View>
+            ) : null}
           </View>
-        )}
-      </View>
 
-      <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-
-        <View style={styles.rowChips}>
-          {row.time ? (
-            <View style={styles.chip}>
-              <Ionicons name="time-outline" size={16} color={COLORS.primary} />
-              <Text style={styles.chipText}>{row.time}</Text>
-            </View>
+          {row.location?.name ? (
+            <LocationInfo 
+              locationName={row.location.name}
+              onNavigatePress={openMaps}
+            />
           ) : null}
-          {row.scheduleText ? (
-            <View style={styles.chip}>
-              <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
-              <Text style={styles.chipText}>{row.scheduleText}</Text>
-            </View>
-          ) : null}
-        </View>
 
-        {row.location?.name ? (
-          <LocationInfo 
-            locationName={row.location.name}
-            onNavigatePress={openMaps}
-          />
-        ) : null}
+          {row.description && (
+            <>
+              <Text style={styles.sectionHeader}>Descripción</Text>
+              <Text style={styles.description}>{row.description}</Text>
+            </>
+          )}
 
-        {row.description && (
-          <>
-            <Text style={styles.sectionHeader}>Descripción</Text>
-            <Text style={styles.description}>{row.description}</Text>
-          </>
-        )}
+          <View style={{ marginTop: SPACING.md }}>
+            <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
+              <Text style={styles.primaryBtnText}>Añadir reseña</Text>
+            </TouchableOpacity>
 
-        <View style={{ marginTop: SPACING.md }}>
-          <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
-            <Text style={styles.primaryBtnText}>Añadir reseña</Text>
-          </TouchableOpacity>
+            <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
+              <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
+              <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
+            </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
-            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
-            <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
-          </TouchableOpacity>
-        </View>
+          {/* Segmented: Reseñas | Fotos */}
+          <View style={styles.segmented}>
+            <TouchableOpacity
+              style={[styles.segment, tab === "reviews" && styles.segmentActive]}
+              onPress={() => setTab("reviews")}
+            >
+              <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
+                Reseñas
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.segment, tab === "photos" && styles.segmentActive]}
+              onPress={() => setTab("photos")}
+            >
+              <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
+                Fotos
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-        {/* Segmented: Reseñas | Fotos */}
-        <View style={styles.segmented}>
-          <TouchableOpacity
-            style={[styles.segment, tab === "reviews" && styles.segmentActive]}
-            onPress={() => setTab("reviews")}
-          >
-            <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
-              Reseñas
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segment, tab === "photos" && styles.segmentActive]}
-            onPress={() => setTab("photos")}
-          >
-            <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
-              Fotos
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* TODO: contenido de cada tab (placeholder por ahora) */}
-        {tab === "reviews" ? (
-          reviewsLoading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={COLORS.primary} />
-            </View>
-          ) : reviews.length > 0 ? (
-            <View style={styles.reviewsList}>
-              {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
-            </View>
+          {/* TODO: contenido de cada tab (placeholder por ahora) */}
+          {tab === "reviews" ? (
+            reviewsLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={COLORS.primary} />
+              </View>
+            ) : reviews.length > 0 ? (
+              <View style={styles.reviewsList}>
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.placeholder}>
+                <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
+                <Text style={styles.placeholderText}>
+                  Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
+                </Text>
+              </View>
+            )
           ) : (
             <View style={styles.placeholder}>
-              <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
-              <Text style={styles.placeholderText}>
-                Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
-              </Text>
+              <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
             </View>
-          )
-        ) : (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
-          </View>
-         )}
+          )}
 
-       </ScrollView>
+        </ScrollView>
 
-       <ReviewCreator
-         visible={showCreateReview}
-         onClose={() => setShowCreateReview(false)}
-         onSubmit={handleReviewSubmit}
-         experienceId={id}
-       />
-     </View>
+        <ReviewCreator
+          visible={showCreateReview}
+          onClose={() => setShowCreateReview(false)}
+          onSubmit={handleReviewSubmit}
+          experienceId={id}
+        />
+      </View>
+    </Modal>
    );
  };
 
