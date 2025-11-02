@@ -28,9 +28,6 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
     <View style={styles.emptyContainer}>
       <Text style={styles.emptyText}>📝</Text>
       <Text style={styles.emptyTitle}>No hay experiencias aún</Text>
-      <Text style={styles.emptySubtext}>
-        Crea tu primera experiencia desde la pantalla de inicio
-      </Text>
     </View>
   );
 
