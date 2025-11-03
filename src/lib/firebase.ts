@@ -46,7 +46,8 @@ export {
   query,
   onSnapshot,
   where,
-  limit
+  limit,
+  arrayUnion
 } from "firebase/firestore";
 
 export {
