@@ -2,7 +2,6 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { db, doc, setDoc, arrayUnion } from '../lib/firebase';
 
-// Configurar cómo se muestran las notificaciones cuando la app está abierta
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -13,24 +12,18 @@ Notifications.setNotificationHandler({
   }),
 });
 
-/**
- * Registrar el dispositivo para notificaciones push
- * Esto se llama UNA SOLA VEZ después del login exitoso
- */
 export async function registerForPushNotifications(userId: string | undefined) {
   if (!userId) {
     console.log('No hay userId, no se puede registrar');
     return null;
   }
 
-  // Solo funciona en dispositivos físicos
   if (!Device.isDevice) {
     console.log('Las push notifications no funcionan en simulador');
     return null;
   }
 
   try {
-    // 1. Pedir permisos (solo pregunta la primera vez)
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
     
@@ -51,10 +44,9 @@ export async function registerForPushNotifications(userId: string | undefined) {
 
     console.log('Token obtenido:', token);
 
-    // 4. Guardar el token en Firestore
     const userRef = doc(db, 'users', userId);
     await setDoc(userRef, {
-      fcmTokens: arrayUnion(token),
+      expoPushTokens: arrayUnion(token),
       lastTokenUpdate: new Date(),
     }, { merge: true });
 
@@ -75,7 +67,7 @@ export async function removeUserToken(userId: string, token: string) {
     const { arrayRemove } = await import('firebase/firestore');
     
     await setDoc(userRef, {
-      fcmTokens: arrayRemove(token),
+      expoPushTokens: arrayRemove(token),
     }, { merge: true });
     
     console.log('🗑️ Token removido de Firestore');
