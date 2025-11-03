@@ -4,6 +4,7 @@ import { ExperienceDoc, fetchExperiences } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList, LittleButton } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
+import GridBackground from '../shared/components/gridBackgraound';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -72,43 +73,43 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <LittleButton text="+" onPress={() => setShowPostCreator(true)} />
-      </View>
-
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-          <Text style={styles.loadingText}>Cargando experiencias...</Text>
+    <GridBackground>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <LittleButton text="+" onPress={() => setShowPostCreator(true)} />
         </View>
-      ) : (
-        <ExperiencesList
-          experiences={experiences}
-          refreshing={refreshing}
-          onRefresh={handleRefresh}
-        />
-      )}
 
-      <PostCreatorScreen
-        visible={showPostCreator}
-        onClose={() => setShowPostCreator(false)}
-        onPostCreated={handlePostCreated}
-      />
-    </View>
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={COLORS.primary} />
+            <Text style={styles.loadingText}>Cargando experiencias...</Text>
+          </View>
+        ) : (
+          <ExperiencesList
+            experiences={experiences}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+        )}
+
+        <PostCreatorScreen
+          visible={showPostCreator}
+          onClose={() => setShowPostCreator(false)}
+          onPostCreated={handlePostCreated}
+        />
+      </View>
+    </GridBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.mainBackground,
   },
   header: {
     paddingHorizontal: SPACING.sm,
     paddingTop: 40,
     paddingBottom: SPACING.sm,
-    backgroundColor: COLORS.mainBackground,
     flexDirection: 'row',
     justifyContent: 'flex-start',
     paddingStart: SPACING.md,
