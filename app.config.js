@@ -29,7 +29,6 @@ export default {
       },
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
-      package: 'com.bichogou.mobile',
       versionCode: 1,
       permissions: [
         'android.permission.CAMERA',
@@ -37,6 +36,8 @@ export default {
         'android.permission.WRITE_EXTERNAL_STORAGE',
         'android.permission.READ_EXTERNAL_STORAGE',
       ],
+      googleServicesFile: "./google-services.json",
+      package: "com.bichogou.gdsi"
     },
     web: {
       favicon: './assets/favicon.png'
@@ -47,7 +48,13 @@ export default {
       }
     },
     plugins: [
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/bichogou.png"
+        }
+      ]
     ],
   },
 };
