@@ -4,6 +4,7 @@ import {
   addDoc,
   getDocs,
   getDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   doc,
@@ -16,6 +17,8 @@ import {
   getDownloadURL,
   getMetadata,
   uploadBytes,
+  arrayUnion,
+  arrayRemove,
 } from "../lib/firebase";
 
 export type ExperienceCore = {
@@ -130,5 +133,61 @@ export const getThumbnailUrl = async (experience_id: string): Promise<string> =>
     if (photos.items.length === 0) throw new Error("No photos found");
     const url = await getDownloadURL(photos.items[0]);
     return url;
+  }
+};
+
+// -------------------------
+// Saved experiences helpers
+// -------------------------
+
+/**
+ * Mark an experience as saved for a user.
+ * Uses arrayUnion so it's idempotent. If the user document doesn't exist,
+ * falls back to setDoc(..., { savedExperiences: [id] }, { merge: true }).
+ */
+export const saveExperienceForUser = async (userId: string, experienceId: string) => {
+  const userRef = doc(db, "users", userId);
+  try {
+    console.log('[saveExperienceForUser] updateDoc arrayUnion', userId, experienceId);
+    await updateDoc(userRef, { savedExperiences: arrayUnion(experienceId) });
+  } catch (e) {
+    // If updateDoc fails because the doc doesn't exist, create it with merge
+    console.warn('[saveExperienceForUser] updateDoc failed, trying setDoc with merge', e);
+    try {
+      await setDoc(userRef, { savedExperiences: [experienceId] }, { merge: true });
+      console.log('[saveExperienceForUser] setDoc merge succeeded', userId, experienceId);
+    } catch (err) {
+      console.error('[saveExperienceForUser] setDoc merge failed', err);
+      throw err;
+    }
+  }
+};
+
+export const unsaveExperienceForUser = async (userId: string, experienceId: string) => {
+  const userRef = doc(db, "users", userId);
+  try {
+    console.log('[unsaveExperienceForUser] updateDoc arrayRemove', userId, experienceId);
+    await updateDoc(userRef, { savedExperiences: arrayRemove(experienceId) });
+  } catch (e) {
+    // If doc doesn't exist or other error, ignore - result is already 'unsaved'
+    console.warn('[unsaveExperienceForUser] failed (non-fatal)', e);
+  }
+};
+
+/**
+ * Toggle saved state. Returns true if saved after operation, false otherwise.
+ */
+export const toggleSavedExperience = async (userId: string, experienceId: string): Promise<boolean> => {
+  const userRef = doc(db, "users", userId);
+  const snap = await getDoc(userRef);
+  const current: any = snap.exists() ? snap.data() : {};
+  const arr: string[] = Array.isArray(current.savedExperiences) ? current.savedExperiences : [];
+  const isSaved = arr.includes(experienceId);
+  if (isSaved) {
+    await unsaveExperienceForUser(userId, experienceId);
+    return false;
+  } else {
+    await saveExperienceForUser(userId, experienceId);
+    return true;
   }
 };
