@@ -16,9 +16,13 @@ function App() {
   // Cargar fuentes personalizadas
   const [fontsLoaded] = useFonts({
     'PressStart2P': require('./assets/fonts/PressStart2P-Regular.ttf'),
+    'Esoteric': require('./assets/fonts/Esoteric.ttf'),
     'Sarpanch-Regular': require('./assets/fonts/Sarpanch-Regular.ttf'),
     'Sarpanch-Bold': require('./assets/fonts/Sarpanch-Bold.ttf'),
     'Sarpanch-Black': require('./assets/fonts/Sarpanch-Black.ttf'),
+    'Orbitron-Regular': require('./assets/fonts/Orbitron-Regular.ttf'),
+    'Orbitron-SemiBold': require('./assets/fonts/Orbitron-SemiBold.ttf'),
+    'Orbitron-Black': require('./assets/fonts/Orbitron-Black.ttf'),
   });
 
   // Mostrar pantalla de carga mientras se cargan las fuentes
