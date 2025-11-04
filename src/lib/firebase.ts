@@ -48,7 +48,11 @@ export {
   where,
   limit,
   arrayUnion
+  documentId
 } from "firebase/firestore";
+
+// Helpers for array operations in Firestore documents
+export { arrayUnion, arrayRemove } from "firebase/firestore";
 
 export {
   ref,

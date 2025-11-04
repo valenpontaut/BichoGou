@@ -43,7 +43,8 @@
     "react-native-screens": "^4.17.1",
     "react-native-svg": "15.12.1",
     "react-native-url-polyfill": "^3.0.0",
-    "uuid": "^13.0.0"
+    "uuid": "^13.0.0",
+    "expo-linear-gradient": "~15.0.7"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",

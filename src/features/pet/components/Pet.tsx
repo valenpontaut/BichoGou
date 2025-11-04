@@ -5,6 +5,7 @@ import { PetVisual } from './PetVisual'; // 🧸 tu osito animado
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
+import { Card, CardVariants } from '../../../shared/components/Card';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -68,8 +69,13 @@ export const Pet = ({ type = 'bear' }) => {
         <Text style={styles.level}>Nivel {displayLevel}</Text>
         <Text style={styles.xp}>{displayXp} XP</Text>
 
-        {/* Felicidad como tarjeta separada (fuera de Necesidades) */}
-        <View style={styles.happinessCard}>
+        <Card
+          {...CardVariants.small}
+          style={styles.happinessCard}
+          onPress={() => {}}
+          pressable={false}
+        >
+          {/* Felicidad como tarjeta separada (fuera de Necesidades) */}
           <Text style={styles.happinessLabel}>Felicidad</Text>
           <View style={styles.happinessRow}>
             <View style={styles.progressBarBackground}>
@@ -77,7 +83,7 @@ export const Pet = ({ type = 'bear' }) => {
             </View>
             <Text style={styles.percent}>{Math.round(petState.happiness)}%</Text>
           </View>
-        </View>
+        </Card>
       </View>
 
   <View style={styles.statsSection}>
@@ -110,7 +116,6 @@ export default Pet;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.mainBackground,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
   },
@@ -186,16 +191,10 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   happinessCard: {
+    opacity: 0.95,
     width: '100%',
-    backgroundColor: COLORS.mainBackground,
-    borderRadius: SPACING.md,
     padding: SPACING.md,
     marginTop: SPACING.md,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 4,
     alignItems: 'center',
   },
   happinessLabel: {
@@ -204,7 +203,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   happinessRow: {
-    width: '80%',
+    width: '81.5%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
