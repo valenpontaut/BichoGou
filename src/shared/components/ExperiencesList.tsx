@@ -2,19 +2,25 @@ import React from 'react';
 import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
+import { ExperienceMiniCard } from './ExperienceMiniCard';
+import type { ExperienceMiniCardProps } from './ExperienceMiniCard';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 import ExperienceDetails from './ExperienceDetails';
 
+type ExperienceItem = ExperienceCardProps | ExperienceMiniCardProps;
+
 type ExperiencesListProps = {
-  experiences: ExperienceCardProps[];
+  experiences: ExperienceItem[];
   refreshing: boolean; 
   onRefresh: () => void;
+  variant?: 'card' | 'mini';
 };
 
 export const ExperiencesList: React.FC<ExperiencesListProps> = ({
   experiences,
   refreshing,
   onRefresh,
+  variant = 'card',
 }) => {
   const [selectedId, setSelectedId] = React.useState<string>('');
   const [showExperienceDetail, setShowExperienceDetail] = React.useState(false);
@@ -23,12 +29,26 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
     setSelectedId(id);
     setShowExperienceDetail(true);
   };
-  const renderItem = ({ item }: { item: ExperienceCardProps }) => (
-    <ExperienceCard
-      {...item}
-      onPress={onCardPress}
-    />
-  );
+
+  const renderItem = ({ item }: { item: ExperienceItem }) => {
+    if (variant === 'mini') {
+      return (
+        <ExperienceMiniCard
+          id={item.id}
+          title={item.title}
+          imageUri={item.imageUri}
+          onPress={onCardPress}
+        />
+      );
+    }
+    
+    return (
+      <ExperienceCard
+        {...item}
+        onPress={onCardPress}
+      />
+    );
+  };
 
   const renderEmptyComponent = () => (
     <View style={styles.emptyContainer}>

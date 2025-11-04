@@ -19,6 +19,7 @@ import {
   uploadBytes,
   arrayUnion,
   arrayRemove,
+  documentId
 } from "../lib/firebase";
 
 export type ExperienceCore = {
@@ -64,6 +65,51 @@ export const fetchExperienceById = async (id: string): Promise<ExperienceDoc | n
   const snap = await getDoc(ref);
   if (!snap.exists()) return null;
   return { id: snap.id, ...(snap.data() as Experience) };
+};
+
+
+/**
+ * Fetch multiple experiences by their IDs.
+ * Firestore 'in' queries are limited to 10 items per query,
+ * so this function splits the IDs into batches if needed.
+ * 
+ * @param ids - Array of experience IDs to fetch
+ * @returns Array of ExperienceDoc objects (only existing documents)
+ */
+export const fetchExperiencesByIds = async (ids: string[]): Promise<ExperienceDoc[]> => {
+  if (ids.length === 0) return [];
+
+  // Remove duplicates
+  const uniqueIds = [...new Set(ids)];
+  
+  // Firestore 'in' operator supports max 10 items per query
+  const BATCH_SIZE = 10;
+  const batches: string[][] = [];
+  
+  for (let i = 0; i < uniqueIds.length; i += BATCH_SIZE) {
+    batches.push(uniqueIds.slice(i, i + BATCH_SIZE));
+  }
+
+  // Execute all batch queries in parallel
+  const batchPromises = batches.map(async (batch) => {
+    const q = query(
+      experiencesCollection,
+      where(documentId(), "in", batch)
+    );
+    const snapshot = await getDocs(q);
+    const experiences: ExperienceDoc[] = [];
+    
+    for (const docSnap of snapshot.docs) {
+      const id = docSnap.id;
+      const thumbnailUrl = await getThumbnailUrl(id).catch(() => undefined);
+      experiences.push({ id, thumbnailUrl, ...(docSnap.data() as Experience) });
+    }
+    
+    return experiences;
+  });
+
+  const results = await Promise.all(batchPromises);
+  return results.flat();
 };
 
 export const subscribeExperienceById = (
@@ -190,4 +236,32 @@ export const toggleSavedExperience = async (userId: string, experienceId: string
     await saveExperienceForUser(userId, experienceId);
     return true;
   }
+};
+
+/**
+ * Fetch all saved experiences for a specific user.
+ * First retrieves the user document to get the list of saved experience IDs,
+ * then fetches the full experience documents.
+ * 
+ * @param userId - The user ID to fetch saved experiences for
+ * @returns Array of full ExperienceDoc objects that the user has saved
+ */
+export const fetchSavedExperiencesForUser = async (userId: string): Promise<ExperienceDoc[]> => {
+  const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+  
+  if (!userSnap.exists()) {
+    return [];
+  }
+  
+  const userData = userSnap.data();
+  const savedExperienceIds: string[] = Array.isArray(userData.savedExperiences) 
+    ? userData.savedExperiences 
+    : [];
+  
+  if (savedExperienceIds.length === 0) {
+    return [];
+  }
+  
+  return fetchExperiencesByIds(savedExperienceIds);
 };

@@ -32,7 +32,7 @@ export const FONT_SIZE = {
   Title2: 23,
   Regular1: 20,
   Regular2: 17,
-  Regular3: 13,
+  Regular3: 14,
   Button2: 23,
   Button3: 18
 };

@@ -46,7 +46,8 @@ export {
   query,
   onSnapshot,
   where,
-  limit
+  limit,
+  documentId
 } from "firebase/firestore";
 
 // Helpers for array operations in Firestore documents
