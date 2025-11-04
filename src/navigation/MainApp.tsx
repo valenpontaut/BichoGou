@@ -15,12 +15,6 @@ interface MainAppProps {
 
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Home');
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
-
-  const openDetails = (id: string) => {
-    setSelectedId(id);
-    setCurrentScreen('ExperienceDetails');
-  };
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -29,13 +23,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       case 'Pet':
           return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
       case 'Experiences':
-        return <ExperiencesScreen onOpenDetails={openDetails}/>;
-      case 'ExperienceDetails':
-        return selectedId ? (
-          <ExperienceDetails id={selectedId} onBack={() => setCurrentScreen('Experiences')} />
-        ) : (
-          <Text style={{ padding: 20 }}>No hay detalle para mostrar</Text>
-        );
+        return <ExperiencesScreen />;
       default:
         return <HomeScreen onLogout={onLogout} />;
     }

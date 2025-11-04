@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import {Card, CardVariants} from './Card';
 
 export interface ExperienceCardProps {
   id: string;
@@ -38,58 +39,55 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   };
 
   return (
-    <TouchableOpacity
+    <Card
+      {...CardVariants.small}
       style={styles.card}
       onPress={() => onPress?.(id)}
-      activeOpacity={0.7}
+      pressable={true}
     >
-      {/* Imagen a la izquierda */}
-      <View style={styles.imageContainer}>
-        {imageUri ? (
-          <Image
-            source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
-            style={styles.image}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={styles.placeholderImage}>
-            <Ionicons name="image-outline" size={32} color={COLORS.text} />
-          </View>
-        )}
-      </View>
+      <View style={styles.cardContainer} >
+        {/* Imagen a la izquierda */}
+        <View style={styles.imageContainer}>
+          {imageUri ? (
+            <Image
+              source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
+              style={styles.image}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={styles.placeholderImage}>
+              <Ionicons name="image-outline" size={32} color={COLORS.text} />
+            </View>
+          )}
+        </View>
 
-      {/* Contenido a la derecha */}
-      <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-        <Text style={styles.description} numberOfLines={2}>
-          {truncateText(description, 80)}
-        </Text>
+        {/* Contenido a la derecha */}
+        <View style={styles.content}>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+          <Text style={styles.description} numberOfLines={2}>
+            {truncateText(description, 80)}
+          </Text>
+        </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    backgroundColor: COLORS.mainBackground,
-    borderRadius: 12,
+    opacity: 0.95,
     marginBottom: SPACING.md,
-    shadowColor: COLORS.shadow,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    elevation: 8,
-    overflow: 'hidden',
+  },
+  cardContainer: {
+    position: 'relative',
+    flexDirection: 'row',
+    height: 120,
   },
   imageContainer: {
     width: 100,
-    height: 100,
+    height: '100%',
   },
   image: {
     width: '100%',
@@ -103,12 +101,13 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: SPACING.md,
+    padding: SPACING.sm,
+    marginLeft: SPACING.sm,
     justifyContent: 'space-between',
   },
   title: {
     fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
+    fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
     marginBottom: 4,
     lineHeight: 20,

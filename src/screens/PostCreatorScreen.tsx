@@ -10,10 +10,10 @@ import {
   Modal,
   Image,
 } from 'react-native';
-import { ImagePickerComponent, CameraView } from './index';
-import { auth } from '../../../lib/firebase';
-import { addExperience } from '../../../services/experiences';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
+import { ImagePickerComponent, CameraView } from '../features/camera/components';
+import { auth } from '../lib/firebase';
+import { addExperience } from '../services/experiences';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 
 interface Post {
   id: string;
@@ -29,7 +29,7 @@ interface PostCreatorProps {
   onClose: () => void;
 }
 
-export const PostCreator: React.FC<PostCreatorProps> = ({
+export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
   onPostCreated,
   visible,
   onClose
@@ -38,7 +38,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
   const [description, setDescription] = useState('');
   const [imageUri, setImageUri] = useState<string>('');
   const [showCamera, setShowCamera] = useState(false);
-
+  
   const handleImageSelected = (uri: string) => {
     console.log('PostCreator - Image selected:', uri);
     setImageUri(uri);
@@ -110,25 +110,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={handleClose} style={styles.cancelButton}>
-            <Text style={styles.cancelText}>Cancelar</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>Nueva Publicación</Text>
-          <TouchableOpacity
-            onPress={handleCreatePost}
-            style={[
-              styles.publishButton,
-              (!title.trim() || !imageUri) && styles.publishButtonDisabled
-            ]}
-            disabled={!title.trim() || !imageUri}
-          >
-            <Text style={[
-              styles.publishText,
-              (!title.trim() || !imageUri) && styles.publishTextDisabled
-            ]}>
-              Publicar
-            </Text>
-          </TouchableOpacity>
+          <Text style={styles.title}>CREAR EXPERIENCIA</Text>
         </View>
 
         <ScrollView style={styles.content}>
@@ -143,7 +125,7 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
           {/* Campos de texto */}
           <View style={styles.form}>
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Título de la publicación</Text>
+              <Text style={styles.inputLabel}>Título</Text>
               <TextInput
                 style={styles.titleInput}
                 value={title}
@@ -184,6 +166,34 @@ export const PostCreator: React.FC<PostCreatorProps> = ({
             onClose={() => setShowCamera(false)}
           />
         </Modal>
+
+        {(!title.trim() || !imageUri) && (
+          <Text style={styles.warningText}>
+            Debe completar foto y título para publicar
+          </Text>
+        )}
+
+        <View style={styles.footer}>
+          <TouchableOpacity onPress={handleClose} style={styles.cancelButton}>
+            <Text style={styles.cancelText}>Cancelar</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            onPress={handleCreatePost}
+            style={[
+              styles.publishButton,
+              (!title.trim() || !imageUri) && styles.publishButtonDisabled
+            ]}
+            disabled={!title.trim() || !imageUri}
+          >
+            <Text style={[
+              styles.publishText,
+              (!title.trim() || !imageUri) && styles.publishTextDisabled
+            ]}>
+              Publicar
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </Modal>
   );
@@ -196,13 +206,21 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.primary + '40',
+    borderBottomColor: COLORS.secondaryBackground,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.mainBackground,
   },
   cancelButton: {
     paddingVertical: SPACING.sm,
@@ -210,30 +228,30 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
+    fontFamily: FONT_FAMILY.highlightedText,
     color: COLORS.primary,
   },
   title: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.boldText,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.titles,
     color: COLORS.mainText,
   },
   publishButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.mainBackground,
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     borderRadius: 8,
   },
   publishButtonDisabled: {
-    backgroundColor: COLORS.text,
+    backgroundColor: COLORS.mainBackground,
   },
   publishText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainBackground,
+    color: COLORS.primary,
   },
   publishTextDisabled: {
-    color: COLORS.text,
+    color: COLORS.greyText,
   },
   content: {
     flex: 1,
@@ -251,6 +269,14 @@ const styles = StyleSheet.create({
     color: COLORS.mainText,
     marginBottom: SPACING.sm,
     marginLeft: 4,
+  },
+  warningText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.alert,
+    marginBottom: SPACING.md,
+    marginRight: 8,
+    textAlign: 'right',
   },
   titleInput: {
     backgroundColor: COLORS.writingBackground,

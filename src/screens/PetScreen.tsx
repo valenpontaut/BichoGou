@@ -5,6 +5,7 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { usePet } from '../features/pet/context/PetContext';
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import GridBackground from '../shared/components/gridBackgraound';
 
 type PetScreenProps = {
   onRequestPetCreation?: () => void;
@@ -16,33 +17,34 @@ export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) =>
   const petType = pet?.type ?? null;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        {!petType ? (
-          <View style={{ padding: SPACING.lg, alignItems: 'center' }}>
-            <Text style={[styles.title, { marginBottom: SPACING.md }]}>Aún no tenés una mascota</Text>
-            <Text style={styles.subtitle}>Crea tu BichoGou para verlo aquí.</Text>
-            <TouchableOpacity
-              style={[styles.selectorButton, { marginTop: SPACING.lg }]}
-              onPress={() => onRequestPetCreation?.()}
-            >
-              <Text style={styles.selectorText}>Crear Mascota</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.petSection}>
-            <Pet type={petType} />
-          </View>
-        )}
+    <GridBackground>
+      <View style={styles.container}>
+        <View style={styles.content}>
+          {!petType ? (
+            <View style={{ padding: SPACING.lg, alignItems: 'center' }}>
+              <Text style={[styles.title, { marginBottom: SPACING.md }]}>Aún no tenés una mascota</Text>
+              <Text style={styles.subtitle}>Crea tu BichoGou para verlo aquí.</Text>
+              <TouchableOpacity
+                style={[styles.selectorButton, { marginTop: SPACING.lg }]}
+                onPress={() => onRequestPetCreation?.()}
+              >
+                <Text style={styles.selectorText}>Crear Mascota</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.petSection}>
+              <Pet type={petType} />
+            </View>
+          )}
+        </View>
       </View>
-    </View>
+    </GridBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
@@ -65,7 +67,6 @@ const styles = StyleSheet.create({
   },
   petSection: {
     flex: 1,
-    backgroundColor: COLORS.mainBackground,
     borderRadius: SPACING.lg,
     overflow: 'hidden',
   },
@@ -82,11 +83,9 @@ const styles = StyleSheet.create({
     borderRadius: SPACING.sm,
   },
   activeButton: {
-    backgroundColor: COLORS.primary,
   },
   selectorText: {
     fontSize: FONT_SIZE.Regular1,
     fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainBackground,
   },
 });
