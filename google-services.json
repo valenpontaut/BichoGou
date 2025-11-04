@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "935558687753",
+    "project_id": "bichogou",
+    "storage_bucket": "bichogou.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:935558687753:android:3b10bfb5c1399962f75cd8",
+        "android_client_info": {
+          "package_name": "com.bichogou.gdsi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "935558687753-7icmhck56gp1okpp6u6raobc6o29tgrp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsnAo-SHYvsVZT4LvrnGuJdmgGLJqAObQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "935558687753-7icmhck56gp1okpp6u6raobc6o29tgrp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -16,6 +16,7 @@ import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from
 import { SignInScreen } from './SigninScreen';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import BichoGouLogo from '../styles/logo';
+import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
 import { Card, CardVariants } from '../shared/components/Card';
 
@@ -55,7 +56,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     try {
       setIsLoading(true);
       const cred = await signInWithEmailAndPassword(auth, e, p);
-  if (cred) onLogin?.();
+      if (cred) onLogin?.();
+      await registerForPushNotifications(cred.user?.uid);
     } catch (error: any) {
       console.log("auth error:", error?.code, error?.message);
       const msg =
