@@ -35,7 +35,9 @@ export type ExperienceDetails = {
   scheduleText?: string;
 };
 
-export type Experience = ExperienceCore & ExperienceDetails;
+export type Experience = ExperienceCore & ExperienceDetails & {
+  thumbnailUrl?: string;
+};
 export type ExperienceDoc = Experience & { id: string; thumbnailUrl?: string };
 
 const experiencesCollection = collection(db, "experiences");
@@ -46,14 +48,10 @@ export const fetchExperiences = async (userId?: string): Promise<ExperienceDoc[]
     : query(experiencesCollection);
 
   var snap = await getDocs(qRef);
-  // get thumbnail URLs
-  var experiences: ExperienceDoc[] = [];
-  for (var docSnap of snap.docs) {
-    const id = docSnap.id;
-    const thumbnailUrl = await getThumbnailUrl(id).catch(() => undefined);
-    experiences.push({ id, thumbnailUrl, ...(docSnap.data() as Experience) });
-  }
-  return experiences;
+  return snap.docs.map(docSnap => ({
+    id: docSnap.id,
+    ...(docSnap.data() as Experience)
+  }));
 };
 
 export const fetchExperienceById = async (id: string): Promise<ExperienceDoc | null> => {
@@ -74,17 +72,24 @@ export const subscribeExperienceById = (
 };
 
 export const addExperience = async (experience: ExperienceCore & ExperienceDetails, imageUri?: string): Promise<string> => {
+  let thumbnailUrl: string | undefined;
+  
   const experienceRef = await addDoc(experiencesCollection, {
     ...experience,
     photos: experience.photos ?? [],
-    rating: experience.rating ?? undefined,
+    rating: experience.rating ?? 5,
     reviewsCount: experience.reviewsCount ?? 0,
   } as Experience);
   
   const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
   if (imageUri) {
+    const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
     const blob = await (await fetch(imageUri)).blob();
     await uploadBytes(thumbnailRef, blob);
+    thumbnailUrl = await getDownloadURL(thumbnailRef);
+    await updateDoc(doc(db, "experiences", experienceRef.id), {
+      thumbnailUrl
+    });
   }
   return experienceRef.id;
 };
