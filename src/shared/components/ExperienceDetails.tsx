@@ -19,7 +19,8 @@ import {
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 // ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
-import { ExperienceDoc, fetchExperienceById, getImageUrls } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience } from "../../services/experiences";
+import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib/firebase";
 import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
@@ -37,6 +38,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
   const [showCreateReview, setShowCreateReview] = useState(false);
 
@@ -112,6 +114,51 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   const [reviews, setReviews] = useState<ReviewDoc[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+
+  // Track saved state from Firestore. Use onAuthStateChanged so we update when
+  // the user logs in/out, and subscribe to the user's document for live updates.
+  useEffect(() => {
+    let mounted = true;
+    let unsubSnapshot: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {};
+        unsubSnapshot = null;
+      }
+
+      if (!user) {
+        if (mounted) setSaved(false);
+        return;
+      }
+
+      const uid = user.uid;
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!mounted) return;
+        const data: any = snap.exists() ? snap.data() : {};
+        const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+        setSaved(arr.includes(id));
+      } catch (e) {
+        console.warn('No se pudo leer savedExperiences', e);
+      }
+
+      unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!mounted) return;
+        const d: any = snap.exists() ? snap.data() : {};
+        const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+        setSaved(arr.includes(id));
+      });
+    });
+
+    return () => {
+      mounted = false;
+      try { unsubAuth(); } catch {};
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {};
+      }
+    };
+  }, [id]);
 
   // Suscripción en tiempo real a reviews
   useEffect(() => {
@@ -251,11 +298,35 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               <Text style={styles.primaryBtnText}>Añadir reseña</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
+          <TouchableOpacity
+            style={styles.saveRow}
+            onPress={async () => {
+              const user = auth.currentUser;
+              if (!user) {
+                console.warn('Usuario no autenticado - no se puede guardar');
+                return;
+              }
+              if (saving) return;
+              setSaving(true);
+              try {
+                const nowSaved = await toggleSavedExperience(user.uid, id);
+                setSaved(nowSaved);
+              } catch (e) {
+                console.warn('Error guardando experiencia', e);
+              } finally {
+                setSaving(false);
+              }
+            }}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color={COLORS.mainText} />
+            ) : (
               <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
-              <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
-            </TouchableOpacity>
-          </View>
+            )}
+            <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
+          </TouchableOpacity>
+        </View>
 
           {/* Segmented: Reseñas | Fotos */}
           <View style={styles.segmented}>

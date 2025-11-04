@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ExperienceCardProps, ExperiencesList } from '../shared/components';
+import { ExperienceCardProps, ExperienceMiniCardProps, ExperiencesList } from '../shared/components';
 import { usePet } from '../features/pet/context/PetContext';
 import { PetVisual } from '../features/pet/components/PetVisual';
 import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
@@ -9,6 +9,7 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import BichoGouLogo from '../styles/logo';
 import GridBackground from '../shared/components/gridBackgraound';
 import { Card, CardVariants } from '../shared/components/Card';
+import { fetchSavedExperiencesForUser } from '../services/experiences';
 
 interface Post {
   id: string;
@@ -23,9 +24,13 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
-  const [showPostCreator, setShowPostCreator] = useState(false);
-  const [posts, setPosts] = useState<Post[]>([]);
   const { pet } = usePet();
+  const [tab, setTab] = useState<"events" | "saved" | "suggestions">("saved");
+  const [savedExperiences, setSavedExperiences] = useState<ExperienceCardProps[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const savedEvents: ExperienceCardProps[] = [];
+  const suggestions: ExperienceCardProps[] = [];
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
@@ -33,6 +38,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
     });
     return () => unsub();
   }, [onLogout]);
+
+  useEffect(() => {
+    const loadSavedExperiences = async () => {
+      const user = auth.currentUser;
+      if (user) {
+        setLoading(true);
+        try {
+          const experiences = await fetchSavedExperiencesForUser(user.uid);
+          // Map ExperienceDoc to ExperienceCardProps
+          const mappedExperiences: ExperienceMiniCardProps[] = experiences.map(exp => ({
+            id: exp.id,
+            title: exp.title,
+            imageUri: exp.thumbnailUrl || exp.photos?.[0],
+          }));
+          setSavedExperiences(mappedExperiences);
+        } catch (error) {
+          console.error('Error loading saved experiences:', error);
+          Alert.alert('Error', 'No se pudieron cargar las experiencias guardadas');
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadSavedExperiences();
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -43,9 +74,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
     }
   };
 
-  const savedEvents: ExperienceCardProps[] = [];
-  const savedExperiences: ExperienceCardProps[] = [];
-  const suggestions: ExperienceCardProps[] = [];
+  
 
   return (
     <GridBackground>
@@ -87,43 +116,72 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
               <View style={styles.petWrap}>
                 <Text style={styles.petWelcomeText}>¡Hola {pet?.name ?? ''}!</Text>
                 <Text style={styles.petInfoText}>Tu mascota está lista para sacarte a pasear!</Text>
-                {/* <Button title="Crear publicación" onPress={() => setShowPostCreator(true)} /> */}
               </View>
 
             </View>
           </Card>
 
           <View style={styles.newsSection}>
-            <View style={styles.sectionTitle}>
-              <Text style={styles.subtitle}>No olvides tus próximos eventos!</Text>
-              <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
+            {/* Segmented: Eventos | Guardados | Sugerencias */}
+            <View style={styles.segmented}>
+              <TouchableOpacity
+                style={[styles.segment, tab === "events" && styles.segmentActive]}
+                onPress={() => setTab("events")}
+              >               
+                <Ionicons name={tab === "events" ? "alarm-outline" : "alarm-sharp"} size={35} color={COLORS.mainText} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.segment, tab === "saved" && styles.segmentActive]}
+                onPress={() => setTab("saved")}
+              >
+                <Ionicons name={tab === "saved" ? "bookmark-outline" : "bookmark"} size={35} color={COLORS.mainText} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.segment, tab === "suggestions" && styles.segmentActive]}
+                onPress={() => setTab("suggestions")}
+              >
+                <Ionicons name={tab === "suggestions" ? "paw-outline" : "paw"} size={35} color={COLORS.mainText} />
+              </TouchableOpacity>
             </View>
-            <ExperiencesList
-              experiences={savedEvents}
-              refreshing={false}
-              onRefresh={() => {}}
-            />
 
-            <View style={styles.sectionTitle}>
-              <Text style={styles.subtitle}>Tienes experiencias esperándote</Text>
-              <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
+            {/* Contenido según la pestaña seleccionada */}
+            <View style={styles.tabContent}>
+              {tab === "events" && (
+                <View style={{flex: 1}}>
+                  <Text style={styles.sectionTitle}>No te pierdas tus próximos eventos!</Text>
+                  <ExperiencesList
+                    variant="mini"
+                    experiences={savedEvents}
+                    refreshing={false}
+                    onRefresh={() => {}}
+                  />
+                </View>
+              )}
+              
+              {tab === "saved" && (
+                <View style={{flex: 1}}>
+                  <Text style={styles.sectionTitle}>Tus experiencas favoritas te están esperando...</Text>
+                  <ExperiencesList
+                    variant="mini"
+                    experiences={savedExperiences}
+                    refreshing={loading}
+                    onRefresh={() => {}}
+                  />
+                </View>
+              )}
+              
+              {tab === "suggestions" && (
+                <View style={{flex: 1}}>
+                  <Text style={styles.sectionTitle}>Y si hoy salimos a descubrir el mundo?</Text>
+                  <ExperiencesList
+                    variant="mini"
+                    experiences={suggestions}
+                    refreshing={false}
+                    onRefresh={() => {}}
+                  />
+                </View>
+              )}
             </View>
-            <ExperiencesList
-              experiences={savedExperiences}
-              refreshing={false}
-              onRefresh={() => {}}
-            />
-
-            <View style={styles.sectionTitle}>
-              <Text style={styles.subtitle}>{pet?.name ?? 'tu mascota'} te invita a explorar</Text>
-              <TouchableOpacity onPress={() => {}} ><Text style={styles.arrow}>→</Text></TouchableOpacity>
-            </View>
-            <ExperiencesList
-              experiences={suggestions}
-              refreshing={false}
-              onRefresh={() => {}}
-            />
-          
           </View>
         </View>
       </View>
@@ -149,9 +207,6 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     padding: SPACING.sm,
-  },
-  section: {
-    marginBottom: SPACING.xl,
   },
   header: {
     flexDirection: 'row',
@@ -200,26 +255,33 @@ const styles = StyleSheet.create({
   },
   newsSection: {
     flex: 1,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.xxl,
+  },
+  segmented: {
+    flexDirection: "row",
+    backgroundColor: COLORS.primary + '20',
+    borderRadius: 999,
+    padding: 5,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: SPACING.sm,
+    borderRadius: 999,
+    alignItems: "center",
+  },
+  segmentActive: { 
+    backgroundColor: COLORS.secondaryBackground 
+  },
+  tabContent: {
+    flex: 1,
+    marginTop: SPACING.md,
   },
   sectionTitle: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: SPACING.sm,
-  },
-  subtitle: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.boldText,
-    color: COLORS.mainText,
-    marginBottom: SPACING.sm,
-    paddingRight: SPACING.sm,
-  },
-  arrow: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.titles,
     color: COLORS.primary,
-    marginBottom: SPACING.sm,
-    paddingRight: SPACING.sm,
-  },
+    marginTop: SPACING.md,
+    marginBottom: SPACING.md,
+    textAlign: 'center',
+  }
 });

@@ -7,9 +7,9 @@ import {Card, CardVariants} from './Card';
 export interface ExperienceCardProps {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   imageUri?: string | ImageSourcePropType;
-  timestamp: Date;
+  timestamp?: Date;
   userId?: string;
   onPress?: (id: string) => void;
 }
@@ -67,7 +67,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
             {title}
           </Text>
           <Text style={styles.description} numberOfLines={2}>
-            {truncateText(description, 80)}
+            {truncateText(description ? description : '', 80)}
           </Text>
         </View>
       </View>
