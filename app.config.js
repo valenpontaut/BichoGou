@@ -28,6 +28,11 @@ export default {
         backgroundColor: '#ffffff'
       },
       edgeToEdgeEnabled: true,
+      navigationBar: {
+        visible: 'sticky-immersive',
+        barStyle: 'light-content',
+        backgroundColor: '#000000'
+      },
       predictiveBackGestureEnabled: false,
       versionCode: 1,
       permissions: [

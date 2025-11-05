@@ -47,12 +47,10 @@ export {
   onSnapshot,
   where,
   limit,
-  arrayUnion
+  arrayUnion, 
+  arrayRemove,
   documentId
 } from "firebase/firestore";
-
-// Helpers for array operations in Firestore documents
-export { arrayUnion, arrayRemove } from "firebase/firestore";
 
 export {
   ref,

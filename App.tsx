@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PetProvider } from './src/features/pet/context/PetContext';
 import { StatusBar } from 'expo-status-bar';
@@ -7,13 +7,14 @@ import { MainApp } from './src/navigation/MainApp';
 import { PetCreationScreen} from './src/screens/PetCreationScreen';
 import { AuthWrapper } from './src/shared/components/AuthWrapper';
 import { useFonts } from 'expo-font';
+import { COLORS } from './src/styles/theme';
 
 type Screen = 'Login' | 'PetCreation' | 'MainApp';
 
 function App() {
+  
   const [currentScreen, setCurrentScreen] = useState<Screen>('Login');
   
-  // Cargar fuentes personalizadas
   const [fontsLoaded] = useFonts({
     'PressStart2P': require('./assets/fonts/PressStart2P-Regular.ttf'),
     'Esoteric': require('./assets/fonts/Esoteric.ttf'),
@@ -25,7 +26,6 @@ function App() {
     'Orbitron-Black': require('./assets/fonts/Orbitron-Black.ttf'),
   });
 
-  // Mostrar pantalla de carga mientras se cargan las fuentes
   if (!fontsLoaded) {
     return null;
   }
@@ -71,12 +71,14 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PetProvider>
         <AuthWrapper onAuthStateChange={handleAuthStateChange}>
+          <StatusBar 
+            style="light"
+            backgroundColor={COLORS.mainBackground}
+          />
           {renderScreen()}
         </AuthWrapper>
-        <StatusBar style="auto" />
       </PetProvider>
     </GestureHandlerRootView>
   );
 }
-
 export default App;
