@@ -44,7 +44,7 @@ export default {
     },
     extra: {
       eas: {
-        projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
+        projectId: "432ae8c4-45c6-4f47-bcb3-0e02e0e4be37"
       }
     },
     plugins: [

@@ -19,6 +19,7 @@ import BichoGouLogo from '../styles/logo';
 import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
 import { Card, CardVariants } from '../shared/components/Card';
+import { signInWithGoogle } from '../services/google_login';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -112,13 +113,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     signIn();
   };
 
-  const handleLoginGoogle = () => {
-    Alert.alert('Login Social', `Iniciando sesión con 'Google'...`);
-    // Simular login social exitoso
-    setTimeout(() => {
-      onLogin?.(); // Navegar a la app principal
-    }, 500);
-    return;
+  const handleLoginGoogle = async () => {
+    await signInWithGoogle();
   };
 
   const handleForgotPassword = () => {

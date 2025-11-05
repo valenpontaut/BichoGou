@@ -3,6 +3,7 @@ import { initializeAuth, getReactNativePersistence } from "firebase/auth";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -25,12 +26,21 @@ export const db = initializeFirestore(app, {
 });
 export const storage = getStorage(app);
 
+GoogleSignin.configure({
+  webClientId: '935558687753-7icmhck56gp1okpp6u6raobc6o29tgrp.apps.googleusercontent.com', // de Firebase Console → Authentication → Google provider
+});
+
+export { GoogleSignin } from '@react-native-google-signin/google-signin';
+
+
 // Re-export auth functions for use in the app
 export { 
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged 
+  onAuthStateChanged,
+  signInWithCredential,
+  GoogleAuthProvider,
 } from "firebase/auth";
 
 // Re-export firestore functions for use in the app
@@ -47,12 +57,10 @@ export {
   onSnapshot,
   where,
   limit,
-  arrayUnion
+  arrayUnion,
+  arrayRemove,
   documentId
 } from "firebase/firestore";
-
-// Helpers for array operations in Firestore documents
-export { arrayUnion, arrayRemove } from "firebase/firestore";
 
 export {
   ref,
