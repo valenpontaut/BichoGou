@@ -16,7 +16,7 @@ interface Post {
   title: string;
   description: string;
   imageUri: string;
-  timestamp: Date;
+  timestamp?: Date;
 }
 
 interface HomeScreenProps {
@@ -108,6 +108,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
                     happiness={pet?.happiness}
                     energy={pet?.energy}
                     mood={pet?.mood as any}
+                    interactive={false}
                   />
                 </View>
               </View>

@@ -25,23 +25,37 @@ import {
 export type ExperienceCore = {
   title: string;
   description: string;
-  date: string;
   userId: string;
 };
 
 export type ExperienceDetails = {
-  location?: { name: string; lat: number; lng: number };
-  time?: string;
-  eventType?: "evento" | "actividad";
+  startTime: string; 
+  endTime: string
+  daysOfWeek?: number[]; 
+  location?: { name: string; lat: number; long: number };
+  type: ExperienceType ; 
   photos?: string[];
   rating?: number;
   reviewsCount: number;
   scheduleText?: string;
+  time?: string;
 };
+
+
+export type ExperienceType = 
+  | { 
+      type: "evento" ; 
+      dateRange: string[]; 
+    }  
+  | { 
+      type: "actividad";  
+    }; 
+
 
 export type Experience = ExperienceCore & ExperienceDetails & {
   thumbnailUrl?: string;
 };
+
 export type ExperienceDoc = Experience & { id: string; thumbnailUrl?: string };
 
 const experiencesCollection = collection(db, "experiences");

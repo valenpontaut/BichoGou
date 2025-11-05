@@ -11,7 +11,7 @@ type DetailsRoute = RouteProp<RootStackParamList, "ExperienceDetails">;
 
 const ExperienceDetailsScreen: React.FC = () => {
   const { params } = useRoute<DetailsRoute>();
-  return <ExperienceDetails id={params.id} />;
+  return <ExperienceDetails id={params.id} visible={true} />;
 };
 
 export default ExperienceDetailsScreen;

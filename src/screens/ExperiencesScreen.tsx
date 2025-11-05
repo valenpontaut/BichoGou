@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { ExperienceDoc, fetchExperiences } from '../services/experiences';
-import { ExperienceCardProps, ExperiencesList, LittleButton } from '../shared/components';
+import { ExperienceCardProps, ExperiencesList, LittleButton, CreateOptionMenu } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
+import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 
 type Props = {
@@ -15,7 +16,6 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   title: experience.title,
   description: experience.description,
   imageUri: experience.thumbnailUrl ? experience.thumbnailUrl : require('../../images/cafecito-patio.jpeg'),
-  timestamp: new Date(experience.date),
   userId: experience.userId,
 });
 
@@ -24,18 +24,27 @@ interface Post {
   title: string;
   description: string;
   imageUri: string;
-  timestamp: Date;
 }
 
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [experiences, setExperiences] = useState<ExperienceCardProps[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
+  const [showEventCreator, setShowEventCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
 
-  const handleAddPost = () => {
+  const handleAddButton = () => {
+    setShowCreateMenu(true);
+  };
+
+  const handleSelectExperience = () => {
     setShowPostCreator(true);
+  };
+
+  const handleSelectEvent = () => {
+    setShowEventCreator(true);
   };
 
   const handlePostCreatorClose = () => {
@@ -53,7 +62,6 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
       const data = await fetchExperiences();
       const mapped = data
         .map(mapExperienceToCard)
-        .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
       setExperiences(mapped);
     } catch (error) {
       console.error('Failed to load experiences:', error);
@@ -76,7 +84,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     <GridBackground>
       <View style={styles.container}>
         <View style={styles.header}>
-          <LittleButton text="+" onPress={() => setShowPostCreator(true)} />
+          <LittleButton text="+" onPress={handleAddButton} />
         </View>
 
         {loading ? (
@@ -92,10 +100,29 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
           />
         )}
 
+        <CreateOptionMenu
+          visible={showCreateMenu}
+          onClose={() => setShowCreateMenu(false)}
+          onSelectExperience={handleSelectExperience}
+          onSelectEvent={handleSelectEvent}
+        />
         <PostCreatorScreen
           visible={showPostCreator}
           onClose={() => setShowPostCreator(false)}
           onPostCreated={handlePostCreated}
+        />
+        <EventCreatorScreen
+          visible={showEventCreator}
+          onClose={() => setShowEventCreator(false)}
+          onEventCreated={(event) => {
+            const post: Post = {
+              id: event.id,
+              title: event.title,
+              description: event.description,
+              imageUri: event.imageUri,
+            };
+            handlePostCreated(post);
+          }}
         />
       </View>
     </GridBackground>

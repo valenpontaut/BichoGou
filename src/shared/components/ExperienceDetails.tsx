@@ -101,10 +101,36 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   const title = useMemo(() => row?.title ?? "Detalle de experiencia", [row?.title]);
 
+  // Formatear fecha y hora para eventos
+  const formatEventDateTime = (isoString: string) => {
+    const date = new Date(isoString);
+    const dateStr = date.toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const timeStr = date.toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return { date: dateStr, time: timeStr };
+  };
+
+  const isEvent = row?.type?.type === "evento";
+  const eventStartInfo = isEvent && row.startTime ? formatEventDateTime(row.startTime) : null;
+  const eventEndInfo = isEvent && row.endTime ? formatEventDateTime(row.endTime) : null;
+  
+  // Verificar si las fechas son iguales (mismo día)
+  const sameDate = isEvent && row.startTime && row.endTime ? (() => {
+    const start = new Date(row.startTime);
+    const end = new Date(row.endTime);
+    return start.toDateString() === end.toDateString();
+  })() : false;
+
   const openMaps = () => {
     const q =
-      row?.location?.lat && row?.location?.lng
-        ? `${row.location.lat},${row.location.lng}`
+      row?.location?.lat && row?.location?.long
+        ? `${row.location.lat},${row.location.long}`
         : encodeURIComponent(row?.location?.name || title);
     const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
     Linking.openURL(url).catch(() => {});
@@ -264,20 +290,69 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             {title}
           </Text>
 
-          <View style={styles.rowChips}>
-            {row.time ? (
-              <View style={styles.chip}>
-                <Ionicons name="time-outline" size={16} color={COLORS.primary} />
-                <Text style={styles.chipText}>{row.time}</Text>
+          {/* Mostrar información de fechas y horas si es un evento */}
+          {isEvent && eventStartInfo && eventEndInfo ? (
+            <View style={styles.eventInfoContainer}>
+              <Text style={styles.eventSectionTitle}>Información del evento</Text>
+              
+              {/* Sección de Fechas */}
+              <View style={styles.eventDateSection}>
+                <View style={styles.eventDateRow}>
+                  <Ionicons name="calendar-outline" size={18} color={COLORS.primary} />
+                  {sameDate ? (
+                    <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+                  ) : (
+                    <View style={styles.eventDatesContainer}>
+                      <View style={styles.eventDateItem}>
+                        <Text style={styles.eventDateLabel}>Inicio:</Text>
+                        <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+                      </View>
+                      <View style={styles.eventDateItem}>
+                        <Text style={styles.eventDateLabel}>Fin:</Text>
+                        <Text style={styles.eventDateText}>{eventEndInfo.date}</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
               </View>
-            ) : null}
-            {row.scheduleText ? (
-              <View style={styles.chip}>
-                <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
-                <Text style={styles.chipText}>{row.scheduleText}</Text>
+
+              {/* Sección de Horas */}
+              <View style={styles.eventTimeSection}>
+                <View style={styles.eventTimeRow}>
+                  <View style={styles.eventTimeItem}>
+                    <View style={styles.eventTimeHeader}>
+                      <Ionicons name="play-circle-outline" size={18} color={COLORS.primary} />
+                      <Text style={styles.eventTimeLabel}>Hora de inicio</Text>
+                    </View>
+                    <Text style={styles.eventTimeText}>{eventStartInfo.time}</Text>
+                  </View>
+                  
+                  <View style={styles.eventTimeItem}>
+                    <View style={styles.eventTimeHeader}>
+                      <Ionicons name="stop-circle-outline" size={18} color={COLORS.primary} />
+                      <Text style={styles.eventTimeLabel}>Hora de fin</Text>
+                    </View>
+                    <Text style={styles.eventTimeText}>{eventEndInfo.time}</Text>
+                  </View>
+                </View>
               </View>
-            ) : null}
-          </View>
+            </View>
+          ) : (
+            <View style={styles.rowChips}>
+              {row.time ? (
+                <View style={styles.chip}>
+                  <Ionicons name="time-outline" size={16} color={COLORS.primary} />
+                  <Text style={styles.chipText}>{row.time}</Text>
+                </View>
+              ) : null}
+              {row.scheduleText ? (
+                <View style={styles.chip}>
+                  <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
+                  <Text style={styles.chipText}>{row.scheduleText}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
 
           {row.location?.name ? (
             <LocationInfo 
@@ -442,6 +517,85 @@ const styles = StyleSheet.create({
     color: COLORS.primary, 
     fontFamily: FONT_FAMILY.highlightedText,
     fontSize: FONT_SIZE.Regular3
+  },
+  // Estilos para información de eventos
+  eventInfoContainer: {
+    backgroundColor: COLORS.primary + '10',
+    borderRadius: 12,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.primary + '30',
+  },
+  eventSectionTitle: {
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.md,
+  },
+  // Estilos para sección de fechas
+  eventDateSection: {
+    marginBottom: SPACING.md,
+    paddingBottom: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.primary + '20',
+  },
+  eventDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  eventDatesContainer: {
+    flex: 1,
+    gap: SPACING.sm,
+  },
+  eventDateItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  eventDateLabel: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
+    minWidth: 50,
+  },
+  eventDateText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    flex: 1,
+  },
+  // Estilos para sección de horas
+  eventTimeSection: {
+    marginTop: SPACING.sm,
+  },
+  eventTimeRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  eventTimeItem: {
+    flex: 1,
+    backgroundColor: COLORS.mainBackground,
+    borderRadius: 8,
+    padding: SPACING.sm,
+  },
+  eventTimeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
+  eventTimeLabel: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
+  },
+  eventTimeText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
+    textAlign: 'center',
   },
   primaryBtn: {
     backgroundColor: COLORS.primary,

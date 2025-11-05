@@ -59,7 +59,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           onPress={() => setCurrentScreen('Experiences')}
         >
           <Ionicons 
-            name={currentScreen === 'Experiences' ? 'list' : 'list-outline'} 
+            name={currentScreen === 'Experiences' ? 'sparkles' : 'sparkles-outline'} 
             size={24} 
             color={currentScreen === 'Experiences' ? '#007AFF' : '#999'} 
           />
@@ -99,9 +99,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderTopWidth: 1,
     borderTopColor: '#e1e5e9',
-    paddingBottom: 10,
+    paddingBottom: 28,
     paddingTop: 5,
-    height: 60,
+    height: 78,
   },
   navButton: {
     flex: 1,
