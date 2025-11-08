@@ -215,10 +215,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         const snap = await getDoc(doc(db, "users", uid));
         if (!mounted) return;
         const data: any = snap.exists() ? snap.data() : {};
-        const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
-        const completedArr: string[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
-        setSaved(arr.includes(id));
-        setCompleted(completedArr.includes(id));
+  const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+  const rawCompleted: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+  setSaved(arr.includes(id));
+  setCompleted(completedArr.includes(id));
       } catch (e) {
         console.warn('No se pudo leer saved/completedExperiences', e);
       }
@@ -226,10 +227,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
       unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
         if (!mounted) return;
         const d: any = snap.exists() ? snap.data() : {};
-        const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
-        const completedArr: string[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
-        setSaved(arr.includes(id));
-        setCompleted(completedArr.includes(id));
+  const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+  const rawCompleted: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+  setSaved(arr.includes(id));
+  setCompleted(completedArr.includes(id));
       });
     });
 
