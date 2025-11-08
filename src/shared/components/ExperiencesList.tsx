@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
@@ -6,6 +6,7 @@ import { ExperienceMiniCard } from './ExperienceMiniCard';
 import type { ExperienceMiniCardProps } from './ExperienceMiniCard';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 import ExperienceDetails from './ExperienceDetails';
+import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from '../../lib/firebase';
 
 type ExperienceItem = ExperienceCardProps | ExperienceMiniCardProps;
 
@@ -24,11 +25,55 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
 }) => {
   const [selectedId, setSelectedId] = React.useState<string>('');
   const [showExperienceDetail, setShowExperienceDetail] = React.useState(false);
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
 
   const onCardPress = (id: string) => {
     setSelectedId(id);
     setShowExperienceDetail(true);
   };
+
+  useEffect(() => {
+    let mounted = true;
+    let unsubSnapshot: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {}
+        unsubSnapshot = null;
+      }
+
+      if (!user) {
+        if (mounted) setCompletedIds(new Set());
+        return;
+      }
+
+      const uid = user.uid;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (!mounted) return;
+        const data: any = snap.exists() ? snap.data() : {};
+        const completedArr: string[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+        setCompletedIds(new Set(completedArr));
+      } catch (e) {
+        console.warn('No se pudo leer completedExperiences', e);
+      }
+
+      unsubSnapshot = onSnapshot(doc(db, 'users', uid), (snap) => {
+        if (!mounted) return;
+        const d: any = snap.exists() ? snap.data() : {};
+        const completedArr: string[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+        setCompletedIds(new Set(completedArr));
+      });
+    });
+
+    return () => {
+      mounted = false;
+      try { unsubAuth(); } catch {}
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {}
+      }
+    };
+  }, []);
 
   const renderItem = ({ item }: { item: ExperienceItem }) => {
     if (variant === 'mini') {
@@ -41,11 +86,13 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
         />
       );
     }
-    
+    const bg = completedIds.has(item.id) ? COLORS.completedBackground : undefined;
+
     return (
       <ExperienceCard
         {...item}
         onPress={onCardPress}
+        backgroundColor={bg}
       />
     );
   };

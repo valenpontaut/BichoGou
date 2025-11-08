@@ -55,8 +55,13 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           try {
             const userDoc = await getDoc(doc(db, 'users', uid));
             if (userDoc.exists()) {
-              const data = (userDoc.data() as any).pet as PetRecord | undefined;
+              const userData = userDoc.data() as any;
+              const data = userData.pet as PetRecord | undefined;
+              // If the user doc stores xp at root (users/{uid}.xp), copy it into pet.xp for UI convenience
               if (data) {
+                if (typeof userData.xp === 'number' && typeof data.xp !== 'number') {
+                  data.xp = userData.xp;
+                }
                 setPetState(data);
                 await AsyncStorage.setItem(localKey, JSON.stringify(data));
               }
