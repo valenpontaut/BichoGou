@@ -12,6 +12,7 @@ export interface ExperienceCardProps {
   timestamp?: Date;
   userId?: string;
   onPress?: (id: string) => void;
+  backgroundColor?: string;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -22,6 +23,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   timestamp,
   userId,
   onPress,
+  backgroundColor,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -42,6 +44,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
     <Card
       {...CardVariants.small}
       style={styles.card}
+      backgroundColor={backgroundColor}
       onPress={() => onPress?.(id)}
       pressable={true}
     >

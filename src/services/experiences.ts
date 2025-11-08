@@ -320,6 +320,19 @@ export const fetchSavedExperiencesForUser = async (userId: string): Promise<Expe
 };
 
 /**
+ * Fetch completed experiences for a specific user (similar to savedExperiences).
+ */
+export const fetchCompletedExperiencesForUser = async (userId: string): Promise<ExperienceDoc[]> => {
+  const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+  if (!userSnap.exists()) return [];
+  const userData = userSnap.data();
+  const completedIds: string[] = Array.isArray(userData.completedExperiences) ? userData.completedExperiences : [];
+  if (completedIds.length === 0) return [];
+  return fetchExperiencesByIds(completedIds);
+};
+
+/**
  * Verify a completion code for an experience and mark it completed for the user.
  * Returns true when the code matches and the user was recorded as having completed it.
  * Returns false when the code is incorrect or the experience has no completion code.

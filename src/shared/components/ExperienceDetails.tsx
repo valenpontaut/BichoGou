@@ -43,6 +43,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
   const [showCreateReview, setShowCreateReview] = useState(false);
@@ -162,7 +163,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
       }
 
       if (!user) {
-        if (mounted) setSaved(false);
+        if (mounted) {
+          setSaved(false);
+          setCompleted(false);
+        }
         return;
       }
 
@@ -172,16 +176,20 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         if (!mounted) return;
         const data: any = snap.exists() ? snap.data() : {};
         const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+        const completedArr: string[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
         setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       } catch (e) {
-        console.warn('No se pudo leer savedExperiences', e);
+        console.warn('No se pudo leer saved/completedExperiences', e);
       }
 
       unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
         if (!mounted) return;
         const d: any = snap.exists() ? snap.data() : {};
         const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+        const completedArr: string[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
         setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       });
     });
 
@@ -472,8 +480,12 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
         {/* Footer fixed button */}
         <View style={styles.footerContainer} pointerEvents="box-none">
-          <TouchableOpacity style={styles.footerButton} onPress={() => setShowCompleteModal(true)}>
-            <Text style={styles.footerButtonText}>Completar Experiencia</Text>
+          <TouchableOpacity
+            style={[styles.footerButton, completed && { opacity: 0.7 }]}
+            onPress={() => setShowCompleteModal(true)}
+            disabled={completed}
+          >
+            <Text style={styles.footerButtonText}>{completed ? 'Completada' : 'Completar Experiencia'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -512,6 +524,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                           Alert.alert('Completado', '¡Has completado la experiencia!');
                           setShowCompleteModal(false);
                           setCodeInput('');
+                          // optimistically reflect completion in UI; onSnapshot will also update when Firestore write completes
+                          setCompleted(true);
                         } else {
                           Alert.alert('Código incorrecto', 'El código ingresado no coincide');
                         }
