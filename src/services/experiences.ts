@@ -337,39 +337,76 @@ export const fetchCompletedExperiencesForUser = async (userId: string): Promise<
  * Returns true when the code matches and the user was recorded as having completed it.
  * Returns false when the code is incorrect or the experience has no completion code.
  */
+export type CompletionResult = {
+  success: boolean;
+  awardedPoints?: number;
+  newUserPoints?: number;
+  updatedPet?: any | null;
+};
+
 export const completeExperienceWithCode = async (
   userId: string,
   experienceId: string,
   code: string
-): Promise<boolean> => {
+): Promise<CompletionResult> => {
   const expRef = doc(db, "experiences", experienceId);
   const expSnap = await getDoc(expRef);
   if (!expSnap.exists()) {
     console.warn('[completeExperienceWithCode] experience not found', experienceId);
-    return false;
+    return { success: false };
   }
   const data = expSnap.data() as Experience;
   const storedCode = (data.completionCode ?? null) as string | null;
   if (!storedCode) {
     console.warn('[completeExperienceWithCode] no completionCode set for', experienceId);
-    return false;
+    return { success: false };
   }
 
   if (!code || storedCode.trim().toLowerCase() !== code.trim().toLowerCase()) {
     console.log('[completeExperienceWithCode] provided code does not match', { experienceId, provided: code, expected: storedCode });
-    return false;
+    return { success: false };
+  }
+  const userRef = doc(db, "users", userId);
+
+  // Determine points to award. Experiences may optionally define `pointsOnComplete`.
+  const awardedPoints = typeof (data as any).pointsOnComplete === 'number' ? (data as any).pointsOnComplete : 10;
+
+  // Read current user doc to fetch points and pet
+  const userSnap = await getDoc(userRef);
+  const userData: any = userSnap.exists() ? userSnap.data() : {};
+  const currentPoints = typeof userData.points === 'number' ? userData.points : 0;
+  const newUserPoints = currentPoints + awardedPoints;
+
+  // Prepare pet update if present
+  let updatedPet: any | null = null;
+  const petData: any = userData.pet ?? null;
+  if (petData) {
+    // Increase happiness by a small amount (capped at 100)
+    const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
+    const newHappiness = Math.min(100, currentHappiness + 5);
+    updatedPet = { ...petData, happiness: newHappiness, updatedAt: new Date().toISOString() };
   }
 
-  const userRef = doc(db, "users", userId);
+  // Persist user's completedExperiences, points and pet updates. Use merge fallback if doc missing.
   try {
-    // Add record to user's completedExperiences (idempotent)
-    await updateDoc(userRef, { completedExperiences: arrayUnion(experienceId) });
+    const patch: Record<string, any> = {
+      completedExperiences: arrayUnion(experienceId),
+      points: newUserPoints,
+    };
+    if (updatedPet) {
+      patch['pet'] = updatedPet;
+    }
+    await updateDoc(userRef, patch);
   } catch (e) {
-    // If the user doc doesn't exist, create it with merge
     try {
-      await setDoc(userRef, { completedExperiences: [experienceId] }, { merge: true });
+      const base: any = {
+        completedExperiences: [experienceId],
+        points: newUserPoints,
+      };
+      if (updatedPet) base.pet = updatedPet;
+      await setDoc(userRef, base, { merge: true });
     } catch (err) {
-      console.error('[completeExperienceWithCode] failed to persist completedExperiences for user', userId, err);
+      console.error('[completeExperienceWithCode] failed to persist completedExperiences/points for user', userId, err);
       throw err;
     }
   }
@@ -382,6 +419,6 @@ export const completeExperienceWithCode = async (
     console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
   }
 
-  console.log('[completeExperienceWithCode] success', { userId, experienceId });
-  return true;
+  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedPoints, newUserPoints });
+  return { success: true, awardedPoints, newUserPoints, updatedPet };
 };

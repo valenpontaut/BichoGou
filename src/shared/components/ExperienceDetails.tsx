@@ -24,7 +24,8 @@ import {
 } from "react-native";
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience, completeExperienceWithCode } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience, completeExperienceWithCode, CompletionResult } from "../../services/experiences";
+import CompletionCongrats from './CompletionCongrats';
 import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib/firebase";
 import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
@@ -50,6 +51,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [codeInput, setCodeInput] = useState("");
   const [completing, setCompleting] = useState(false);
+  const [showCongratsModal, setShowCongratsModal] = useState(false);
+  const [congratsData, setCongratsData] = useState<CompletionResult | null>(null);
 
   const onReturn = () => {
       onBack?.();
@@ -518,13 +521,14 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                       }
                       try {
                         setCompleting(true);
-                        const ok = await completeExperienceWithCode(user.uid, id, codeInput.trim());
+                        const result = await completeExperienceWithCode(user.uid, id, codeInput.trim());
                         setCompleting(false);
-                        if (ok) {
-                          Alert.alert('Completado', '¡Has completado la experiencia!');
+                        if (result && result.success) {
+                          // show congrats screen with details
+                          setCongratsData(result);
+                          setShowCongratsModal(true);
                           setShowCompleteModal(false);
                           setCodeInput('');
-                          // optimistically reflect completion in UI; onSnapshot will also update when Firestore write completes
                           setCompleted(true);
                         } else {
                           Alert.alert('Código incorrecto', 'El código ingresado no coincide');
@@ -541,6 +545,14 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             </KeyboardAvoidingView>
           </View>
         </Modal>
+        <CompletionCongrats
+          visible={showCongratsModal}
+          onClose={() => { setShowCongratsModal(false); setCongratsData(null); }}
+          awardedPoints={congratsData?.awardedPoints}
+          newUserPoints={congratsData?.newUserPoints}
+          pet={congratsData?.updatedPet}
+          experienceTitle={row?.title}
+        />
       </View>
     </Modal>
    );
