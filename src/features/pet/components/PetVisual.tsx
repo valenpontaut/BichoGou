@@ -1,52 +1,18 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { Image, View, StyleSheet, Dimensions, ImageSourcePropType, Animated, Easing } from 'react-native';
 import { PetMood, PetAction } from '../types/pet.types';
+import { spriteData, SpriteConfig } from '../types/pet-sprites';
 
 const { width } = Dimensions.get('window');
 const PET_SIZE = width * 0.6;
 
-type Animation = {
-  frames: ImageSourcePropType[];
+type SheetAnimation = {
+  sheet: ImageSourcePropType;
+  frames: number; 
   loop: boolean;
   frameRate: number;
 };
 
-const animations: Record<'bear' | 'fox' | 'frog', Animation> = {
-  bear: {
-    frames: [
-      require('../../../../assets/osito/default_1.png'),
-      require('../../../../assets/osito/default_right.png'),
-      require('../../../../assets/osito/default_left.png'),
-      require('../../../../assets/osito/default_hi.png'),
-      require('../../../../assets/osito/default_hi_talk.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-  fox: {
-    frames: [
-      require('../../../../assets/zorrito/default_1.png'),
-      require('../../../../assets/zorrito/default_right_dance.png'),
-      require('../../../../assets/zorrito/default_left_dance.png'),
-      require('../../../../assets/zorrito/default_center_dance.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-    frog: {
-    frames: [
-      require('../../../../assets/sapito/default_1.png'),
-      require('../../../../assets/sapito/default_1_eat.png'),
-      require('../../../../assets/sapito/default_2_eat.png'),
-      require('../../../../assets/sapito/default_3_eat.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-
-};
-
-// Using Animated.View with Image for smoother frame transitions
 
 type PetVisualProps = {
   type: 'bear' | 'fox'  | 'frog';
@@ -58,8 +24,23 @@ type PetVisualProps = {
 };
 
 const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness = 50, energy, currentAction, interactive = true }) => {
-  // Memoize animation to prevent recreation on each render
-  const animation = useMemo(() => animations[type], [type]);
+  const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state: string = 'idle'): SpriteConfig => {
+    // Prefer exact type+state
+    if (spriteData[t] && (spriteData[t] as any)[state]) return (spriteData[t] as any)[state] as SpriteConfig;
+    if (spriteData[t] && (spriteData[t] as any).idle) return (spriteData[t] as any).idle as SpriteConfig;
+    return spriteData.bear.idle as SpriteConfig;
+  };
+
+  const animation = useMemo<SheetAnimation>(() => {
+    const cfg = getSpriteConfig(type, 'idle');
+    const sheetSource = cfg.sheet as ImageSourcePropType;
+    return {
+      sheet: sheetSource,
+      frames: cfg.frames ?? 6,
+      loop: cfg.loop ?? true,
+      frameRate: cfg.frameRate ?? 6,
+    };
+  }, [type]);
   const [frameIndex, setFrameIndex] = useState(0);
 
   // Animated values
@@ -96,7 +77,7 @@ const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness =
     
     const frameDuration = 1000 / animation.frameRate;
     const interval = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % animation.frames.length);
+      setFrameIndex(prev => (prev + 1) % animation.frames);
     }, frameDuration);
 
     return () => clearInterval(interval);
@@ -142,14 +123,14 @@ const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness =
       return 0;
     }
 
-    // Only override frame during active interactions (tap/longPress)
-    // During idle, use the animated frameIndex to show the looping animation
-    const lastIndex = animation.frames.length - 1;
-    const interactionIndex = Math.min(3, lastIndex); // prefer index 3 if available
+  // Only override frame during active interactions (tap/longPress)
+  // During idle, use the animated frameIndex to show the looping animation
+  const lastIndex = animation.frames - 1;
+  const interactionIndex = Math.min(3, lastIndex); // prefer index 3 if available
     
     if (currentAction === 'tap') {
       // show a different frame on tap: prefer interactionIndex, otherwise next frame
-      return interactionIndex ?? ((frameIndex + 1) % animation.frames.length);
+  return interactionIndex ?? ((frameIndex + 1) % animation.frames);
     } else if (currentAction === 'longPress') {
       return lastIndex;
     }
@@ -159,7 +140,14 @@ const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness =
     return frameIndex;
   }, [animation, interactive, currentAction, frameIndex]);
 
-  const currentFrame = animation.frames[currentFrameIndex];
+  // Compute displayed frame dimensions.
+  // We scale the sheet to fit PET_SIZE height and compute frame width accordingly.
+  const resolved = Image.resolveAssetSource(animation.sheet);
+  const sheetNaturalWidth = resolved?.width ?? 1;
+  const sheetNaturalHeight = resolved?.height ?? 1;
+  const scale = PET_SIZE / sheetNaturalHeight;
+  const displayedSheetWidth = sheetNaturalWidth * scale;
+  const displayedFrameWidth = displayedSheetWidth / animation.frames;
 
   // Memoize the transform style to prevent recreation on each render
   const animatedStyle = useMemo(() => ({
@@ -168,15 +156,21 @@ const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness =
 
   return (
     <View style={styles.container}>
-      {currentFrame && (
-        <Animated.View style={animatedStyle}>
-          <Image
-            source={currentFrame}
-            style={styles.image}
+      <Animated.View style={animatedStyle}>
+        <View style={{ width: PET_SIZE, height: PET_SIZE, overflow: 'hidden' }}>
+          <Animated.Image
+            source={animation.sheet}
+            style={{
+              width: displayedSheetWidth,
+              height: PET_SIZE,
+              // Round the translateX to integer pixels to avoid sub-pixel shifts which
+              // make the loop jump visually noticeable when the sheet resets to 0.
+              transform: [{ translateX: -(currentFrameIndex * displayedFrameWidth) }],
+            }}
             resizeMode="contain"
           />
-        </Animated.View>
-      )}
+        </View>
+      </Animated.View>
     </View>
   );
 };
