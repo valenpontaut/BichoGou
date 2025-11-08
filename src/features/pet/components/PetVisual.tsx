@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { Image, View, StyleSheet, Dimensions, ImageSourcePropType, Animated, Easing } from 'react-native';
-import { PetMood, PetAction } from '../types/pet.types';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Image as RNImage, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
+import { Image as ExpoImage } from 'expo-image'
+import { PetMood } from '../types/pet.types';
 import { spriteData, SpriteConfig } from '../types/pet-sprites';
 
 const { width } = Dimensions.get('window');
@@ -8,172 +9,109 @@ const PET_SIZE = width * 0.6;
 
 type SheetAnimation = {
   sheet: ImageSourcePropType;
-  frames: number; 
-  loop: boolean;
+  frames: number;
   frameRate: number;
 };
 
-
 type PetVisualProps = {
-  type: 'bear' | 'fox'  | 'frog';
+  type: 'bear' | 'fox' | 'frog';
   mood?: PetMood;
   happiness?: number;
-  energy?: number;
-  currentAction?: PetAction;
-  interactive?: boolean;
+  size?: number; // optional override for size
 };
 
-const PetVisualComponent: React.FC<PetVisualProps>  = ({ type, mood, happiness = 50, energy, currentAction, interactive = true }) => {
+const displayScale = 8;
+
+const PetVisualComponent: React.FC<PetVisualProps> = ({ type, mood, happiness = 50, size }) => {
   const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state: string = 'idle'): SpriteConfig => {
-    // Prefer exact type+state
     if (spriteData[t] && (spriteData[t] as any)[state]) return (spriteData[t] as any)[state] as SpriteConfig;
     if (spriteData[t] && (spriteData[t] as any).idle) return (spriteData[t] as any).idle as SpriteConfig;
     return spriteData.bear.idle as SpriteConfig;
   };
+  const cfg = getSpriteConfig(type, 'idle');
 
-  const animation = useMemo<SheetAnimation>(() => {
-    const cfg = getSpriteConfig(type, 'idle');
-    const sheetSource = cfg.sheet as ImageSourcePropType;
-    return {
-      sheet: sheetSource,
-      frames: cfg.frames ?? 6,
-      loop: cfg.loop ?? true,
-      frameRate: cfg.frameRate ?? 6,
-    };
-  }, [type]);
-  const [frameIndex, setFrameIndex] = useState(0);
+  const resolved = RNImage.resolveAssetSource(cfg.sheet);
+  const sheetPixelWidth = resolved.width;
+  const sheetPixelHeight = resolved.height;
 
-  // Animated values
-  const translateY = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  // calculos lógicos
+  const originalGridWidth = cfg.frameWidth * cfg.cols;
+  // filas estimadas en la grilla lógica
+  const logicalRows = Math.ceil(cfg.frames / cfg.cols);
+  const originalGridHeight = cfg.frameHeight * logicalRows;
 
-  // Animation helper: creates an inflate effect (scale up then back down)
-  const inflate = useCallback(() => {
-    return Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.12, duration: 120, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
-    ]);
-  }, [scaleAnim]);
+  // factor de escalado que se aplicó a la hoja: por ejemplo si originalGridWidth=256 y sheetPixelWidth=2048 => sheetScale=8
+  const sheetScaleX = sheetPixelWidth / originalGridWidth;
+  const sheetScaleY = sheetPixelHeight / originalGridHeight;
+  const sheetScale = (sheetScaleX + sheetScaleY) / 2;
 
-  // Animation helper: creates a bounce up effect (jumps up then bounces back down)
-  const bounceUp = useCallback(() => {
-    return Animated.sequence([
-      Animated.timing(translateY, { toValue: -18, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: 0, duration: 300, easing: Easing.bounce, useNativeDriver: true }),
-    ]);
-  }, [translateY]);
+  // sanity: preferir entero o alertar si no es entero
+  if (!Number.isFinite(sheetScale) || sheetScale <= 0) {
+    console.warn('sheetScale inválido', { sheetPixelWidth, sheetPixelHeight, originalGridWidth, originalGridHeight });
+  } else if (Math.abs(Math.round(sheetScale) - sheetScale) > 0.001) {
+    console.warn('sheetScale no es entero — asegurate de que el sprite sheet fue escalado por un entero.', { sheetScale });
+  }
 
-  // Animation helper: creates a squash effect (compresses down then springs back)
-  const squash = useCallback(() => {
-    return Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 0.9, duration: 160, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
-    ]);
-  }, [scaleAnim]);
-
+  // frame animation
+  const [frame, setFrame] = useState(0);
+  const intervalMs = Math.round(1000 / cfg.frameRate);
   useEffect(() => {
-    // Skip animation if not interactive
-    if (!interactive) return;
-    
-    const frameDuration = 1000 / animation.frameRate;
-    const interval = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % animation.frames);
-    }, frameDuration);
+    const id = setInterval(() => setFrame(f => (f + 1) % cfg.frames), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs, cfg.frames]);
 
-    return () => clearInterval(interval);
-  }, [type, animation, interactive]);
+  // calcular offsets en PIXELES de la imagen escalada
+  const frameWidthScaled = Math.round(cfg.frameWidth * sheetScale);
+  const frameHeightScaled = Math.round(cfg.frameHeight * sheetScale);
 
-  // When happiness changes, give the pet a subtle lift proportional to happiness
-  useEffect(() => {
-    // Skip animation if not interactive
-    if (!interactive) return;
-    
-    // map happiness (0..100) to lift (-10 .. -25 px), happier => more lift
-    const lift = -Math.min(20, Math.max(0, (happiness - 40) / 3));
-    Animated.timing(translateY, {
-      toValue: lift,
-      duration: 500,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
-    }).start();
-  }, [happiness, translateY, interactive]);
+  const col = frame % cfg.cols;
+  const row = Math.floor(frame / cfg.cols);
 
+  const srcX = col * frameWidthScaled;
+  const srcY = row * frameHeightScaled;
 
-  // React to immediate interactions (tap / longPress)
-  useEffect(() => {
-    // Skip animation if not interactive
-    if (!interactive) return;
-    
-    if (currentAction === 'tap') {
-      // quick pop up + scale
-      Animated.parallel([
-        bounceUp(),
-        inflate()
-      ]).start();
-    } else if (currentAction === 'longPress') {
-      // squash then release
-      squash().start();
-    }
-  }, [currentAction, interactive, bounceUp, inflate, squash]);
+  // Tamaño que queremos ver en pantalla: usamos displayScale * tamaño lógico original.
+  // Recomendado: displayScale == sheetScale (si pre-escalaste para el tamaño final). Si no coinciden, puede haber blur.
+  const viewWidth = cfg.frameWidth * displayScale;
+  const viewHeight = cfg.frameHeight * displayScale;
 
-  // Memoize current frame index calculation to prevent unnecessary recalculations
-  const currentFrameIndex = useMemo(() => {
-    // Skip frame overrides if not interactive - always show first frame
-    if (!interactive) {
-      return 0;
-    }
+  // Para que la imagen interna (la hoja completa) muestre exactamente la porción,
+  // la dejamos con su tamaño de píxeles reales (sheetPixelWidth x sheetPixelHeight)
+  // y la desplazamos con transform: translateX/translateY negativos (en px).
+  //
+  // Si sheetScale === displayScale, entonces frameWidthScaled === viewWidth y todo queda alineado.
+  //
+  const imageStyle = {
+    width: sheetPixelWidth,
+    height: sheetPixelHeight,
+    transform: [
+      { translateX: -srcX },
+      { translateY: -srcY },
+    ] as any,
+  };
 
-  // Only override frame during active interactions (tap/longPress)
-  // During idle, use the animated frameIndex to show the looping animation
-  const lastIndex = animation.frames - 1;
-  const interactionIndex = Math.min(3, lastIndex); // prefer index 3 if available
-    
-    if (currentAction === 'tap') {
-      // show a different frame on tap: prefer interactionIndex, otherwise next frame
-  return interactionIndex ?? ((frameIndex + 1) % animation.frames);
-    } else if (currentAction === 'longPress') {
-      return lastIndex;
-    }
-    
-    // No active interaction: use the animated frameIndex for continuous animation
-    // This allows the pet to cycle through frames (e.g., frog eating animation)
-    return frameIndex;
-  }, [animation, interactive, currentAction, frameIndex]);
-
-  // Compute displayed frame dimensions.
-  // We scale the sheet to fit PET_SIZE height and compute frame width accordingly.
-  const resolved = Image.resolveAssetSource(animation.sheet);
-  const sheetNaturalWidth = resolved?.width ?? 1;
-  const sheetNaturalHeight = resolved?.height ?? 1;
-  const scale = PET_SIZE / sheetNaturalHeight;
-  const displayedSheetWidth = sheetNaturalWidth * scale;
-  const displayedFrameWidth = displayedSheetWidth / animation.frames;
-
-  // Memoize the transform style to prevent recreation on each render
-  const animatedStyle = useMemo(() => ({
-    transform: [{ translateY }, { scale: scaleAnim }]
-  }), [translateY, scaleAnim]);
+  // Si querés forzar que la imagen use pixel-art nítido en web, podés agregar imageRendering:'pixelated' vía style,
+  // pero en apps nativas, si pre-escalaste con filtro point, no hace falta.
+  const containerStyle = {
+    width: viewWidth,
+    height: viewHeight,
+    overflow: 'hidden' as const,
+  };
 
   return (
-    <View style={styles.container}>
-      <Animated.View style={animatedStyle}>
-        <View style={{ width: PET_SIZE, height: PET_SIZE, overflow: 'hidden' }}>
-          <Animated.Image
-            source={animation.sheet}
-            style={{
-              width: displayedSheetWidth,
-              height: PET_SIZE,
-              // Round the translateX to integer pixels to avoid sub-pixel shifts which
-              // make the loop jump visually noticeable when the sheet resets to 0.
-              transform: [{ translateX: -(currentFrameIndex * displayedFrameWidth) }],
-            }}
-            resizeMode="contain"
-          />
-        </View>
-      </Animated.View>
+    <View style={[styles.container]}>
+      <View style={containerStyle}>
+        <ExpoImage
+          source={cfg.sheet}
+          // importante: style con width/height en px (píxeles de la imagen)
+          style={imageStyle}
+          contentFit="cover"
+          // cachePolicy, priority, etc. si necesitás
+        />
+      </View>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -186,5 +124,5 @@ const styles = StyleSheet.create({
   },
 });
 
-// Memoize component to prevent unnecessary re-renders
+// Minimal sprite-only visual
 export const PetVisual = React.memo(PetVisualComponent);
