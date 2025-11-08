@@ -28,11 +28,23 @@ export type ExperienceCore = {
   userId: string;
 };
 
+// Tipo flexible para ubicación que acepta diferentes formatos de coordenadas
+export type LocationData = {
+  name?: string;
+  // Formato estándar de la app
+  lat?: number;
+  long?: number;
+  // Formatos alternativos que pueden venir de Firestore o APIs externas
+  latitude?: number;
+  longitude?: number;
+  lng?: number;
+};
+
 export type ExperienceDetails = {
   startTime: string; 
   endTime: string
   daysOfWeek?: number[]; 
-  location?: { name: string; lat: number; long: number };
+  location?: LocationData;
   type: ExperienceType ; 
   photos?: string[];
   rating?: number;
