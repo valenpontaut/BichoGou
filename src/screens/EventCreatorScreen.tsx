@@ -185,7 +185,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
 
     (async () => {
       try {
-        const docRef = await addExperience({
+        const { id: docRef, completionCode } = await addExperience({
           title: newEvent.title,
           description: newEvent.description,
           userId: user.uid,
@@ -200,6 +200,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
           },
           reviewsCount: 0,
         }, newEvent.imageUri);
+        console.log('EventCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
         onEventCreated(newEvent);
 
         // Limpiar formulario
