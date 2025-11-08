@@ -68,19 +68,53 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+
+    const loadExperience = async () => {
       try {
         setLoading(true);
         const data = await fetchExperienceById(id);
-        const photoUrls = await getImageUrls(id);
+
+        if (cancelled) {
+          return;
+        }
+
+        setRow(data);
+
+        if (!data) {
+          setPhotos([]);
+          return;
+        }
+
+        const photosFromDoc = Array.isArray(data.photos)
+          ? data.photos.filter((url): url is string => typeof url === 'string' && url.length > 0)
+          : [];
+
+        let resolvedPhotos = photosFromDoc;
+
+        if (resolvedPhotos.length === 0) {
+          try {
+            resolvedPhotos = await getImageUrls(id);
+          } catch (error) {
+            console.warn(`ExperienceDetails: no se pudieron obtener fotos de storage para ${id}`, error);
+          }
+        }
+
+        if (resolvedPhotos.length === 0 && data.thumbnailUrl) {
+          resolvedPhotos = [data.thumbnailUrl];
+        }
+
         if (!cancelled) {
-          setRow(data);
-          setPhotos(photoUrls);
+          setPhotos(resolvedPhotos);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    })();
+    };
+
+    loadExperience();
+
     return () => {
       cancelled = true;
     };
@@ -140,12 +174,15 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   })() : false;
 
   const openMaps = () => {
-    const q =
-      row?.location?.lat && row?.location?.long
-        ? `${row.location.lat},${row.location.long}`
-        : encodeURIComponent(row?.location?.name || title);
-    const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
-    Linking.openURL(url).catch(() => {});
+    // Abrir Google Maps con el nombre de la ubicación o coordenadas
+    if (row?.location?.lat && row?.location?.long) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${row.location.lat},${row.location.long}`;
+      Linking.openURL(url).catch(() => {});
+    } else if (row?.location?.name) {
+      const q = encodeURIComponent(row.location.name);
+      const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      Linking.openURL(url).catch(() => {});
+    }
   };
 
   // Reviews

@@ -108,7 +108,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
                     happiness={pet?.happiness}
                     energy={pet?.energy}
                     mood={pet?.mood as any}
-                    interactive={false}
+                    interactive={true}
                   />
                 </View>
               </View>
