@@ -6,13 +6,13 @@ import { Ionicons } from '@expo/vector-icons';
 type Props = {
   visible: boolean;
   onClose: () => void;
-  awardedPoints?: number;
-  newUserPoints?: number;
-  pet?: { name?: string; type?: string; happiness?: number } | null;
+  awardedXp?: number;
+  newUserXp?: number;
+  pet?: { name?: string; type?: string; happiness?: number; xp?: number } | null;
   experienceTitle?: string;
 };
 
-export const CompletionCongrats: React.FC<Props> = ({ visible, onClose, awardedPoints = 0, newUserPoints, pet, experienceTitle }) => {
+export const CompletionCongrats: React.FC<Props> = ({ visible, onClose, awardedXp = 0, newUserXp, pet, experienceTitle }) => {
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View style={styles.backdrop}>
@@ -20,9 +20,9 @@ export const CompletionCongrats: React.FC<Props> = ({ visible, onClose, awardedP
           <Ionicons name="star" size={48} color={COLORS.highlights} />
           <Text style={styles.title}>¡Felicitaciones!</Text>
           {experienceTitle ? <Text style={styles.subtitle}>Completaste: {experienceTitle}</Text> : null}
-          <Text style={styles.points}>+{awardedPoints} puntos</Text>
-          {typeof newUserPoints === 'number' ? (
-            <Text style={styles.total}>Total: {newUserPoints} puntos</Text>
+          <Text style={styles.points}>+{awardedXp} XP</Text>
+          {typeof newUserXp === 'number' ? (
+            <Text style={styles.total}>Total: {newUserXp} XP</Text>
           ) : null}
 
           {pet ? (

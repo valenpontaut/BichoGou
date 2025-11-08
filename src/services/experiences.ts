@@ -339,8 +339,8 @@ export const fetchCompletedExperiencesForUser = async (userId: string): Promise<
  */
 export type CompletionResult = {
   success: boolean;
-  awardedPoints?: number;
-  newUserPoints?: number;
+  awardedXp?: number;
+  newUserXp?: number;
   updatedPet?: any | null;
 };
 
@@ -368,14 +368,16 @@ export const completeExperienceWithCode = async (
   }
   const userRef = doc(db, "users", userId);
 
-  // Determine points to award. Experiences may optionally define `pointsOnComplete`.
-  const awardedPoints = typeof (data as any).pointsOnComplete === 'number' ? (data as any).pointsOnComplete : 10;
+  // Determine XP to award. Experiences may optionally define `xpOnComplete` or legacy `pointsOnComplete`.
+  const awardedXp = typeof (data as any).xpOnComplete === 'number'
+    ? (data as any).xpOnComplete
+    : (typeof (data as any).pointsOnComplete === 'number' ? (data as any).pointsOnComplete : 10);
 
-  // Read current user doc to fetch points and pet
+  // Read current user doc to fetch XP and pet
   const userSnap = await getDoc(userRef);
   const userData: any = userSnap.exists() ? userSnap.data() : {};
-  const currentPoints = typeof userData.points === 'number' ? userData.points : 0;
-  const newUserPoints = currentPoints + awardedPoints;
+  const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
+  const newUserXp = currentXp + awardedXp;
 
   // Prepare pet update if present
   let updatedPet: any | null = null;
@@ -384,14 +386,14 @@ export const completeExperienceWithCode = async (
     // Increase happiness by a small amount (capped at 100)
     const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
     const newHappiness = Math.min(100, currentHappiness + 5);
-    updatedPet = { ...petData, happiness: newHappiness, updatedAt: new Date().toISOString() };
+    updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
   }
 
   // Persist user's completedExperiences, points and pet updates. Use merge fallback if doc missing.
   try {
     const patch: Record<string, any> = {
       completedExperiences: arrayUnion(experienceId),
-      points: newUserPoints,
+      xp: newUserXp,
     };
     if (updatedPet) {
       patch['pet'] = updatedPet;
@@ -401,12 +403,12 @@ export const completeExperienceWithCode = async (
     try {
       const base: any = {
         completedExperiences: [experienceId],
-        points: newUserPoints,
+        xp: newUserXp,
       };
       if (updatedPet) base.pet = updatedPet;
       await setDoc(userRef, base, { merge: true });
     } catch (err) {
-      console.error('[completeExperienceWithCode] failed to persist completedExperiences/points for user', userId, err);
+      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
       throw err;
     }
   }
@@ -419,6 +421,6 @@ export const completeExperienceWithCode = async (
     console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
   }
 
-  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedPoints, newUserPoints });
-  return { success: true, awardedPoints, newUserPoints, updatedPet };
+  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, newUserXp });
+  return { success: true, awardedXp, newUserXp, updatedPet };
 };

@@ -548,8 +548,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         <CompletionCongrats
           visible={showCongratsModal}
           onClose={() => { setShowCongratsModal(false); setCongratsData(null); }}
-          awardedPoints={congratsData?.awardedPoints}
-          newUserPoints={congratsData?.newUserPoints}
+          awardedXp={congratsData?.awardedXp}
+          newUserXp={congratsData?.newUserXp}
           pet={congratsData?.updatedPet}
           experienceTitle={row?.title}
         />
