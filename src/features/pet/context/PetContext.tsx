@@ -9,7 +9,12 @@ export type PetRecord = {
   type: PetType;
   level?: number;
   xp?: number;
-  stats?: Record<string, number>;
+  // Simplified stats shape: values are 0..100
+  stats?: {
+    hambre?: number;
+    energia?: number;
+    diversion?: number;
+  };
   createdAt?: string;
   // runtime values (may be updated by usePetState)
   happiness?: number;
@@ -154,12 +159,11 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const userRef = doc(db, 'users', uid);
 
-    // ensure stats exist and are normalized to 0..100
+    // ensure stats exist and are normalized to 0..100 (new simplified shape)
     const baseStats = {
-      aburrimiento: typeof pet.stats?.aburrimiento === 'number' ? pet.stats.aburrimiento : 100,
-      cansancio: typeof pet.stats?.cansancio === 'number' ? pet.stats.cansancio : 100,
       hambre: typeof pet.stats?.hambre === 'number' ? pet.stats.hambre : 100,
-      sed: typeof pet.stats?.sed === 'number' ? pet.stats.sed : 100,
+      energia: typeof pet.stats?.energia === 'number' ? pet.stats.energia : 100,
+      diversion: typeof pet.stats?.diversion === 'number' ? pet.stats.diversion : 100,
     };
 
     // helper to schedule a repeating decrement for a stat
@@ -207,10 +211,10 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     // schedule each stat with different delta ranges and small random offsets
-    scheduleStat('aburrimiento', 1, 5, Math.floor(Math.random() * 7000));
-    scheduleStat('cansancio', 1, 3, Math.floor(Math.random() * 7000));
-    scheduleStat('hambre', 1, 4, Math.floor(Math.random() * 7000));
-    scheduleStat('sed', 1, 4, Math.floor(Math.random() * 7000));
+  // Schedule decay for simplified stats: hambre, energia, diversion
+  scheduleStat('hambre', 1, 4, Math.floor(Math.random() * 7000));
+  scheduleStat('energia', 1, 3, Math.floor(Math.random() * 7000));
+  scheduleStat('diversion', 1, 5, Math.floor(Math.random() * 7000));
 
     return () => {
       decayTimersRef.current.forEach((id: number) => {

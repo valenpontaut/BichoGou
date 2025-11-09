@@ -28,9 +28,7 @@ export const Pet = ({ type = 'bear' }) => {
       : 0,
     energy: typeof pet?.energy === 'number'
       ? pet!.energy!
-      : pet?.stats && typeof pet.stats.cansancio === 'number'
-      ? Math.round((1 - pet.stats.cansancio) * 100)
-      : 100,
+      : (pet?.stats && typeof pet.stats.energia === 'number' ? pet.stats.energia : 100),
   }), [pet?.mood, pet?.happiness, pet?.energy, pet?.stats]);
 
   const { petState, handleTap, handleLongPress, currentAction, startIncreasingHappiness, stopIncreasingHappiness } = usePetState(initialState);
@@ -40,11 +38,11 @@ export const Pet = ({ type = 'bear' }) => {
   const displayXp = pet?.xp ?? 0;
 
   // Map the older stats object to label/value pairs for display (fallbacks)
+  // Ensure a simple 0..100 set of stats for display
   const needs = pet?.stats ?? {
-    aburrimiento: (100 - petState.happiness) / 100,
-    cansancio: (100 - petState.energy) / 100,
     hambre: 0,
-    sed: 0,
+    energia: petState.energy,
+    diversion: Math.round(petState.happiness),
   };
 
   return (
@@ -69,27 +67,13 @@ export const Pet = ({ type = 'bear' }) => {
         <Text style={styles.level}>Nivel {displayLevel}</Text>
         <Text style={styles.xp}>{displayXp} XP</Text>
 
-        <Card
-          {...CardVariants.small}
-          style={styles.happinessCard}
-          onPress={() => {}}
-          pressable={false}
-        >
-          {/* Felicidad como tarjeta separada (fuera de Necesidades) */}
-          <Text style={styles.happinessLabel}>Felicidad</Text>
-          <View style={styles.happinessRow}>
-            <View style={styles.progressBarBackground}>
-              <View style={[styles.progressBarFill, { width: `${Math.round(petState.happiness)}%` }]} />
-            </View>
-            <Text style={styles.percent}>{Math.round(petState.happiness)}%</Text>
-          </View>
-        </Card>
+        {/* Happiness UI removed per new design (we keep happiness internally for animations) */}
       </View>
 
   <View style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Necesidades</Text>
         {Object.entries(needs).map(([key, value]) => {
-          // ensure value is a 0-1 number
+          // ensure value is a 0..100 number
           const v = typeof value === 'number' ? value : 0;
           const pct = Math.round(v);
           return (
@@ -190,24 +174,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
   },
-  happinessCard: {
-    opacity: 0.95,
-    width: '100%',
-    padding: SPACING.md,
-    marginTop: SPACING.md,
-    alignItems: 'center',
-  },
-  happinessLabel: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.boldText,
-    marginBottom: SPACING.sm,
-  },
-  happinessRow: {
-    width: '81.5%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  // happiness UI removed; animation still drives PetVisual via internal state
   // ensure the ScrollView content can grow to fill the screen and leave room at the bottom
   scrollContent: {
     flexGrow: 1,
