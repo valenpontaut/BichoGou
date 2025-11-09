@@ -25,6 +25,7 @@ import {
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience, completeExperienceWithCode, CompletionResult } from "../../services/experiences";
+import { usePet } from '../../features/pet/context/PetContext';
 import CompletionCongrats from './CompletionCongrats';
 import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib/firebase";
 import { ReviewCreator } from "./ReviewCreator";
@@ -53,6 +54,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [completing, setCompleting] = useState(false);
   const [showCongratsModal, setShowCongratsModal] = useState(false);
   const [congratsData, setCongratsData] = useState<CompletionResult | null>(null);
+  const { setPet } = usePet();
 
   const onReturn = () => {
       onBack?.();
@@ -563,6 +565,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                         const result = await completeExperienceWithCode(user.uid, id, codeInput.trim());
                         setCompleting(false);
                         if (result && result.success) {
+                          // Update PetContext immediately with the returned updatedPet (optimistic)
+                          if (result.updatedPet) {
+                            try { setPet(result.updatedPet); } catch (e) { /* non-fatal */ }
+                          }
                           // show congrats screen with details
                           setCongratsData(result);
                           setShowCongratsModal(true);

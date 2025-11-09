@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, db, doc, getDoc, onAuthStateChanged, updateDoc, setDoc } from '../../../lib/firebase';
+import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot, updateDoc, setDoc } from '../../../lib/firebase';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -34,13 +34,22 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // When auth state changes, load the pet for that user (Firestore -> local cache).
   // Use a per-UID AsyncStorage key so different users don't overwrite each other's cached pet.
   useEffect(() => {
+    // Keep a mutable ref to the user's realtime subscription so we can unsubscribe when needed
+    let userSnapUnsub: (() => void) | null = null;
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      // Unsubscribe previous user snapshot when auth changes
+      if (userSnapUnsub) {
+        try { userSnapUnsub(); } catch {};
+        userSnapUnsub = null;
+      }
+
       try {
         if (user) {
           const uid = user.uid;
           const localKey = `bichogou_pet_${uid}`;
 
-          // Try local cache first (fast UI), then overwrite with Firestore if available.
+          // Try local cache first (fast UI), then we will subscribe to Firestore for live updates
           try {
             const raw = await AsyncStorage.getItem(localKey);
             if (raw) {
@@ -51,23 +60,58 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             console.warn('Failed to load local pet cache for user', uid, e);
           }
 
-          // Fetch authoritative pet from Firestore and persist locally
+          // Fetch authoritative pet once and persist locally (fast path)
           try {
             const userDoc = await getDoc(doc(db, 'users', uid));
             if (userDoc.exists()) {
               const userData = userDoc.data() as any;
               const data = userData.pet as PetRecord | undefined;
-              // If the user doc stores xp at root (users/{uid}.xp), copy it into pet.xp for UI convenience
               if (data) {
                 if (typeof userData.xp === 'number' && typeof data.xp !== 'number') {
                   data.xp = userData.xp;
                 }
                 setPetState(data);
                 await AsyncStorage.setItem(localKey, JSON.stringify(data));
+              } else if (typeof userData.xp === 'number') {
+                // no pet object but xp exists; ensure UI reflects xp if we have a pet in state
+                setPetState((prev) => prev ? ({ ...prev, xp: userData.xp }) : prev);
               }
             }
           } catch (e) {
             console.warn('Fallo al recuperar la mascota desde Firestore', e);
+          }
+
+          // Subscribe to user's document for realtime updates to pet/xp
+          try {
+            userSnapUnsub = onSnapshot(doc(db, 'users', uid), async (snap) => {
+              if (!snap.exists()) return;
+              const d: any = snap.data();
+              const localKeyInner = `bichogou_pet_${uid}`;
+
+              // If Firestore has a pet object, prefer it
+              if (d.pet) {
+                const petFromServer = { ...(d.pet as PetRecord) } as PetRecord;
+                if (typeof d.xp === 'number' && typeof petFromServer.xp !== 'number') {
+                  petFromServer.xp = d.xp;
+                }
+                setPetState(petFromServer);
+                try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petFromServer)); } catch {}
+                return;
+              }
+
+              // If no pet object but xp changed, merge xp into existing pet state
+              if (typeof d.xp === 'number') {
+                setPetState((prev) => {
+                  if (!prev) return prev;
+                  const next = { ...prev, xp: d.xp } as PetRecord;
+                  (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
+                  return next;
+                });
+              }
+            });
+          } catch (e) {
+            console.warn('Failed to subscribe to user doc for pet updates', e);
+            userSnapUnsub = null;
           }
         } else {
           // No authenticated user: load generic guest cache (older behavior)
@@ -89,7 +133,12 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      try { unsubscribe(); } catch {};
+      if (userSnapUnsub) {
+        try { userSnapUnsub(); } catch {};
+      }
+    };
   }, []);
 
   // Decay logic: for each stat, schedule a periodic decrement every 10s with

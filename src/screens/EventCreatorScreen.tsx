@@ -42,6 +42,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [imageUri, setImageUri] = useState<string>('');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(() => {
     const date = new Date();
@@ -161,6 +162,11 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
       return;
     }
 
+    if (selectedCategories.length === 0) {
+      Alert.alert('Error', 'Seleccioná al menos una categoría');
+      return;
+    }
+
     // Validar que la fecha de fin sea después de la de inicio
     if (endDate <= startDate) {
       Alert.alert('Error', 'La fecha y hora de fin debe ser posterior a la de inicio');
@@ -188,6 +194,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
         const { id: docRef, completionCode } = await addExperience({
           title: newEvent.title,
           description: newEvent.description,
+          categories: selectedCategories,
           userId: user.uid,
           startTime: newEvent.startDate.toISOString(),
           endTime: newEvent.endDate.toISOString(),
@@ -206,6 +213,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
         // Limpiar formulario
         setTitle('');
         setDescription('');
+  setSelectedCategories([]);
         setImageUri('');
         setStartDate(new Date());
         const defaultEndDate = new Date();
@@ -284,6 +292,26 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
             <Text style={styles.characterCount}>
               {description.length}/500 caracteres
             </Text>
+
+            <View style={{ marginTop: SPACING.md }}>
+              <Text style={styles.inputLabel}>Categorías</Text>
+              <View style={styles.categoriesRow}>
+                {['Gastronomía','Deporte','Entretenimiento','Social','Naturaleza'].map((c) => {
+                  const active = selectedCategories.includes(c);
+                  return (
+                    <TouchableOpacity
+                      key={c}
+                      onPress={() => {
+                        setSelectedCategories((prev) => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
+                      }}
+                      style={[styles.categoryChip, active && styles.categoryChipActive]}
+                    >
+                      <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{c}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
 
             {/* Sección de Fechas */}
             <View style={styles.dateSection}>
@@ -568,5 +596,31 @@ const styles = StyleSheet.create({
   pickerContainer: {
     marginTop: SPACING.sm,
     alignItems: 'center',
+  },
+  categoriesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+  },
+  categoryChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: COLORS.secondaryBackground,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  categoryChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  categoryText: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+  },
+  categoryTextActive: {
+    color: COLORS.mainBackground,
   },
 });

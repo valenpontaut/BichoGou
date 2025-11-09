@@ -52,6 +52,8 @@ export type ExperienceDetails = {
   reviewsCount: number;
   scheduleText?: string;
   time?: string;
+  // Categorías temáticas de la experiencia (ej: Gastronomía, Deporte, Naturaleza...)
+  categories?: string[];
   // Código alfanumérico corto (5 caracteres) usado para marcar una experiencia como "completa"
   completionCode?: string;
   // Fecha simple opcional (legacy field used by some callers)
