@@ -1,4 +1,4 @@
-export { HomeScreen } from './HomeScreen';
+export { ProfileScreen } from './ProfileScreen';
 export { PetScreen } from './PetScreen';
 export { LoginScreen } from './LoginScreen';
 export { ExperiencesScreen } from './ExperiencesScreen';

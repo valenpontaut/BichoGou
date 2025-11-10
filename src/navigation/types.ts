@@ -1,5 +1,5 @@
 export type RootStackParamList = {
-  Home: undefined;
+  ProfileScreen: undefined;
   Pet: undefined;
   Experiences: undefined;
   ExperienceDetails: { id: string };
