@@ -1,10 +1,16 @@
 export type PetMood = 'happy' | 'neutral' | 'excited' | 'sleepy';
 
 export interface PetState {
-  mood: PetMood;
   happiness: number; // 0-100
   energy: number; // 0-100
+  satiety: number; // 0-100
 }
+
+export const INITIAL_STATE: PetState = {
+  happiness: 75,
+  energy: 75,
+  satiety: 75,
+};
 
 export type PetAction = 'tap' | 'longPress' | 'idle';
 

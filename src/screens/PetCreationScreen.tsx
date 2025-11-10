@@ -28,10 +28,9 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
       level: 1,
       xp: 0,
       stats: {
-        aburrimiento: 100,
-        cansancio: 100,
         hambre: 100,
-        sed: 100,
+        energia: 100,
+        diversion: 100,
       },
       // runtime defaults
       happiness: 0,
