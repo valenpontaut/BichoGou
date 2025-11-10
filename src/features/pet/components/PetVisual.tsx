@@ -1,34 +1,27 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Image as RNImage, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
 import { Image as ExpoImage } from 'expo-image'
-import { PetMood } from '../types/pet.types';
+import { PetState } from '../types/pet.types';
 import { spriteData, SpriteConfig } from '../types/pet-sprites';
 
 const { width } = Dimensions.get('window');
 const PET_SIZE = width * 0.6;
 
-type SheetAnimation = {
-  sheet: ImageSourcePropType;
-  frames: number;
-  frameRate: number;
-};
-
 type PetVisualProps = {
   type: 'bear' | 'fox' | 'frog';
-  mood?: PetMood;
-  happiness?: number;
-  size?: number; // optional override for size
+  state?: PetState;
 };
 
 const displayScale = 8;
 
-const PetVisualComponent: React.FC<PetVisualProps> = ({ type, mood, happiness = 50, size }) => {
-  const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state: string = 'idle'): SpriteConfig => {
-    if (spriteData[t] && (spriteData[t] as any)[state]) return (spriteData[t] as any)[state] as SpriteConfig;
-    if (spriteData[t] && (spriteData[t] as any).idle) return (spriteData[t] as any).idle as SpriteConfig;
-    return spriteData.bear.idle as SpriteConfig;
+const PetVisualComponent: React.FC<PetVisualProps> = ({ type, state }) => {
+  const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state?: PetState): SpriteConfig => {
+    const mood = state ? getMoodFromState(state) : 'neutral';
+    if (spriteData[t] && (spriteData[t] as any)[mood]) return (spriteData[t] as any)[mood] as SpriteConfig;
+    if (spriteData[t] && (spriteData[t] as any).neutral) return (spriteData[t] as any).neutral as SpriteConfig;
+    return spriteData.bear.neutral as SpriteConfig;
   };
-  const cfg = getSpriteConfig(type, 'idle');
+  const cfg = getSpriteConfig(type, state);
 
   const resolved = RNImage.resolveAssetSource(cfg.sheet);
   const sheetPixelWidth = resolved.width;
@@ -126,3 +119,50 @@ const styles = StyleSheet.create({
 
 // Minimal sprite-only visual
 export const PetVisual = React.memo(PetVisualComponent);
+
+// moods:
+// 'mad' - 'bored' - 'hungry' - 'sad' 
+// 'neutral' - 'excited' - 'full' - 'happy'
+function getMoodFromState(state: PetState) {
+  const isMad = (
+    (state.happiness < 20 ? 1 : 0 
+    + state.satiety < 20 ? 1 : 0 
+    + state.energy < 20 ? 1 : 0 ) > 1
+  )
+
+  if (isMad) return 'mad';
+  
+  const minValue = Math.min(state.happiness, state.energy, state.satiety);
+  
+  if (minValue > 60) {
+    const maxValue = Math.max(state.happiness, state.energy, state.satiety);
+    const highestStat = (
+      maxValue == state.energy ? 'energy' :
+      maxValue == state.satiety ? 'satiety' : 
+      'happiness'
+    )
+    
+    if (maxValue < 80) {
+      return 'neutral';
+    }
+
+    switch (highestStat) {
+      case 'energy': return 'excited';
+      case 'satiety': return 'full';
+      case 'happiness': return 'happy';
+    }
+  }
+  
+  const lowestStat = (
+    minValue == state.energy ? 'energy' :
+    minValue == state.satiety ? 'satiety' : 
+    'happiness'
+  )
+
+  switch (lowestStat) {
+    case 'energy': return 'bored';
+    case 'satiety': return 'hungry';
+    case 'happiness': return 'sad';
+  }
+}
+

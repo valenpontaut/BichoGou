@@ -1,8 +1,13 @@
 // src/features/pet/components/Pet.tsx
-import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Animated, PanResponder, TouchableOpacity, Image as NativeImage } from 'react-native';
+import React, { useRef, useState, useEffect } from 'react';
+import { View, Text, Animated, PanResponder, TouchableOpacity, Image as NativeImage } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
+import StatSquare from './StatSquare';
+import StatEditorModal from './StatEditorModal';
+import LevelBadge from './LevelBadge';
+import FloatingButton from './FloatingButton';
+import styles from './Pet.styles';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
@@ -14,6 +19,7 @@ type PetProps = {
   type?: PetType; // puede venir o no
 };
 
+const DEBUG: boolean = true;
 
 export const Pet = ({ type = 'bear' }) => {
   const { pet } = usePet();
@@ -23,18 +29,28 @@ export const Pet = ({ type = 'bear' }) => {
 
   // Build an initial PetState from stored pet values (Firestore may store happiness/energy/mood)
   const initialState = React.useMemo(() => ({
-    mood: (pet?.mood as any) ?? 'neutral',
-    happiness: 80,
-    energy: 40,
-    satiety: 70
-  }), [pet?.mood, pet?.happiness, pet?.energy, pet?.stats]);
-  
+    happiness: 75,
+    energy: 75,
+    satiety: 75,
+  }), [pet?.happiness, pet?.energy, pet?.satiety]);
+
   const { petState } = usePetState(initialState);
+
+  // DEBUG mode: allow a local editable copy of the pet state so tapping the
+  // stat squares will change values without touching production state.
+  const [debugState, setDebugState] = useState(initialState);
+  useEffect(() => {
+    if (DEBUG) setDebugState(initialState);
+  }, [initialState]);
+
+  // Modal state for selecting a precise stat value
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalStatKey, setModalStatKey] = useState<string | null>(null);
+  const [modalValue, setModalValue] = useState<number>(0);
 
   const displayName = pet?.name ?? 'BichoGou';
   const displayLevel = pet?.level ?? 1;
 
-  const p: any = null;
   const stats = [
     { key: 'satiety', src: require('../../../../assets/stats/hunger.png'), value: typeof petState.satiety === 'number' ? petState.satiety : 50 },
     { key: 'energy', src: require('../../../../assets/stats/energy.png'), value: typeof petState.energy === 'number' ? petState.energy : 50 },
@@ -137,29 +153,30 @@ export const Pet = ({ type = 'bear' }) => {
       <View style={styles.container}>
         {/* Needs on the left, level badge on the right */}
         <View style={styles.topRowNeedsLevel}>
-          <View style={styles.levelBadgeContainer}>
-            <View style={styles.levelCircle}>
-              <NativeImage
-                source={require('../../../../assets/level.png')}
-                style={styles.levelBgImage}
-              />
-              <Text style={styles.levelText}>{displayLevel}</Text>
-            </View>
-          </View>
+          <LevelBadge level={displayLevel} />
 
           <View style={styles.topNeedsContainer}>
             {stats.map(stat => {
-              const pct = Math.min(100, Math.max(0, Math.round(stat.value)));
+              const currentValue = DEBUG ? (debugState as any)[stat.key] : stat.value;
+              const openModalFor = (key: string, startValue: number) => {
+                setModalStatKey(key);
+                setModalValue(startValue);
+                setModalVisible(true);
+              };
+
               return (
                 <View key={stat.key} style={styles.needColumn}>
-                  <View style={styles.needSquare}>
-                    {/* base image at full opacity */}
-                    <NativeImage source={stat.src} style={styles.needBgImage} />
-                    {/* overlay the unfilled top portion with a semi-transparent mask to create faded look */}
-                    {pct < 100 && (
-                      <View style={[styles.unfilledOverlay, { height: `${100 - pct}%` }]} />
-                    )}
-                  </View>
+                  <StatSquare
+                    statKey={stat.key}
+                    src={stat.src}
+                    value={currentValue}
+                    debug={DEBUG}
+                    onPress={() => openModalFor(stat.key, Math.round(currentValue))}
+                    onLongPress={() => {
+                      if (!DEBUG) return;
+                      setDebugState(prev => ({ ...(prev as any), [stat.key]: Math.max(0, Math.min(100, (prev as any)[stat.key] - 10)) }));
+                    }}
+                  />
                 </View>
               );
             })}
@@ -176,36 +193,27 @@ export const Pet = ({ type = 'bear' }) => {
             >
               <PetVisual
                 type={petType as PetType}
-                mood={petState.mood}
-                happiness={petState.happiness}
+                state={DEBUG ? debugState : petState}
               />
             </Animated.View>
           </Animated.View>
         </View>
+        <StatEditorModal
+          visible={modalVisible}
+          statKey={modalStatKey}
+          value={modalValue}
+          onChange={v => setModalValue(v)}
+          onClose={() => setModalVisible(false)}
+          onSet={() => {
+            if (DEBUG && modalStatKey) {
+              setDebugState(prev => ({ ...(prev as any), [modalStatKey]: Math.max(0, Math.min(100, modalValue)) }));
+            }
+            setModalVisible(false);
+          }}
+        />
         {/* Floating action buttons (bottom-left and bottom-right) */}
-        <TouchableOpacity
-          style={[styles.floatingButton, styles.floatingButtonLeft]}
-          onPress={() => { /* left FAB action */ }}
-          activeOpacity={0.75}
-          accessibilityLabel="left-action"
-        >
-          <NativeImage
-            source={require('../../../../assets/buttons/medal.png')}
-            style={styles.floatingIcon}
-          />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.floatingButton, styles.floatingButtonRight]}
-          onPress={() => { /* right FAB action */ }}
-          activeOpacity={0.75}
-          accessibilityLabel="right-action"
-        >
-          <NativeImage
-            source={require('../../../../assets/buttons/bookmark.png')}
-            style={styles.floatingIcon}
-          />
-        </TouchableOpacity>
+        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { /* left FAB action */ }} />
+        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */ }} />
       </View>
     </Animated.View>
   );
@@ -213,131 +221,4 @@ export const Pet = ({ type = 'bear' }) => {
 
 export default Pet;
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.md,
-  },
-  name: {
-    fontSize: FONT_SIZE.Title1*1.25,
-    fontFamily: FONT_FAMILY.highlightedText,
-    marginTop: SPACING.md,
-  },
-  topNeedsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    width: '70%',
-  },
-  needColumn: {
-    alignItems: 'center',
-    width: 64,
-    marginHorizontal: SPACING.sm,
-  },
-  needSquare: {
-    width: 64,
-    height: 64,
-    backgroundColor: COLORS.secondaryBackground,
-    borderRadius: 0,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
-  },
-  needFill: {
-    width: '100%',
-    backgroundColor: COLORS.primary,
-    bottom: 0,
-  },
-  headerTop: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
-  topRowNeedsLevel: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: SPACING.sm,
-  },
-  levelBadgeContainer: {
-    alignItems: 'center',
-  },
-  levelCircle: {
-    width: 64,
-    height: 64,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  levelText: {
-    color: '#fff',
-    fontSize: FONT_SIZE.Title2,
-    fontFamily: FONT_FAMILY.titles,
-    // nudge down a few pixels so the number visually centers inside the level image
-    transform: [{ translateY: 4 }],
-  },
-  levelBgImage: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 64,
-    height: 64,
-    resizeMode: 'cover',
-  },
-  avatarSectionCentered: {
-    height: '60%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  floatingButton: {
-    position: 'absolute',
-    bottom: SPACING.lg,
-    padding: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
-  },
-  floatingButtonLeft: {
-    left: SPACING.sm,
-  },
-  floatingButtonRight: {
-    right: SPACING.sm,
-  },
-  floatingButtonText: {
-    color: '#fff',
-    fontSize: FONT_SIZE.Title2,
-    fontFamily: FONT_FAMILY.boldText,
-  },
-  floatingIcon: {
-    width: 64,
-    height: 64,
-    resizeMode: 'contain',
-  },
-  needClip: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
-  },
-  // Make the background image absolutely positioned and the SAME size
-  // for both clipped layers so they align perfectly (no double-image shift).
-  needBgImage: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: 64,
-    height: 64,
-    resizeMode: 'cover',
-  },
-  unfilledOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(255,255,255,0.6)',
-  },
-  
-});
+ 

@@ -1,0 +1,186 @@
+import { StyleSheet } from 'react-native';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+  },
+  name: {
+    fontSize: FONT_SIZE.Title1 * 1.25,
+    fontFamily: FONT_FAMILY.highlightedText,
+    marginTop: SPACING.md,
+  },
+  topNeedsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    width: '70%',
+  },
+  needColumn: {
+    alignItems: 'center',
+    width: 64,
+    marginHorizontal: SPACING.sm,
+  },
+  needSquare: {
+    width: 64,
+    height: 64,
+    backgroundColor: COLORS.secondaryBackground,
+    borderRadius: 0,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  needFill: {
+    width: '100%',
+    backgroundColor: COLORS.primary,
+    bottom: 0,
+  },
+  headerTop: {
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  topRowNeedsLevel: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.sm,
+  },
+  levelBadgeContainer: { alignItems: 'center' },
+  levelCircle: {
+    width: 64,
+    height: 64,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  levelText: {
+    color: '#fff',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
+    transform: [{ translateY: 4 }],
+  },
+  levelBgImage: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 64,
+    height: 64,
+    resizeMode: 'cover',
+  },
+  avatarSectionCentered: {
+    height: '60%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  floatingButton: {
+    position: 'absolute',
+    bottom: SPACING.lg,
+    padding: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+  },
+  left: { left: SPACING.sm },
+  right: { right: SPACING.sm },
+  floatingButtonText: {
+    color: '#fff',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.boldText,
+  },
+  floatingIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
+  needClip: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+  },
+  needBgImage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: 64,
+    height: 64,
+    resizeMode: 'cover',
+  },
+  unfilledOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(255,255,255,0.6)',
+  },
+  debugTextWrap: {
+    position: 'absolute',
+    bottom: 2,
+    left: 4,
+  },
+  debugText: {
+    color: '#000',
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.boldText,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  modalContainer: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: COLORS.secondaryBackground,
+    borderRadius: 12,
+    padding: SPACING.md,
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
+    marginBottom: SPACING.sm,
+  },
+  modalValueText: {
+    fontSize: FONT_SIZE.Regular2,
+    marginBottom: SPACING.sm,
+  },
+  modalAdjustRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginBottom: SPACING.md,
+  },
+  modalAdjustButton: {
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    backgroundColor: COLORS.secondaryBackground,
+    borderRadius: 8,
+  },
+  modalButtonsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: SPACING.sm,
+    marginHorizontal: SPACING.sm / 2,
+    alignItems: 'center',
+    borderRadius: 8,
+    backgroundColor: '#eee',
+  },
+  modalButtonText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.boldText,
+  },
+});
+
+export default styles;
