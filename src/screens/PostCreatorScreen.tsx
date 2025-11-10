@@ -37,6 +37,7 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [imageUri, setImageUri] = useState<string>('');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [showCamera, setShowCamera] = useState(false);
   
   const handleImageSelected = (uri: string) => {
@@ -60,6 +61,11 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
       return;
     }
 
+    if (selectedCategories.length === 0) {
+      Alert.alert('Error', 'Seleccioná al menos una categoría');
+      return;
+    }
+
     const newPost: Post = {
       id: Date.now().toString(),
       title: title.trim(),
@@ -80,6 +86,7 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
         const { id: docRef, completionCode } = await addExperience({
           title: newPost.title,
           description: newPost.description,
+          categories: selectedCategories,
           date: newPost.timestamp.toISOString(),
           userId: user.uid,
           reviewsCount: 0,
@@ -90,6 +97,7 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
         // Limpiar formulario
         setTitle('');
         setDescription('');
+  setSelectedCategories([]);
         setImageUri('');
         onClose();
       } catch (err: any) {
@@ -148,6 +156,26 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
                 placeholderTextColor={COLORS.text}
               />
             </View>
+
+              <View style={{ marginTop: SPACING.md }}>
+                <Text style={styles.inputLabel}>Categorías</Text>
+                <View style={styles.categoriesRow}>
+                  {['Gastronomía','Deporte','Entretenimiento','Social','Naturaleza'].map((c) => {
+                    const active = selectedCategories.includes(c);
+                    return (
+                      <TouchableOpacity
+                        key={c}
+                        onPress={() => {
+                          setSelectedCategories((prev) => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
+                        }}
+                        style={[styles.categoryChip, active && styles.categoryChipActive]}
+                      >
+                        <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{c}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
 
             <Text style={styles.characterCount}>
               {description.length}/500 caracteres
@@ -305,5 +333,31 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     marginTop: SPACING.sm,
+  },
+  categoriesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+  },
+  categoryChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: COLORS.secondaryBackground,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  categoryChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  categoryText: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+  },
+  categoryTextActive: {
+    color: COLORS.mainBackground,
   },
 });

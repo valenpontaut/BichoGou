@@ -29,9 +29,7 @@ export const Pet = ({ type = 'bear' }) => {
       : 0,
     energy: typeof pet?.energy === 'number'
       ? pet!.energy!
-      : pet?.stats && typeof pet.stats.cansancio === 'number'
-      ? Math.round((1 - pet.stats.cansancio) * 100)
-      : 100,
+      : (pet?.stats && typeof pet.stats.energia === 'number' ? pet.stats.energia : 100),
   }), [pet?.mood, pet?.happiness, pet?.energy, pet?.stats]);
 
   const { petState } = usePetState(initialState);
