@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Animated, PanResponder } from 'react-native';
+import { View, Text, StyleSheet, Animated, PanResponder, TouchableOpacity, Image as NativeImage } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
@@ -40,20 +40,20 @@ export const Pet = ({ type = 'bear' }) => {
   const displayLevel = pet?.level ?? 1;
   const displayXp = pet?.xp ?? 0;
 
-  // Map the older stats object to label/value pairs for display (fallbacks)
-  const needs = pet?.stats ?? {
-    aburrimiento: (100 - petState.happiness) / 100,
-    cansancio: (100 - petState.energy) / 100,
-    hambre: 0,
-    sed: 0,
-  };
+  // Build ordered stats array (left-to-right) and read values from pet
+  const p: any = null;
+  const stats = [
+    { key: 'satiety', src: require('../../../../assets/stats/hunger.png'), value: typeof p?.satiety === 'number' ? p.satiety : 50 },
+    { key: 'energy', src: require('../../../../assets/stats/energy.png'), value: typeof p?.energy === 'number' ? p.energy : 50 },
+    { key: 'happiness', src: require('../../../../assets/stats/happiness.png'), value: typeof p?.happiness === 'number' ? p.happiness : 50 },
+  ];
 
   // Pan/drag setup: allow the user to press+drag the pet around the screen
   const pan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const lockedRef = useRef(false);
   const shake = useRef(new Animated.Value(0)).current;
   const [, setLockedState] = useState(false);
-  // track cumulative movement during a drag to detect excessive total displacement
+  // track cumulative movement during a drag to detect excessive total displacementss
   const cumulativeRef = useRef({ dist: 0, lastX: 0, lastY: 0 });
   const panResponder = useRef(
     PanResponder.create({
@@ -141,65 +141,79 @@ export const Pet = ({ type = 'bear' }) => {
 
   return (
     <Animated.View style={{ flex: 1, transform: [{ translateX: shake }] }}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.avatarSection}>
-        <Animated.View style={{ transform: [{ translateX: shake }] }}>
-          <Animated.View
-            style={[{ transform: pan.getTranslateTransform() }]}
-            {...panResponder.panHandlers}
-          >
-            {/* Sprite-only visual based on pet stats. No press/hold animations. */}
-            <PetVisual
-              type={petType as PetType}
-              mood={petState.mood}
-              happiness={petState.happiness}
-            />
-          </Animated.View>
-        </Animated.View>
-
-        <Text style={styles.name}>{displayName}</Text>
-        <Text style={styles.level}>Nivel {displayLevel}</Text>
-        <Text style={styles.xp}>{displayXp} XP</Text>
-
-        <Card
-          {...CardVariants.small}
-          style={styles.happinessCard}
-          onPress={() => {}}
-          pressable={false}
-        >
-          {/* Felicidad como tarjeta separada (fuera de Necesidades) */}
-          <Text style={styles.happinessLabel}>Felicidad</Text>
-          <View style={styles.happinessRow}>
-            <View style={styles.progressBarBackground}>
-              <View style={[styles.progressBarFill, { width: `${Math.round(petState.happiness)}%` }]} />
+      <View style={styles.container}>
+        {/* Needs on the left, level badge on the right */}
+        <View style={styles.topRowNeedsLevel}>
+          <View style={styles.levelBadgeContainer}>
+            <View style={styles.levelCircle}>
+              <NativeImage
+                source={require('../../../../assets/level.png')}
+                style={styles.levelBgImage}
+              />
+              <Text style={styles.levelText}>{displayLevel}</Text>
             </View>
-            <Text style={styles.percent}>{Math.round(petState.happiness)}%</Text>
           </View>
-        </Card>
-      </View>
 
-      <View style={styles.statsSection}>
-        <Text style={styles.sectionTitle}>Necesidades</Text>
-        {Object.entries(needs).map(([key, value]) => {
-          // ensure value is a 0-1 number
-          const v = typeof value === 'number' ? value : 0;
-          const pct = Math.round(v);
-          return (
-            <View key={key} style={styles.statRow}>
-              {/* Header: label and percent on the same line */}
-              <View style={styles.statHeader}>
-                <Text style={styles.statLabel}>{key[0].toUpperCase() + key.slice(1)}</Text>
-                <Text style={styles.percentInline}>{pct}%</Text>
-              </View>
+          <View style={styles.topNeedsContainer}>
+            {stats.map(stat => {
+              const pct = Math.min(100, Math.max(0, Math.round(stat.value)));
+              return (
+                <View key={stat.key} style={styles.needColumn}>
+                  <View style={styles.needSquare}>
+                    {/* base image at full opacity */}
+                    <NativeImage source={stat.src} style={styles.needBgImage} />
+                    {/* overlay the unfilled top portion with a semi-transparent mask to create faded look */}
+                    {pct < 100 && (
+                      <View style={[styles.unfilledOverlay, { height: `${100 - pct}%` }]} />
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+        <View style={styles.headerTop}>
+          <Text style={styles.name}>{displayName}</Text>
+        </View>
+        <View style={styles.avatarSectionCentered}>
+          <Animated.View style={{ transform: [{ translateX: shake }] }}>
+            <Animated.View
+              style={[{ transform: pan.getTranslateTransform() }]}
+              {...panResponder.panHandlers}
+            >
+              <PetVisual
+                type={petType as PetType}
+                mood={petState.mood}
+                happiness={petState.happiness}
+              />
+            </Animated.View>
+          </Animated.View>
+        </View>
+        {/* Floating action buttons (bottom-left and bottom-right) */}
+        <TouchableOpacity
+          style={[styles.floatingButton, styles.floatingButtonLeft]}
+          onPress={() => { /* left FAB action */ }}
+          activeOpacity={0.75}
+          accessibilityLabel="left-action"
+        >
+          <NativeImage
+            source={require('../../../../assets/buttons/medal.png')}
+            style={styles.floatingIcon}
+          />
+        </TouchableOpacity>
 
-              <View style={styles.progressBarBackground}>
-                <View style={[styles.progressBarFill, { width: `${pct}%` }]} />
-              </View>
-            </View>
-          );
-        })}
+        <TouchableOpacity
+          style={[styles.floatingButton, styles.floatingButtonRight]}
+          onPress={() => { /* right FAB action */ }}
+          activeOpacity={0.75}
+          accessibilityLabel="right-action"
+        >
+          <NativeImage
+            source={require('../../../../assets/buttons/bookmark.png')}
+            style={styles.floatingIcon}
+          />
+        </TouchableOpacity>
       </View>
-    </ScrollView>
     </Animated.View>
   );
 };
@@ -210,100 +224,127 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.xl,
-  },
-  header: {
-    fontSize: FONT_SIZE.Title1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    marginBottom: SPACING.lg,
-  },
-  avatarSection: {
-    alignItems: 'center',
-    marginBottom: SPACING.xl,
+    paddingTop: SPACING.md,
   },
   name: {
-    fontSize: FONT_SIZE.Title2,
+    fontSize: FONT_SIZE.Title1*1.25,
     fontFamily: FONT_FAMILY.highlightedText,
     marginTop: SPACING.md,
   },
-  level: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-    marginTop: SPACING.sm,
-  },
-  xp: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.primary,
-  },
-  statsSection: {
-    marginTop: SPACING.md,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.boldText,
-    marginBottom: SPACING.md,
-  },
-  statRow: {
-    marginBottom: SPACING.lg,
-  },
-  statHeader: {
-    width: '100%',
+  topNeedsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    width: '70%',
+  },
+  needColumn: {
+    alignItems: 'center',
+    width: 64,
+    marginHorizontal: SPACING.sm,
+  },
+  needSquare: {
+    width: 64,
+    height: 64,
+    backgroundColor: COLORS.secondaryBackground,
+    borderRadius: 0,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  needFill: {
+    width: '100%',
+    backgroundColor: COLORS.primary,
+    bottom: 0,
+  },
+  headerTop: {
+    width: '100%',
     alignItems: 'center',
     marginBottom: SPACING.sm,
   },
-  statLabel: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
+  topRowNeedsLevel: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: SPACING.sm,
   },
-  progressBarBackground: {
-    width: '100%',
-    height: SPACING.sm,
-    borderRadius: SPACING.sm,
-    backgroundColor: COLORS.secondaryBackground,
+  levelBadgeContainer: {
+    alignItems: 'center',
+  },
+  levelCircle: {
+    width: 64,
+    height: 64,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  levelText: {
+    color: '#fff',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
+    // nudge down a few pixels so the number visually centers inside the level image
+    transform: [{ translateY: 4 }],
+  },
+  levelBgImage: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 64,
+    height: 64,
+    resizeMode: 'cover',
+  },
+  avatarSectionCentered: {
+    height: '60%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  floatingButton: {
+    position: 'absolute',
+    bottom: SPACING.lg,
+    padding: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+  },
+  floatingButtonLeft: {
+    left: SPACING.sm,
+  },
+  floatingButtonRight: {
+    right: SPACING.sm,
+  },
+  floatingButtonText: {
+    color: '#fff',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.boldText,
+  },
+  floatingIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
+  needClip: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     overflow: 'hidden',
   },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: COLORS.primary,
-    borderRadius: SPACING.xl,
+  // Make the background image absolutely positioned and the SAME size
+  // for both clipped layers so they align perfectly (no double-image shift).
+  needBgImage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: 64,
+    height: 64,
+    resizeMode: 'cover',
   },
-  percent: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-    marginTop: SPACING.sm,
+  unfilledOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(255,255,255,0.6)',
   },
-  percentInline: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-  },
-  happinessCard: {
-    opacity: 0.95,
-    width: '100%',
-    padding: SPACING.md,
-    marginTop: SPACING.md,
-    alignItems: 'center',
-  },
-  happinessLabel: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.boldText,
-    marginBottom: SPACING.sm,
-  },
-  happinessRow: {
-    width: '81.5%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  // ensure the ScrollView content can grow to fill the screen and leave room at the bottom
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: SPACING.xl * 2,
-  },
+  
 });
