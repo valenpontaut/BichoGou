@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Settings } from './SettingsScreen';
 
 type Experience = { id: string; title: string; when?: string };
 type Achievement = { id: string; title: string; xp: number; icon?: keyof typeof Ionicons.glyphMap };
@@ -23,7 +24,6 @@ interface ProfileScreenProps {
   settingsIconSource?: ImageSourcePropType;      // icono config propio
   logoutIconSource?: ImageSourcePropType;        // icono exit propio
   seeAllVariant?: 'text' | 'icon';               // 'text' (default) | 'icon'
-  onOpenSettings?: () => void;
   onLogout?: () => void;
   onOpenExperience?: (id: string) => void;
   onSeeAllSaved?: () => void;
@@ -157,7 +157,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   settingsIconSource=require('../../assets/pixel-arts/configuration.png'),
   logoutIconSource=require('../../assets/pixel-arts/logout.png'),
   seeAllVariant = 'text',
-  onOpenSettings,
   onLogout,
   onOpenExperience,
   onSeeAllSaved,
@@ -165,6 +164,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSeeAllAchievements,
 }) => {
   const top3 = <T,>(arr: T[]) => arr.slice(0, 3);
+
+  const [showSettings, setShowSettings] = React.useState(false);
+
+  const onOpenSettings = () => {
+    setShowSettings(true);
+  }
 
   return (
     <View style={styles.container}>
@@ -307,6 +312,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </View>
         </PixelFrame>
       </ScrollView>
+      <Settings
+        onBack={() => setShowSettings(false)}
+        visible={showSettings}
+        />
     </View>
   );
 };

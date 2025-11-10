@@ -16,6 +16,28 @@ export const COLORS = {
   lightShadow: '#DD53274D' // (naranja translúcido) → Sombra clara para logo
 };
 
+/** Probando paletas para temas alternativos segun mascota
+const ORANGE_PALETTE = {
+  bg: '#fbd8adff',
+  panel: '#f1e1c8ff',
+  borderDark: '#743603ff',
+  borderLight: '#e0984cff',
+  textDark: '#523726ff',
+  textDim: '#8C684C',
+  accent: '#e0984cff',
+};
+
+const GREEN_PALETTE = {
+  bg: '#DDE5B6',
+  panel: '#f3ebcfff',
+  borderDark: '#475136',
+  borderLight: '#ADC178',
+  textDark: '#523726ff',
+  textDim: '#8C684C',
+  accent: '#ADC178',
+};
+*/
+
 export const FONT_FAMILY = {
   // Fuentes pixeladas             
   titles: 'PressStart2P',  
@@ -38,6 +60,7 @@ export const FONT_SIZE = {
 };
 
 export const SPACING = {
+  xs: 4,
   sm: 8,
   md: 16,
   lg: 24,
