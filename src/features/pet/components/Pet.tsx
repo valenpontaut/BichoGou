@@ -24,26 +24,21 @@ export const Pet = ({ type = 'bear' }) => {
   // Build an initial PetState from stored pet values (Firestore may store happiness/energy/mood)
   const initialState = React.useMemo(() => ({
     mood: (pet?.mood as any) ?? 'neutral',
-    happiness: typeof pet?.happiness === 'number'
-      ? pet!.happiness!
-      : 0,
-    energy: typeof pet?.energy === 'number'
-      ? pet!.energy!
-      : (pet?.stats && typeof pet.stats.energia === 'number' ? pet.stats.energia : 100),
+    happiness: 80,
+    energy: 40,
+    satiety: 70
   }), [pet?.mood, pet?.happiness, pet?.energy, pet?.stats]);
-
+  
   const { petState } = usePetState(initialState);
 
   const displayName = pet?.name ?? 'BichoGou';
   const displayLevel = pet?.level ?? 1;
-  const displayXp = pet?.xp ?? 0;
 
-  // Build ordered stats array (left-to-right) and read values from pet
   const p: any = null;
   const stats = [
-    { key: 'satiety', src: require('../../../../assets/stats/hunger.png'), value: typeof p?.satiety === 'number' ? p.satiety : 50 },
-    { key: 'energy', src: require('../../../../assets/stats/energy.png'), value: typeof p?.energy === 'number' ? p.energy : 50 },
-    { key: 'happiness', src: require('../../../../assets/stats/happiness.png'), value: typeof p?.happiness === 'number' ? p.happiness : 50 },
+    { key: 'satiety', src: require('../../../../assets/stats/hunger.png'), value: typeof petState.satiety === 'number' ? petState.satiety : 50 },
+    { key: 'energy', src: require('../../../../assets/stats/energy.png'), value: typeof petState.energy === 'number' ? petState.energy : 50 },
+    { key: 'happiness', src: require('../../../../assets/stats/happiness.png'), value: typeof petState.happiness === 'number' ? petState.happiness : 50 },
   ];
 
   // Pan/drag setup: allow the user to press+drag the pet around the screen

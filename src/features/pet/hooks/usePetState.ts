@@ -5,8 +5,9 @@ import { auth, db, doc, updateDoc } from '../../../lib/firebase';
 
 const INITIAL_STATE: PetState = {
   mood: 'neutral',
-  happiness: 0,
-  energy: 100,
+  happiness: 80,
+  energy: 80,
+  satiety: 80,
 };
 
 export const usePetState = (initialState?: PetState) => {
