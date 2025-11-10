@@ -46,7 +46,9 @@
     "react-native-svg": "15.12.1",
     "react-native-url-polyfill": "^3.0.0",
     "uuid": "^13.0.0",
-    "expo-image": "~3.0.10"
+    "expo-image": "~3.0.10",
+    "react-native-maps": "1.20.1",
+    "expo-location": "~19.0.7"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",

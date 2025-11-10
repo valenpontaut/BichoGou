@@ -1,4 +1,5 @@
 // src/screens/ExperienceDetails.tsx
+// src/screens/ExperienceDetails.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -15,11 +16,16 @@ import {
   Linking,
   BackHandler,
   Modal,
+  TextInput,
+  Alert,
+  Button,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-// ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
-import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience, completeExperienceWithCode, CompletionResult } from "../../services/experiences";
+import CompletionCongrats from './CompletionCongrats';
 import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib/firebase";
 import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
@@ -38,9 +44,15 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
   const [showCreateReview, setShowCreateReview] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [completing, setCompleting] = useState(false);
+  const [showCongratsModal, setShowCongratsModal] = useState(false);
+  const [congratsData, setCongratsData] = useState<CompletionResult | null>(null);
 
   const onReturn = () => {
       onBack?.();
@@ -56,19 +68,53 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+
+    const loadExperience = async () => {
       try {
         setLoading(true);
         const data = await fetchExperienceById(id);
-        const photoUrls = await getImageUrls(id);
+
+        if (cancelled) {
+          return;
+        }
+
+        setRow(data);
+
+        if (!data) {
+          setPhotos([]);
+          return;
+        }
+
+        const photosFromDoc = Array.isArray(data.photos)
+          ? data.photos.filter((url): url is string => typeof url === 'string' && url.length > 0)
+          : [];
+
+        let resolvedPhotos = photosFromDoc;
+
+        if (resolvedPhotos.length === 0) {
+          try {
+            resolvedPhotos = await getImageUrls(id);
+          } catch (error) {
+            console.warn(`ExperienceDetails: no se pudieron obtener fotos de storage para ${id}`, error);
+          }
+        }
+
+        if (resolvedPhotos.length === 0 && data.thumbnailUrl) {
+          resolvedPhotos = [data.thumbnailUrl];
+        }
+
         if (!cancelled) {
-          setRow(data);
-          setPhotos(photoUrls);
+          setPhotos(resolvedPhotos);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    })();
+    };
+
+    loadExperience();
+
     return () => {
       cancelled = true;
     };
@@ -128,12 +174,15 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   })() : false;
 
   const openMaps = () => {
-    const q =
-      row?.location?.lat && row?.location?.long
-        ? `${row.location.lat},${row.location.long}`
-        : encodeURIComponent(row?.location?.name || title);
-    const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
-    Linking.openURL(url).catch(() => {});
+    // Abrir Google Maps con el nombre de la ubicación o coordenadas
+    if (row?.location?.lat && row?.location?.long) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${row.location.lat},${row.location.long}`;
+      Linking.openURL(url).catch(() => {});
+    } else if (row?.location?.name) {
+      const q = encodeURIComponent(row.location.name);
+      const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      Linking.openURL(url).catch(() => {});
+    }
   };
 
   // Reviews
@@ -154,7 +203,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
       }
 
       if (!user) {
-        if (mounted) setSaved(false);
+        if (mounted) {
+          setSaved(false);
+          setCompleted(false);
+        }
         return;
       }
 
@@ -164,16 +216,20 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         if (!mounted) return;
         const data: any = snap.exists() ? snap.data() : {};
         const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+        const completedArr: string[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
         setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       } catch (e) {
-        console.warn('No se pudo leer savedExperiences', e);
+        console.warn('No se pudo leer saved/completedExperiences', e);
       }
 
       unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
         if (!mounted) return;
         const d: any = snap.exists() ? snap.data() : {};
         const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+        const completedArr: string[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
         setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       });
     });
 
@@ -401,6 +457,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             )}
             <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
           </TouchableOpacity>
+          
         </View>
 
           {/* Segmented: Reseñas | Fotos */}
@@ -437,12 +494,14 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               </View>
             ) : (
               <View style={styles.placeholder}>
+   
                 <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
                 <Text style={styles.placeholderText}>
                   Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
                 </Text>
               </View>
             )
+            
           ) : (
             <View style={styles.placeholder}>
               <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
@@ -456,6 +515,80 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
           onClose={() => setShowCreateReview(false)}
           onSubmit={handleReviewSubmit}
           experienceId={id}
+        />
+        
+
+        {/* Footer fixed button */}
+        <View style={styles.footerContainer} pointerEvents="box-none">
+          <TouchableOpacity
+            style={[styles.footerButton, completed && { opacity: 0.7 }]}
+            onPress={() => setShowCompleteModal(true)}
+            disabled={completed}
+          >
+            <Text style={styles.footerButtonText}>{completed ? 'Completada' : 'Completar Experiencia'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Modal visible={showCompleteModal} animationType="fade" transparent presentationStyle="overFullScreen">
+          <View style={styles.modalBackdrop}>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', alignItems: 'center' }}>
+              <View style={styles.completeModal}>
+                <Text style={{ fontFamily: FONT_FAMILY.highlightedText, fontSize: FONT_SIZE.Regular1, color: COLORS.mainText, marginBottom: SPACING.sm }}>Ingresá el código de finalización</Text>
+                <TextInput
+                  value={codeInput}
+                  onChangeText={setCodeInput}
+                  placeholder="Código (5 caracteres)"
+                  style={styles.codeInput}
+                  autoCapitalize="characters"
+                  maxLength={10}
+                />
+                <View style={{ flexDirection: 'row', gap: 12, marginTop: SPACING.md }}>
+                  <Button title="Cancelar" onPress={() => { setShowCompleteModal(false); setCodeInput(''); }} />
+                  <Button
+                    title={completing ? 'Verificando...' : 'Confirmar'}
+                    onPress={async () => {
+                      const user = auth.currentUser;
+                      if (!user) {
+                        Alert.alert('Debes iniciar sesión', 'Inicia sesión para completar la experiencia');
+                        return;
+                      }
+                      if (!codeInput.trim()) {
+                        Alert.alert('Código vacío', 'Ingresá el código de finalización');
+                        return;
+                      }
+                      try {
+                        setCompleting(true);
+                        const result = await completeExperienceWithCode(user.uid, id, codeInput.trim());
+                        setCompleting(false);
+                        if (result && result.success) {
+                          // show congrats screen with details
+                          setCongratsData(result);
+                          setShowCongratsModal(true);
+                          setShowCompleteModal(false);
+                          setCodeInput('');
+                          setCompleted(true);
+                        } else {
+                          Alert.alert('Código incorrecto', 'El código ingresado no coincide');
+                        }
+                      } catch (e) {
+                        setCompleting(false);
+                        console.warn('Error completando experiencia', e);
+                        Alert.alert('Error', 'No se pudo completar la experiencia. Intentá de nuevo.');
+                      }
+                    }}
+                  />
+                </View>
+              </View>
+            </KeyboardAvoidingView>
+          </View>
+        </Modal>
+        <CompletionCongrats
+          visible={showCongratsModal}
+          onClose={() => { setShowCongratsModal(false); setCongratsData(null); }}
+          awardedXp={congratsData?.awardedXp}
+          newUserXp={congratsData?.newUserXp}
+          pet={congratsData?.updatedPet}
+          experienceTitle={row?.title}
         />
       </View>
     </Modal>
@@ -687,6 +820,63 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
     gap: SPACING.md,
   },
+  completeBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 14,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginTop: SPACING.md,
+    paddingHorizontal: SPACING.md,
+  },
+  completeBtnText: {
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+  },
+  footerContainer: {
+    position: 'absolute',
+    bottom: 18,
+    left: SPACING.md,
+    right: SPACING.md,
+    alignItems: 'center',
+  },
+  footerButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 10,
+    width: '100%',
+    alignItems: 'center',
+  },
+  footerButtonText: {
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  completeModal: {
+    backgroundColor: COLORS.secondaryBackground,
+    padding: SPACING.md,
+    borderRadius: 12,
+    width: '90%',
+    maxWidth: 420,
+    alignItems: 'stretch',
+  },
+  codeInput: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 8,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 10,
+    backgroundColor: COLORS.writingBackground,
+    color: COLORS.mainText,
+  },
 });
 
 export default ExperienceDetails;
+ 

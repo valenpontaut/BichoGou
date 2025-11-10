@@ -77,14 +77,14 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     // Intentar crear la experiencia en Firestore y esperar el resultado
     (async () => {
       try {
-        const docRef = await addExperience({
+        const { id: docRef, completionCode } = await addExperience({
           title: newPost.title,
           description: newPost.description,
           date: newPost.timestamp.toISOString(),
           userId: user.uid,
           reviewsCount: 0,
         }, newPost.imageUri);
-        console.log('PostCreator - addExperience returned:', docRef);
+        console.log('PostCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
         onPostCreated(newPost);
 
         // Limpiar formulario
