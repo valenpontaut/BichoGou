@@ -315,6 +315,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       <Settings
         onBack={() => setShowSettings(false)}
         visible={showSettings}
+        onLogout={onLogout}
         />
     </View>
   );

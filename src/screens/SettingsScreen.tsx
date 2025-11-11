@@ -4,12 +4,16 @@ import Slider from "@react-native-community/slider";
 import { useState, useEffect, useRef } from "react";
 import { COLORS, SPACING, FONT_FAMILY, FONT_SIZE } from "../styles/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { getCurrentUser, updateUser, updateUserEmail, changePassword } from "../services/user";
+import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUserAccount } from "../services/user";
 import { auth } from "../lib/firebase";
 
-type SettingsProps = { onBack: () => void; visible: boolean; };
+type SettingsProps = { 
+    onBack: () => void; 
+    visible: boolean;
+    onLogout?: () => void;
+};
 
-export const Settings: React.FC<SettingsProps> = ({ onBack, visible }) => {
+export const Settings: React.FC<SettingsProps> = ({ onBack, visible, onLogout }) => {
     const [preferencesVisible, setPreferencesVisible] = useState(false);
     const [profileVisible, setProfileVisible] = useState(false);
     const [notificationsVisible, setNotificationsVisible] = useState(false);
@@ -85,7 +89,7 @@ export const Settings: React.FC<SettingsProps> = ({ onBack, visible }) => {
                 title="CUENTA"
                 onClose={() => setProfileVisible(false)}
             >
-                <AccountSettings />
+                <AccountSettings onLogout={onLogout} />
             </SettingDetailModal>
 
             {/* Modal de Notificaciones */}
@@ -305,12 +309,17 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
     );
 };
 
-const AccountSettings: React.FC = () => {
+type AccountSettingsProps = {
+    onLogout?: () => void;
+};
+
+const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
     const [name, setName] = useState('');
     const [birthDate, setBirthDate] = useState('');
     const [location, setLocation] = useState('');
     const [email, setEmail] = useState('');
     const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+    const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -346,13 +355,48 @@ const AccountSettings: React.FC = () => {
             return;
         }
 
+        // Validar fecha de nacimiento
+        if (birthDate) {
+            const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!dateRegex.test(birthDate)) {
+                Alert.alert('Error', 'Formato de fecha inválido. Usa el formato AAAA-MM-DD');
+                return;
+            }
+
+            const parsedDate = new Date(birthDate);
+            if (isNaN(parsedDate.getTime())) {
+                Alert.alert('Error', 'La fecha ingresada no es válida');
+                return;
+            }
+
+            // Validar que la fecha no sea futura
+            if (parsedDate > new Date()) {
+                Alert.alert('Error', 'La fecha de nacimiento no puede ser futura');
+                return;
+            }
+
+            // Validar edad mínima (por ejemplo, 13 años)
+            const thirteenYearsAgo = new Date();
+            thirteenYearsAgo.setFullYear(thirteenYearsAgo.getFullYear() - 13);
+            if (parsedDate > thirteenYearsAgo) {
+                Alert.alert('Error', 'Debes tener al menos 13 años para usar la aplicación');
+                return;
+            }
+        }
+
         try {
             // Actualizar datos de Firestore
-            await updateUser(authUser.uid, {
+            const updateData: any = {
                 name,
-                birthDate: new Date(birthDate),
                 location,
-            });
+            };
+            
+            // Solo incluir birthDate si tiene valor
+            if (birthDate) {
+                updateData.birthDate = new Date(birthDate);
+            }
+            
+            await updateUser(authUser.uid, updateData);
 
             // Actualizar email si cambió
             if (email !== authUser.email) {
@@ -362,7 +406,21 @@ const AccountSettings: React.FC = () => {
             Alert.alert('Éxito', 'Datos actualizados correctamente');
         } catch (error: any) {
             console.error('Error al actualizar:', error);
-            Alert.alert('Error', error.message || 'No se pudieron actualizar los datos');
+            
+            // Traducir errores comunes de Firebase
+            let errorMessage = 'No se pudieron actualizar los datos';
+            
+            if (error.code === 'auth/invalid-email') {
+                errorMessage = 'El formato del email es inválido';
+            } else if (error.code === 'auth/email-already-in-use') {
+                errorMessage = 'Este email ya está en uso';
+            } else if (error.code === 'auth/requires-recent-login') {
+                errorMessage = 'Por seguridad, debes volver a iniciar sesión para cambiar el email';
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            Alert.alert('Error', errorMessage);
         }
     };
 
@@ -384,12 +442,12 @@ const AccountSettings: React.FC = () => {
             </View>
 
             <View style={styles.fieldContainer}>
-                <Text style={styles.label}>Fecha de nacimiento</Text>
+                <Text style={styles.label}>Fecha de nacimiento (opcional)</Text>
                 <TextInput
                     style={styles.input}
                     value={birthDate}
                     onChangeText={setBirthDate}
-                    placeholder="YYYY-MM-DD"
+                    placeholder="AAAA-MM-DD"
                     placeholderTextColor={COLORS.shadow}
                 />
             </View>
@@ -433,9 +491,22 @@ const AccountSettings: React.FC = () => {
                 <Text style={styles.saveButtonText}>Guardar cambios</Text>
             </TouchableOpacity>
 
+            <TouchableOpacity 
+                style={styles.deleteButton} 
+                onPress={() => setDeleteAccountVisible(true)}
+            >
+                <Text style={styles.deleteButtonText}>Eliminar cuenta</Text>
+            </TouchableOpacity>
+
             <ChangePasswordModal
                 visible={changePasswordVisible}
                 onClose={() => setChangePasswordVisible(false)}
+            />
+
+            <DeleteAccountModal
+                visible={deleteAccountVisible}
+                onClose={() => setDeleteAccountVisible(false)}
+                onSuccess={onLogout}
             />
         </View>
     );
@@ -476,11 +547,23 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
             onClose();
         } catch (error: any) {
             console.error('Error al cambiar contraseña:', error);
+            
+            // Traducir errores comunes de Firebase
+            let errorMessage = 'No se pudo cambiar la contraseña';
+            
             if (error.code === 'auth/wrong-password') {
-                Alert.alert('Error', 'Contraseña actual incorrecta');
-            } else {
-                Alert.alert('Error', 'No se pudo cambiar la contraseña');
+                errorMessage = 'Contraseña actual incorrecta';
+            } else if (error.code === 'auth/weak-password') {
+                errorMessage = 'La contraseña es muy débil';
+            } else if (error.code === 'auth/requires-recent-login') {
+                errorMessage = 'Por seguridad, debes volver a iniciar sesión';
+            } else if (error.code === 'auth/too-many-requests') {
+                errorMessage = 'Demasiados intentos. Intenta más tarde';
+            } else if (error.message) {
+                errorMessage = error.message;
             }
+            
+            Alert.alert('Error', errorMessage);
         }
     };
 
@@ -544,6 +627,110 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                         onPress={handleChangePassword}
                     >
                         <Text style={styles.saveButtonText}>Cambiar contraseña</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </Modal>
+    );
+};
+
+type DeleteAccountModalProps = {
+    visible: boolean;
+    onClose: () => void;
+    onSuccess?: () => void;
+};
+
+const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClose, onSuccess }) => {
+    const [password, setPassword] = useState('');
+
+    const handleDeleteAccount = async () => {
+        if (!password) {
+            Alert.alert('Error', 'Por favor ingresa tu contraseña');
+            return;
+        }
+
+        Alert.alert(
+            'Confirmar eliminación',
+            '¿Estás completamente seguro? Esta acción no se puede deshacer y se eliminarán todos tus datos permanentemente.',
+            [
+                {
+                    text: 'Cancelar',
+                    style: 'cancel'
+                },
+                {
+                    text: 'Eliminar',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await deleteUserAccount(password);
+                            setPassword('');
+                            onClose();
+                            // Redirigir al login después de eliminar
+                            if (onSuccess) {
+                                onSuccess();
+                            }
+                        } catch (error: any) {
+                            console.error('Error al eliminar cuenta:', error);
+                            if (error.code === 'auth/wrong-password') {
+                                Alert.alert('Error', 'Contraseña incorrecta');
+                            } else if (error.code === 'auth/too-many-requests') {
+                                Alert.alert('Error', 'Demasiados intentos. Por favor intenta más tarde');
+                            } else {
+                                Alert.alert('Error', 'No se pudo eliminar la cuenta. ' + (error.message || ''));
+                            }
+                        }
+                    }
+                }
+            ]
+        );
+    };
+
+    return (
+        <Modal
+            isVisible={visible}
+            onBackdropPress={onClose}
+            animationIn="fadeIn"
+            animationOut="fadeOut"
+        >
+            <View style={styles.modalContainer}>
+                <View style={styles.modalHeader}>
+                    <Text style={styles.modalTitle}>Eliminar Cuenta</Text>
+                    <TouchableOpacity onPress={onClose}>
+                        <Ionicons name="close" size={24} color={COLORS.mainText} />
+                    </TouchableOpacity>
+                </View>
+
+                <View style={styles.modalContent}>
+                    <Text style={[styles.label, { color: COLORS.alert, marginBottom: SPACING.md }]}>
+                        ⚠️ Esta acción es irreversible
+                    </Text>
+                    
+                    <Text style={[styles.detailText, { marginBottom: SPACING.md }]}>
+                        Se eliminarán permanentemente:
+                        {'\n'}• Tu perfil y datos personales
+                        {'\n'}• Tu mascota y su información
+                        {'\n'}• Todas tus publicaciones y reviews
+                        {'\n'}• Tu historial de actividad
+                    </Text>
+
+                    <View style={styles.fieldContainer}>
+                        <Text style={styles.label}>Ingresa tu contraseña para confirmar</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={password}
+                            onChangeText={setPassword}
+                            placeholder="Tu contraseña"
+                            placeholderTextColor={COLORS.shadow}
+                            secureTextEntry
+                            autoCapitalize="none"
+                        />
+                    </View>
+
+                    <TouchableOpacity
+                        style={[styles.saveButton, { backgroundColor: COLORS.alert }]}
+                        onPress={handleDeleteAccount}
+                    >
+                        <Text style={styles.saveButtonText}>Eliminar mi cuenta</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -878,6 +1065,21 @@ const styles = StyleSheet.create({
         fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.regularText,
         color: COLORS.mainBackground,
+        fontWeight: 'bold',
+    },
+    deleteButton: {
+        backgroundColor: 'transparent',
+        borderRadius: 8,
+        padding: SPACING.md,
+        alignItems: 'center',
+        marginTop: SPACING.xl,
+        borderWidth: 2,
+        borderColor: COLORS.alert,
+    },
+    deleteButtonText: {
+        fontSize: FONT_SIZE.Regular2,
+        fontFamily: FONT_FAMILY.regularText,
+        color: COLORS.alert,
         fontWeight: 'bold',
     },
     modalContainer: {

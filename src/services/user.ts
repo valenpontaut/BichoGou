@@ -1,17 +1,18 @@
-import { db, doc, getDoc, setDoc, updateDoc, auth } from "../lib/firebase";
+import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, auth } from "../lib/firebase";
 import { Pet } from "./pet";
 import {
   updateEmail, 
   updatePassword,
   reauthenticateWithCredential,
   EmailAuthProvider,
+  deleteUser,
 } from "firebase/auth";
 
 
 export interface User {
   pet?: Pet;
   name: string;
-  birthDate: Date;
+  birthDate?: Date;
   location: string;
   notifications: {
         enabled: boolean;
@@ -186,5 +187,32 @@ export const getCurrentUser = async (): Promise<User | null> => {
   }
   
   return await getUserById(authUser.uid);
+};
+
+/**
+ * Elimina la cuenta del usuario (Authentication y datos de Firestore)
+ * Requiere reautenticación previa
+ * @param currentPassword - Contraseña actual para reautenticación
+ */
+export const deleteUserAccount = async (currentPassword: string): Promise<void> => {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("No hay usuario autenticado");
+  }
+
+  try {
+    // Reautenticar usuario antes de eliminación
+    await reauthenticateUser(currentPassword);
+    
+    // Eliminar documento de Firestore
+    const userDocRef = doc(db, "users", user.uid);
+    await deleteDoc(userDocRef);
+    
+    // Eliminar usuario de Authentication
+    await deleteUser(user);
+  } catch (error) {
+    console.error("Error al eliminar cuenta:", error);
+    throw error;
+  }
 };
 
