@@ -6,6 +6,7 @@ import { COLORS, SPACING, FONT_FAMILY, FONT_SIZE } from "../styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUserAccount } from "../services/user";
 import { auth } from "../lib/firebase";
+import { PixelButton } from "../shared/components";
 
 type SettingsProps = { 
     onBack: () => void; 
@@ -178,7 +179,7 @@ type PreferencesSettingsProps = {
 };
 
 const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onClose }) => {
-    const INTEREST_OPTIONS = ['Gastronomía', 'Deporte', 'Entretenimiento', 'Social', 'Naturaleza'];
+    const INTEREST_OPTIONS = ['SOCIAL', 'DEPORTE', 'NATURALEZA', 'GASTRONOMIA', 'ENTRETENIMIENTO',];
     const MIN_DISTANCE = 5;
     const MAX_DISTANCE = 50;
 
@@ -268,21 +269,13 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                 <Text style={styles.sectionLabel}>INTERESES</Text>
                 <View style={styles.interestsContainer}>
                     {INTEREST_OPTIONS.map((interest) => (
-                        <TouchableOpacity
+                        <PixelButton
                             key={interest}
-                            style={[
-                                styles.interestButton,
-                                selectedInterests.includes(interest) && styles.interestButtonActive
-                            ]}
+                            theme="frog"
+                            text={interest}
+                            selected={selectedInterests.includes(interest)}
                             onPress={() => toggleInterest(interest)}
-                        >
-                            <Text style={[
-                                styles.interestButtonText,
-                                selectedInterests.includes(interest) && styles.interestButtonTextActive
-                            ]}>
-                                {interest}
-                            </Text>
-                        </TouchableOpacity>
+                        />
                     ))}
                 </View>
             </View>
@@ -1167,27 +1160,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: SPACING.sm,
-    },
-    interestButton: {
-        paddingVertical: SPACING.sm,
-        paddingHorizontal: SPACING.md,
-        borderRadius: 20,
-        backgroundColor: COLORS.secondaryBackground,
-        borderWidth: 2,
-        borderColor: COLORS.shadow,
-    },
-    interestButtonActive: {
-        backgroundColor: COLORS.mainText,
-        borderColor: COLORS.mainText,
-    },
-    interestButtonText: {
-        fontSize: FONT_SIZE.Regular3,
-        fontFamily: FONT_FAMILY.regularText,
-        color: COLORS.mainText,
-    },
-    interestButtonTextActive: {
-        color: COLORS.mainBackground,
-        fontWeight: 'bold',
     },
     sliderContainer: {
         flexDirection: 'row',

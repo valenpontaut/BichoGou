@@ -58,7 +58,8 @@ export const FONT_SIZE = {
   Regular2: 17,
   Regular3: 14,
   Button2: 23,
-  Button3: 18
+  Button3: 18,
+  ButtonPixel: 12,
 };
 
 export const SPACING = {
