@@ -427,7 +427,10 @@ export const completeExperienceWithCode = async (
   // Persist user's completedExperiences, xp and pet updates.
   // Store an object with id and timestamp inside completedExperiences so we keep id + time together.
   const nowIso = new Date().toISOString();
-  const completedEntry = { id: experienceId, at: nowIso };
+  // Preserve the experience categories at the moment of completion so we can
+  // query/display them later without fetching the original experience.
+  const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
+  const completedEntry = { id: experienceId, at: nowIso, categories: categoriesList };
   try {
     const patch: Record<string, any> = {
       // arrayUnion of objects is supported; keeps backward compat for existing string entries
