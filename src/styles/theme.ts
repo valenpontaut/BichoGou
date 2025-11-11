@@ -14,6 +14,8 @@ export const COLORS = {
   alert: '#dd5327', // (rojo) → Mensajes de error, alertas
   shadow: 'rgba(0,0,0,0.2)', // Sombra de tarjetas con transparencia
   lightShadow: '#DD53274D' // (naranja translúcido) → Sombra clara para logo
+  ,
+  completedBackground: '#E6F7E6', // (verde muy claro) → Fondo para experiencias completadas
 };
 
 /** Probando paletas para temas alternativos segun mascota

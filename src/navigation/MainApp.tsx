@@ -4,9 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
+import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
 
-export type MainScreen = 'Profile' | 'Experiences'| 'Pet' | 'ExperienceDetails';
+export type MainScreen = 'Profile' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -22,6 +23,8 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
       case 'Experiences':
         return <ExperiencesScreen />;
+      case 'Map':
+        return <MapScreen />;
       case 'Profile':
         return <ProfileScreen onLogout={onLogout}/>;  
       default:
@@ -52,6 +55,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           />
           <Text style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}>
             Experiencias
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.navButton, currentScreen === 'Map' && styles.navButtonActive]}
+          onPress={() => setCurrentScreen('Map')}
+        >
+          <Ionicons 
+            name={currentScreen === 'Map' ? 'map' : 'map-outline'} 
+            size={24} 
+            color={currentScreen === 'Map' ? '#007AFF' : '#999'} 
+          />
+          <Text style={[styles.navText, currentScreen === 'Map' && styles.navTextActive]}>
+            Mapa
           </Text>
         </TouchableOpacity>
 

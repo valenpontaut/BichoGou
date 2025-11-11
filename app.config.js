@@ -20,6 +20,8 @@ export default {
         NSCameraUsageDescription: 'Esta app necesita acceso a la cámara para tomar fotos de mascotas.',
         NSMicrophoneUsageDescription: 'Esta app necesita acceso al micrófono para grabar videos.',
         NSPhotoLibraryUsageDescription: 'Esta app necesita acceso a la galería para seleccionar fotos.',
+        NSLocationWhenInUseUsageDescription: 'Esta app necesita acceso a tu ubicación para mostrarte en el mapa.',
+        NSLocationAlwaysAndWhenInUseUsageDescription: 'Esta app necesita acceso a tu ubicación para mostrarte en el mapa.',
       },
     },
     android: {
@@ -40,7 +42,16 @@ export default {
         'android.permission.RECORD_AUDIO',
         'android.permission.WRITE_EXTERNAL_STORAGE',
         'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.ACCESS_FINE_LOCATION',
+        'android.permission.ACCESS_COARSE_LOCATION',
       ],
+      config: {
+        // Para usar Google Maps en Android, necesitas una API key
+        // Descomenta y agrega tu API key cuando la tengas:
+        // googleMaps: {
+        //   apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
+        // },
+      },
       googleServicesFile: "./google-services.json",
       package: "com.bichogou.gdsi"
     },

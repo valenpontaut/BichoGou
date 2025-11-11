@@ -11,6 +11,7 @@ import {
   query,
   where,
   onSnapshot,
+  limit,
   storage,
   ref,
   listAll,
@@ -28,17 +29,33 @@ export type ExperienceCore = {
   userId: string;
 };
 
+// Tipo flexible para ubicación que acepta diferentes formatos de coordenadas
+export type LocationData = {
+  name?: string;
+  // Formato estándar de la app
+  lat?: number;
+  long?: number;
+  // Formatos alternativos que pueden venir de Firestore o APIs externas
+  latitude?: number;
+  longitude?: number;
+  lng?: number;
+};
+
 export type ExperienceDetails = {
-  startTime: string; 
-  endTime: string
+  startTime?: string; 
+  endTime?: string;
   daysOfWeek?: number[]; 
-  location?: { name: string; lat: number; long: number };
+  location?: LocationData;
   type: ExperienceType ; 
   photos?: string[];
   rating?: number;
   reviewsCount: number;
   scheduleText?: string;
   time?: string;
+  // Código alfanumérico corto (5 caracteres) usado para marcar una experiencia como "completa"
+  completionCode?: string;
+  // Fecha simple opcional (legacy field used by some callers)
+  date?: string;
 };
 
 
@@ -134,16 +151,45 @@ export const subscribeExperienceById = (
   });
 };
 
-export const addExperience = async (experience: ExperienceCore & ExperienceDetails, imageUri?: string): Promise<string> => {
+export const addExperience = async (experience: ExperienceCore & ExperienceDetails, imageUri?: string): Promise<{ id: string; completionCode?: string | null }> => {
   let thumbnailUrl: string | undefined;
-  
+
+  // Helper to generate a random 5-char alphanumeric code
+  const generateCode = (len = 5) => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let out = '';
+    for (let i = 0; i < len; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  };
+
+  // Try to produce a unique code by querying existing docs with the same code.
+  const makeUniqueCode = async (attempts = 10) => {
+    for (let i = 0; i < attempts; i++) {
+      const candidate = generateCode(5);
+      const q = query(experiencesCollection, where('completionCode', '==', candidate), limit(1));
+      const snap = await getDocs(q);
+      if (snap.empty) return candidate;
+    }
+    throw new Error('Could not generate unique completion code');
+  };
+
+  let completionCode: string | undefined;
+  try {
+    completionCode = await makeUniqueCode(10);
+    console.log('[addExperience] generated completionCode=', completionCode);
+  } catch (e) {
+    console.warn('Failed to generate unique completion code, continuing without code', e);
+    completionCode = undefined;
+  }
+
   const experienceRef = await addDoc(experiencesCollection, {
     ...experience,
     photos: experience.photos ?? [],
     rating: experience.rating ?? 5,
     reviewsCount: experience.reviewsCount ?? 0,
+    completionCode,
   } as Experience);
-  
+
   const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
   if (imageUri) {
     const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
@@ -154,7 +200,7 @@ export const addExperience = async (experience: ExperienceCore & ExperienceDetai
       thumbnailUrl
     });
   }
-  return experienceRef.id;
+  return { id: experienceRef.id, completionCode };
 };
 
 export const updateExperience = async (id: string, patch: Partial<Experience>) => {
@@ -283,4 +329,110 @@ export const fetchSavedExperiencesForUser = async (userId: string): Promise<Expe
   }
   
   return fetchExperiencesByIds(savedExperienceIds);
+};
+
+/**
+ * Fetch completed experiences for a specific user (similar to savedExperiences).
+ */
+export const fetchCompletedExperiencesForUser = async (userId: string): Promise<ExperienceDoc[]> => {
+  const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+  if (!userSnap.exists()) return [];
+  const userData = userSnap.data();
+  const completedIds: string[] = Array.isArray(userData.completedExperiences) ? userData.completedExperiences : [];
+  if (completedIds.length === 0) return [];
+  return fetchExperiencesByIds(completedIds);
+};
+
+/**
+ * Verify a completion code for an experience and mark it completed for the user.
+ * Returns true when the code matches and the user was recorded as having completed it.
+ * Returns false when the code is incorrect or the experience has no completion code.
+ */
+export type CompletionResult = {
+  success: boolean;
+  awardedXp?: number;
+  newUserXp?: number;
+  updatedPet?: any | null;
+};
+
+export const completeExperienceWithCode = async (
+  userId: string,
+  experienceId: string,
+  code: string
+): Promise<CompletionResult> => {
+  const expRef = doc(db, "experiences", experienceId);
+  const expSnap = await getDoc(expRef);
+  if (!expSnap.exists()) {
+    console.warn('[completeExperienceWithCode] experience not found', experienceId);
+    return { success: false };
+  }
+  const data = expSnap.data() as Experience;
+  const storedCode = (data.completionCode ?? null) as string | null;
+  if (!storedCode) {
+    console.warn('[completeExperienceWithCode] no completionCode set for', experienceId);
+    return { success: false };
+  }
+
+  if (!code || storedCode.trim().toLowerCase() !== code.trim().toLowerCase()) {
+    console.log('[completeExperienceWithCode] provided code does not match', { experienceId, provided: code, expected: storedCode });
+    return { success: false };
+  }
+  const userRef = doc(db, "users", userId);
+
+  // Determine XP to award. Experiences may optionally define `xpOnComplete` or legacy `pointsOnComplete`.
+  const awardedXp = typeof (data as any).xpOnComplete === 'number'
+    ? (data as any).xpOnComplete
+    : (typeof (data as any).pointsOnComplete === 'number' ? (data as any).pointsOnComplete : 10);
+
+  // Read current user doc to fetch XP and pet
+  const userSnap = await getDoc(userRef);
+  const userData: any = userSnap.exists() ? userSnap.data() : {};
+  const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
+  const newUserXp = currentXp + awardedXp;
+
+  // Prepare pet update if present
+  let updatedPet: any | null = null;
+  const petData: any = userData.pet ?? null;
+  if (petData) {
+    // Increase happiness by a small amount (capped at 100)
+    const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
+    const newHappiness = Math.min(100, currentHappiness + 5);
+    updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
+  }
+
+  // Persist user's completedExperiences, points and pet updates. Use merge fallback if doc missing.
+  try {
+    const patch: Record<string, any> = {
+      completedExperiences: arrayUnion(experienceId),
+      xp: newUserXp,
+    };
+    if (updatedPet) {
+      patch['pet'] = updatedPet;
+    }
+    await updateDoc(userRef, patch);
+  } catch (e) {
+    try {
+      const base: any = {
+        completedExperiences: [experienceId],
+        xp: newUserXp,
+      };
+      if (updatedPet) base.pet = updatedPet;
+      await setDoc(userRef, base, { merge: true });
+    } catch (err) {
+      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
+      throw err;
+    }
+  }
+
+  // Also add the user id to the experience's completedBy array (optional helpful trace)
+  try {
+    await updateDoc(expRef, { completedBy: arrayUnion(userId) });
+  } catch (e) {
+    // If experience update fails for some reason, continue - the main truth is in users/{uid}
+    console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
+  }
+
+  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, newUserXp });
+  return { success: true, awardedXp, newUserXp, updatedPet };
 };
