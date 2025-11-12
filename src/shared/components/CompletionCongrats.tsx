@@ -32,7 +32,6 @@ export const CompletionCongrats: React.FC<Props> = ({ visible, onClose, awardedX
               </View>
               <View>
                 <Text style={styles.petName}>{pet.name ?? 'Tu mascota'}</Text>
-                <Text style={styles.petStat}>Felicidad: {pet.happiness ?? 0}%</Text>
               </View>
             </View>
           ) : null}

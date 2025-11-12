@@ -1,3 +1,5 @@
+import { PetMood } from "./pet.types";
+
 export type SpriteConfig = {
   sheet: number;
   frames: number;
@@ -9,8 +11,6 @@ export type SpriteConfig = {
   scale: number;
   loop?: boolean;
 };
-
-export type PetMood = 'neutral' | 'happy' | 'angry' | 'bored' | 'hungry';
 
 // Each pet now has entries for all moods. If you don't yet have separate
 // sprite sheets for a mood, it's safe to point multiple moods to the same
@@ -29,7 +29,6 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       loop: true,
     },
     happy: {
-      // reuse neutral sheet for now; replace with a dedicated happy sheet when available
       sheet: require('../../../../assets/osito/neutral.png'),
       frames: 21,
       frameRate: 6,
@@ -40,14 +39,13 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
-    angry: {
-      // reuse angry asset if you have one; otherwise falls back to neutral
-      sheet: require('../../../../assets/osito/neutral.png'),
-      frames: 21,
+    mad: {
+      sheet: require('../../../../assets/osito/mad.png'),
+      frames: 24,
       frameRate: 6,
       frameWidth: 32,
       frameHeight: 32,
-      cols: 21,
+      cols: 24,
       rows: 1,
       scale: 8,
       loop: true,
@@ -74,6 +72,39 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
+    sad: {
+      sheet: require('../../../../assets/osito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    excited: {
+      sheet: require('../../../../assets/osito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    full: {
+      sheet: require('../../../../assets/osito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    }
   },
   fox: {
     neutral: {
@@ -98,7 +129,7 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
-    angry: {
+    mad: {
       sheet: require('../../../../assets/zorrito/neutral.png'),
       frames: 21,
       frameRate: 6,
@@ -110,7 +141,7 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       loop: true,
     },
     bored: {
-      sheet: require('../../../../assets/zorrito/neutral.png'),
+      sheet: require('../../../../assets/zorrito/bored.png'),
       frames: 21,
       frameRate: 6,
       frameWidth: 32,
@@ -121,6 +152,28 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       loop: true,
     },
     hungry: {
+      sheet: require('../../../../assets/zorrito/hungry.png'),
+      frames: 35,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 35,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    sad: {
+      sheet: require('../../../../assets/zorrito/sad.png'),
+      frames: 13,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 13,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    excited: {
       sheet: require('../../../../assets/zorrito/neutral.png'),
       frames: 21,
       frameRate: 6,
@@ -131,6 +184,17 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
+    full: {
+      sheet: require('../../../../assets/zorrito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    }
   },
   frog: {
     neutral: {
@@ -155,7 +219,7 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
-    angry: {
+    mad: {
       sheet: require('../../../../assets/sapito/neutral.png'),
       frames: 21,
       frameRate: 6,
@@ -167,12 +231,12 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       loop: true,
     },
     bored: {
-      sheet: require('../../../../assets/sapito/neutral.png'),
-      frames: 21,
+      sheet: require('../../../../assets/sapito/bored.png'),
+      frames: 40,
       frameRate: 6,
       frameWidth: 32,
       frameHeight: 32,
-      cols: 21,
+      cols: 40,
       rows: 1,
       scale: 8,
       loop: true,
@@ -188,5 +252,38 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
       scale: 8,
       loop: true,
     },
+    sad: {
+      sheet: require('../../../../assets/sapito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    excited: {
+      sheet: require('../../../../assets/sapito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    },
+    full: {
+      sheet: require('../../../../assets/sapito/neutral.png'),
+      frames: 21,
+      frameRate: 6,
+      frameWidth: 32,
+      frameHeight: 32,
+      cols: 21,
+      rows: 1,
+      scale: 8,
+      loop: true,
+    }
   },
 };
