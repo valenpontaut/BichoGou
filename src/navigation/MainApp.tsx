@@ -6,6 +6,8 @@ import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
+import { signOut } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 
 export type MainScreen = 'Profile' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails';
 
@@ -16,6 +18,25 @@ interface MainAppProps {
 
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
+  const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+
+  const openExperiencesCatalog = React.useCallback(() => {
+    setCurrentScreen('Experiences');
+  }, []);
+
+  const openExperienceDetail = React.useCallback((id: string) => {
+    setSelectedExperienceId(id);
+    setCurrentScreen('ExperienceDetails');
+  }, []);
+
+  const handleLogout = React.useCallback(async () => {
+    try {
+      await signOut(auth);
+      onLogout?.();
+    } catch (e) {
+      console.log('signOut error', e);
+    }
+  }, [onLogout]);
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -23,10 +44,23 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
       case 'Experiences':
         return <ExperiencesScreen />;
+      case 'ExperienceDetails':
+          return selectedExperienceId ? (
+            <ExperienceDetails id={selectedExperienceId} visible={true} />
+          ) : (
+            <ExperiencesScreen />
+          );
       case 'Map':
         return <MapScreen />;
       case 'Profile':
-        return <ProfileScreen onLogout={onLogout}/>;  
+        return (
+          <ProfileScreen
+            onLogout={handleLogout}
+            onOpenExperiencesCatalog={openExperiencesCatalog}
+            onOpenExperience={openExperienceDetail}
+            onSeeAllSaved={openExperiencesCatalog}   // “Ver todas” → catálogo
+          />
+        )
       default:
         return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
     }
