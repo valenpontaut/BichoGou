@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, StyleSheet, ActivityIndicator, Text } from 'react-native';
+import { View, StyleSheet, Text, Image } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { Platform } from 'react-native';
@@ -20,6 +20,8 @@ import {
   zoomToExperiences,
   zoomToUser,
 } from './MapScreen.helpers';
+
+const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const MapScreen: React.FC = () => {
   const { pet } = usePet();
@@ -152,7 +154,7 @@ export const MapScreen: React.FC = () => {
     return (
       <GridBackground>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <Image source={loadingGif} style={styles.loadingGif} />
           <Text style={styles.loadingText}>Cargando mapa...</Text>
         </View>
       </GridBackground>
@@ -238,12 +240,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: SPACING.md,
   },
   loadingText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
+  },
+  loadingGif: {
+    width: 70,
+    height: 70,
+    resizeMode: 'contain',
   },
 });
 

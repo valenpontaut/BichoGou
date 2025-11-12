@@ -7,7 +7,6 @@ import { MainApp } from './src/navigation/MainApp';
 import { PetCreationScreen} from './src/screens/PetCreationScreen';
 import { AuthWrapper } from './src/shared/components/AuthWrapper';
 import { useFonts } from 'expo-font';
-import { COLORS } from './src/styles/theme';
 
 type Screen = 'Login' | 'PetCreation' | 'MainApp';
 
@@ -71,9 +70,7 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PetProvider>
         <AuthWrapper onAuthStateChange={handleAuthStateChange}>
-          <StatusBar 
-            style="light"
-            backgroundColor={COLORS.mainBackground}
+          <StatusBar
           />
           {renderScreen()}
         </AuthWrapper>

@@ -1,32 +1,82 @@
-import GridBackground from "../shared/components/gridBackgraound";
 
-// styles/theme.ts
-export const COLORS = {
-  mainBackground: '#f5e9d3ff', //  (crema/beige) → Fondo principal o áreas especiales
-  secondaryBackground: '#BADAED', // (azul claro) → Fondos secundarios, cards, secciones alternas
-  writingBackground: '#d9eefbcc', // (azul mas claro) → Fondos escribibles
-  primary: '#609BD6', // (azul medio) → Botones primarios, headers, elementos principales
-  border:'#365574',
-  mainText: '#365574', // (azul oscuro) → Textos principales, navegación, footer
-  highlights: '#EBB746', // (amarillo dorado) → Highlights, badges, notificaciones
-  text: '#2A3240', // (gris oscuro) → Textos secundarios, descripciones
-  greyText:'#b9b9b9ff',
-  alert: '#dd5327', // (rojo) → Mensajes de error, alertas
-  shadow: 'rgba(0,0,0,0.2)', // Sombra de tarjetas con transparencia
-  lightShadow: '#DD53274D' // (naranja translúcido) → Sombra clara para logo
-  ,
-  completedBackground: '#E6F7E6', // (verde muy claro) → Fondo para experiencias completadas
+export const THEME_COLORS = {
+  default: {
+    mainBackground: '#f5e9d3ff', 
+    secondaryBackground: '#BADAED',
+    writingBackground: '#d9eefbcc', 
+    primary: '#609BD6', 
+    borderDark:'#365574',
+    borderLight:'#A0C4E1',
+    mainText: '#391d0cff',
+    colorText: '#0e355cff', 
+    highlights: '#EBB746', 
+    text: '#2A3240', 
+    greyText:'#b9b9b9ff',
+    alert: '#dd5327',
+    shadow: 'rgba(0,0,0,0.2)',
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
+  frog: {
+    mainBackground: '#f5e9d3ff',
+    secondaryBackground: '#DDE5B6',
+    writingBackground: '#eaf3cfff',
+    primary: '#ADC178', 
+    borderDark: '#475136',
+    borderLight: '#ADC178',
+    mainText: '#391d0cff',
+    colorText: '#01343d',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#b9b9b9ff',
+    shadow: 'rgba(0,0,0,0.2)',
+    alert: '#dd5327', 
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
+  fox: {
+    mainBackground: '#f5e9d3ff',
+    secondaryBackground: '#fbd8adff',
+    writingBackground: '#f1e1c8ff',
+    primary: '#e0984cff',
+    borderDark: '#743603ff',
+    borderLight: '#e0984cff',
+    mainText: '#391d0cff',
+    colorText: '#5c0029',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#b9b9b9ff',      
+    shadow: 'rgba(0,0,0,0.2)',
+    alert: '#dd5327',
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
+  bear: {
+    mainBackground: '#f5e9d3ff',
+    secondaryBackground: '#f6adfbff',
+    writingBackground: '#f1c8f1ff',
+    primary: '#d59ff4ff',
+    borderDark: '#6d1e6aff',
+    borderLight: '#f08797ff',
+    mainText: '#391d0cff',
+    colorText: '#43235f',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#b9b9b9ff',      
+    shadow: 'rgba(0,0,0,0.2)',
+    alert: '#dd5327',
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
 };
 
+export const COLORS = THEME_COLORS.default;
+
 export const FONT_FAMILY = {
-  // Fuentes pixeladas             
   titles: 'PressStart2P',  
-  // Fuentes legibles
   regularText: 'Orbitron-Regular',
   boldText: 'Orbitron-SemiBold',
   highlightedText: 'Sarpanch-Black',  
-  // Fuentes del sistema (siempre disponibles)
-  // boringText: 'System',
 };
 
 export const FONT_SIZE = {
@@ -36,10 +86,12 @@ export const FONT_SIZE = {
   Regular2: 17,
   Regular3: 14,
   Button2: 23,
-  Button3: 18
+  Button3: 18,
+  ButtonPixel: 12,
 };
 
 export const SPACING = {
+  xs: 4,
   sm: 8,
   md: 16,
   lg: 24,

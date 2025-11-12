@@ -53,7 +53,7 @@ const BichoGouLogo = ({ size = 48 }) => {
           {
             fontSize: size,
             letterSpacing: letterSpacing,
-            color: COLORS.mainText,
+            color: COLORS.colorText,
             top: 0,
             left: 0,
           }
