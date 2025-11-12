@@ -12,7 +12,7 @@ import { auth } from '../lib/firebase';
 import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -86,25 +86,6 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           <View style={styles.pixelFrame}>
             <View style={styles.pixelInner} />
             <View style={styles.navigation}>
-            <TouchableOpacity
-              style={[styles.navButton, currentScreen === 'Home' && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Home')}
-            >
-              <Ionicons
-                name={currentScreen === 'Home' ? 'home' : 'home-outline'}
-                size={24}
-                color={currentScreen === 'Home' ? COLORS.primary : COLORS.greyText}
-              />
-              <Text
-                style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                ellipsizeMode="clip"
-              >
-                Inicio
-              </Text>
-            </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
@@ -163,6 +144,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
                 ellipsizeMode="clip"
               >
                 Mascota
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.navButton, currentScreen === 'Profile' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Profile')}
+            >
+              <Ionicons 
+                name={currentScreen === 'Profile' ? 'person' : 'person-outline'} 
+                size={24} 
+                color={currentScreen === 'Profile' ? '#007AFF' : '#999'} 
+              />
+              <Text style={[styles.navText, currentScreen === 'Profile' && styles.navTextActive]}>
+                Perfil
               </Text>
             </TouchableOpacity>
           </View>
