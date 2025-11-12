@@ -441,7 +441,7 @@ export const completeExperienceWithCode = async (
   const userSnap = await getDoc(userRef);
   const userData: any = userSnap.exists() ? userSnap.data() : {};
   const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
-  const newUserXp = currentXp + awardedXp;
+  let newUserXp = currentXp + awardedXp;
 
   // Linear XP -> Level conversion: 100 XP por nivel (nivel 1 = 0..99 XP)
   const XP_PER_LEVEL = 20;
@@ -514,11 +514,17 @@ export const completeExperienceWithCode = async (
     // If experience update fails for some reason, continue - the main truth is in users/{uid}
     console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
   }
-// Check and unlock achievements based on completed experiences
+  // Check and unlock achievements based on completed experiences
   try {
-     await checkAndUnlockAchievements(userId).catch(e => console.warn('[completeExperienceWithCode] achievement check failed (non-fatal)', e));
+    const achievementXpGained = await checkAndUnlockAchievements(userId).catch(e => {
+      console.warn('[completeExperienceWithCode] achievement check failed (non-fatal)', e);
+      return 0;
+    });
+    if (typeof achievementXpGained === 'number' && achievementXpGained > 0) {
+      newUserXp = achievementXpGained;
+    }
   } catch (e) {
-    console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
+    console.warn('[completeExperienceWithCode] failed to check achievements (non-fatal)', e);
   }
   console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, newUserXp });
   return { success: true, awardedXp, newUserXp, updatedPet };
@@ -528,8 +534,9 @@ export const completeExperienceWithCode = async (
  * Check and unlock achievements for a user based on completed experiences.
  * Verifies 'do exp' achievements by checking if user has enough completed
  * experiences in each category to unlock each achievement medal.
+ * When an achievement is unlocked, adds its XP to the user's total XP.
  */
-export const checkAndUnlockAchievements = async (userId: string): Promise<void> => {
+export const checkAndUnlockAchievements = async (userId: string): Promise<number | void> => {
   try {
     // Import spriteData with achievements data
     const { spriteData } = await import('../features/achievements/achievement');
@@ -562,6 +569,7 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<void> 
     
     const newAchievements = [...currentAchievements];
     let hasChanges = false;
+    let totalXpGained = 0;
     
     // Check 'do exp' achievements by category
     const doExpData = spriteData['do exp'] as any;
@@ -585,14 +593,23 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<void> 
         if (countInCategory >= requiredQuantity && !newAchievements.includes(achievementId)) {
           newAchievements.push(achievementId);
           hasChanges = true;
-          console.log('[checkAndUnlockAchievements] unlocked', achievementId, { category, requiredQuantity, countInCategory });
+          const achievementXp = typeof achievement.xp === 'number' ? achievement.xp : 0;
+          totalXpGained += achievementXp;
+          console.log('[checkAndUnlockAchievements] unlocked', achievementId, { category, requiredQuantity, countInCategory, xpAwarded: achievementXp });
         }
       });
     }
     
     // Persist if there are changes
     if (hasChanges) {
-      await updateDoc(userRef, { achievements: newAchievements });
+      const currentUserXp = typeof userData.xp === 'number' ? userData.xp : 0;
+      const newUserXp = currentUserXp + totalXpGained;
+      await updateDoc(userRef, { 
+        achievements: newAchievements,
+        xp: newUserXp 
+      });
+      console.log('[checkAndUnlockAchievements] updated achievements and xp for', userId, { totalXpGained, newUserXp });
+      return totalXpGained;
     }
   } catch (e) {
     console.error('[checkAndUnlockAchievements] error', e);

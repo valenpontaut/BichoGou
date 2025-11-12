@@ -23,7 +23,7 @@ export const spriteData: AchievementData = {
         id: 1,
         name: 'Degustador/a Local',
         xp: 90,
-        quantity: 2,
+        quantity: 1,
         image: '../../../../assets/achievements/gastro-bronce.png',
       },
       {
@@ -39,7 +39,7 @@ export const spriteData: AchievementData = {
         id: 3,
         name: 'Cazador/a de Shows',
         xp: 120,
-        quantity: 2,
+        quantity: 1,
         image: '../../../../assets/achievements/entre-bronce.png',
       },
       {
@@ -55,7 +55,7 @@ export const spriteData: AchievementData = {
         id: 5,
         name: 'Sociable',
         xp: 70,
-        quantity: 3,
+        quantity: 1,
         image: '../../../../assets/achievements/social-bronce.png',
       },
     ],
@@ -64,7 +64,7 @@ export const spriteData: AchievementData = {
         id: 6,        
         name: 'Deportista Amateur',
         xp: 100,
-        quantity: 3,
+        quantity: 1,
         image: '../../../../assets/achievements/depo-gold.png',
       },
       {
