@@ -19,6 +19,7 @@ import BichoGouLogo from '../styles/logo';
 import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
 import { Card, CardVariants } from '../shared/components/Card';
+import { PixelButton } from '../shared/components/PixelButton';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -214,17 +215,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               </TouchableOpacity>
 
               {/* Login Button */}
-              <Card 
-                {...CardVariants.button}
-                style={styles.loginButton}
-                backgroundColor={isLoading ? COLORS.secondaryBackground : COLORS.primary}
-                onPress={handleLogin}
-                pressable={!isLoading}
-              >
-                <Text style={styles.loginButtonText}>
-                  {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-                </Text>
-              </Card>
+              <View style={styles.pixelButtonContainer}>
+                <PixelButton
+                  theme="default"
+                  text={isLoading ? 'Iniciando...' : 'INICIAR SESION'}
+                  onPress={handleLogin}
+                  height={45}
+                />
+              </View>
 
               {/* Divider */}
               <View style={styles.divider}>
@@ -234,18 +232,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               </View>
 
               {/* Social Login */}
-              <Card 
-                {...CardVariants.button}
-                style={styles.socialButton}
-                backgroundColor={COLORS.secondaryBackground}
-                onPress={handleLoginGoogle}
-                pressable={!isLoading}
-              >
-                <View style={styles.socialButtonContent}>
-                  <Ionicons name="logo-google" size={20} color={COLORS.highlights} />
-                  <Text style={styles.socialButtonText}>Continuar con Google</Text>
-                </View>
-              </Card>
+              <View style={styles.pixelButtonContainer}>
+                <PixelButton
+                  theme="default"
+                  text="INICIAR CON Google"
+                  onPress={handleLoginGoogle}
+                  height={45}
+                />
+              </View>
             </View>
 
             {/* Footer */}
@@ -347,16 +341,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.mainText,
   },
-  loginButton: {
-    height: 56,
-    justifyContent: 'center',
+  pixelButtonContainer: {
     alignItems: 'center',
     marginBottom: SPACING.lg,
-  },
-  loginButtonText: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainBackground,
   },
   divider: {
     flexDirection: 'row',
@@ -373,22 +360,6 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
-  },
-  socialButton: {
-    marginBottom: SPACING.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 56,
-  },
-  socialButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  socialButtonText: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainText,
   },
   footer: {
     alignItems: 'center',

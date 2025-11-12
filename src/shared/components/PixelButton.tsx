@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, ImageBackground, Text, StyleSheet } from 'react-native';
-import { FONT_FAMILY, FONT_SIZE } from '../../styles/theme';
+import { THEME_COLORS, FONT_FAMILY, FONT_SIZE } from '../../styles/theme';
+import { ThemeType } from '../../features/pet/hooks/useTheme';
 
 type PixelButtonProps = {
-    theme: 'frog' | 'fox' | 'bear';
+    theme: ThemeType;
     text: string;
     selected?: boolean;
     onPress?: () => void;
+    height?: number;
 };
 
 const BUTTON_IMAGES = {
@@ -28,23 +30,52 @@ const BUTTON_IMAGES = {
         { image: require('../../../assets/pixel-arts/buttons/bear-button-400.png'), width: 400, height: 80 },
         { image: require('../../../assets/pixel-arts/buttons/bear-button-480.png'), width: 480, height: 80 },
     ],
+    default: [
+        { image: require('../../../assets/pixel-arts/buttons/default-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-button-480.png'), width: 480, height: 80 },
+    ]
 };
 
-const THEME_COLORS = {
-    frog: '#01343d',
-    fox: '#5c0029',
-    bear: '#43235f',
+const BUTTON_IMAGES_PRESSED = {
+    frog: [
+        { image: require('../../../assets/pixel-arts/buttons/frog-reversed-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-reversed-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-reversed-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-reversed-button-480.png'), width: 480, height: 80 },
+    ],
+    fox: [
+        { image: require('../../../assets/pixel-arts/buttons/fox-reversed-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-reversed-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-reversed-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-reversed-button-480.png'), width: 480, height: 80 },
+    ],
+    bear: [
+        { image: require('../../../assets/pixel-arts/buttons/bear-reversed-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-reversed-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-reversed-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-reversed-button-480.png'), width: 480, height: 80 },
+    ],
+    default: [
+        { image: require('../../../assets/pixel-arts/buttons/default-reversed-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-reversed-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-reversed-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/default-reversed-button-480.png'), width: 480, height: 80 },
+    ]
 };
+
+const DEFAULT_HEIGHT = 32;
 
 const COMMON_CONFIG = {
     fontSize: FONT_SIZE.ButtonPixel,
-    height: 32,
+    defaultHeight: DEFAULT_HEIGHT,
     paddingVertical: 8,
     paddingHorizontal: 12,
 };
 
-const selectBestImage = (theme: 'frog' | 'fox' | 'bear', desiredWidth: number, desiredHeight: number) => {
-    const images = BUTTON_IMAGES[theme];
+const selectBestImage = (theme: ThemeType, desiredWidth: number, desiredHeight: number, pressed: boolean = false) => {
+    const images = pressed ? BUTTON_IMAGES_PRESSED[theme] : BUTTON_IMAGES[theme];
     const targetRatio = desiredWidth / desiredHeight;
     
     let bestImage = images[0];
@@ -66,27 +97,46 @@ const selectBestImage = (theme: 'frog' | 'fox' | 'bear', desiredWidth: number, d
 export const PixelButton: React.FC<PixelButtonProps> = ({ 
     theme, 
     text, 
-    selected = true, 
-    onPress 
+    selected = false, 
+    onPress,
+    height = DEFAULT_HEIGHT,
 }) => {
-    const textColor = THEME_COLORS[theme];
-    const desiredWidth = text.length * 10 + COMMON_CONFIG.paddingHorizontal * 6;
-    const desiredHeight = COMMON_CONFIG.height;
-    const selectedImage = selectBestImage(theme, desiredWidth, desiredHeight);
+    const [pressed, setPressed] = useState(false);
+    
+    const textColor = THEME_COLORS[theme].colorText;
+    // Calcular el ancho deseado considerando la altura para mantener la proporción
+    const baseWidth = text.length * 10 + COMMON_CONFIG.paddingHorizontal * 6;
+    const heightRatio = height / COMMON_CONFIG.defaultHeight;
+    const desiredWidth = baseWidth * heightRatio;
+    const desiredHeight = height;
+    const isPressed = selected || pressed;
+    const buttonImage = selectBestImage(theme, desiredWidth, desiredHeight, isPressed);
+    
+    // Ajustar el fontSize y padding proporcionalmente con la altura
+    const adjustedFontSize = COMMON_CONFIG.fontSize * heightRatio;
+    const adjustedPaddingVertical = COMMON_CONFIG.paddingVertical * heightRatio;
+    const adjustedPaddingHorizontal = COMMON_CONFIG.paddingHorizontal * heightRatio;
+
+    const handlePress = () => {
+        if (!selected) {
+            setPressed(true);
+            setTimeout(() => setPressed(false), 150);
+        }
+        onPress?.();
+    };
 
     return (
-        <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+        <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
             <ImageBackground
-                source={selectedImage}
+                source={buttonImage}
                 style={[
                     styles.button,
                     {
                         width: desiredWidth,
                         height: desiredHeight,
-                        paddingVertical: COMMON_CONFIG.paddingVertical,
-                        paddingHorizontal: COMMON_CONFIG.paddingHorizontal,
+                        paddingVertical: adjustedPaddingVertical,
+                        paddingHorizontal: adjustedPaddingHorizontal,
                     },
-                    !selected && styles.buttonInactive,
                 ]}
                 resizeMode="stretch"
             >
@@ -95,7 +145,7 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
                         styles.buttonText,
                         {
                             color: textColor,
-                            fontSize: COMMON_CONFIG.fontSize,
+                            fontSize: adjustedFontSize,
                         },
                     ]}
                 >
@@ -110,9 +160,6 @@ const styles = StyleSheet.create({
     button: {
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    buttonInactive: {
-        opacity: 0.4,
     },
     buttonText: {
         fontFamily: FONT_FAMILY.titles,
