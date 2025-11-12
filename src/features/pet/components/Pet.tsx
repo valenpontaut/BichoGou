@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, Animated, PanResponder, TouchableOpacity, Image as NativeImage } from 'react-native';
+import { View, Text, Animated, PanResponder } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
@@ -8,12 +8,9 @@ import StatEditorModal from './StatEditorModal';
 import LevelBadge from './LevelBadge';
 import FloatingButton from './FloatingButton';
 import styles from './Pet.styles';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
 import { PetState, INITIAL_STATE } from '../types/pet.types';
-import { computeMoodFromStats } from '../petEffects';
-import { Card, CardVariants } from '../../../shared/components/Card';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 

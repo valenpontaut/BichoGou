@@ -124,33 +124,47 @@ export function applyExperienceEffectsToPet(pet: PetRecord, categories: string[]
 }
 
 // Derive a unified PetMood from either a PetState (english keys) or PetStats (spanish keys).
-export function computeMoodFromStats(stats?: Partial<PetState> | Partial<PetStats>): PetMood {
-  if (!stats) return 'neutral';
+export function computeMoodFromStats(state: PetState): PetMood {
+  const isMad = (
+    (((state.happiness < 20) ? 1 : 0)
+    + ((state.satiety < 20) ? 1 : 0)
+    + ((state.energy < 20) ? 1 : 0)) > 1
+  );
 
-  // Normalize to english keys
-  const happiness = typeof (stats as any).happiness === 'number' ? (stats as any).happiness : typeof (stats as any).diversion === 'number' ? (stats as any).diversion : 100;
-  const energy = typeof (stats as any).energy === 'number' ? (stats as any).energy : typeof (stats as any).energia === 'number' ? (stats as any).energia : 100;
-  const satiety = typeof (stats as any).satiety === 'number' ? (stats as any).satiety : typeof (stats as any).hambre === 'number' ? (stats as any).hambre : 100;
-
-  const vals = { happiness, energy, satiety };
-  // If at least two stats are very low -> angry
-  const lowCount = [happiness, energy, satiety].filter(v => v < 20).length;
-  if (lowCount >= 2) return 'angry';
-
-  const minValue = Math.min(happiness, energy, satiety);
-  const maxValue = Math.max(happiness, energy, satiety);
-
+  if (isMad) return 'mad';
+  
+  const minValue = Math.min(state.happiness, state.energy, state.satiety);
+  
   if (minValue > 60) {
-    if (maxValue >= 80) return 'happy';
-    return 'neutral';
+    const maxValue = Math.max(state.happiness, state.energy, state.satiety);
+    const highestStat = (
+      maxValue == state.energy ? 'energy' :
+      maxValue == state.satiety ? 'satiety' : 
+      'happiness'
+    )
+    
+    if (maxValue < 80) {
+      return 'neutral';
+    }
+
+    switch (highestStat) {
+      case 'energy': return 'excited';
+      case 'satiety': return 'full';
+      case 'happiness': return 'happy';
+    }
   }
+  
+  const lowestStat = (
+    minValue == state.energy ? 'energy' :
+    minValue == state.satiety ? 'satiety' : 
+    'happiness'
+  )
 
-  // If not high and not critical multi-low, pick lowest stat's mood
-  if (minValue === energy) return 'bored';
-  if (minValue === satiety) return 'hungry';
-  if (minValue === happiness) return 'angry';
-
-  return 'neutral';
+  switch (lowestStat) {
+    case 'energy': return 'bored';
+    case 'satiety': return 'hungry';
+    case 'happiness': return 'sad';
+  }
 }
 
 export default {

@@ -122,4 +122,3 @@ const styles = StyleSheet.create({
 export const PetVisual = React.memo(PetVisualComponent);
 
 // Mood is computed centrally in petEffects.computeMoodFromStats
-
