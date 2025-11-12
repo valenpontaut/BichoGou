@@ -377,24 +377,27 @@ export const fetchCompletedExperiencesForUser = async (userId: string): Promise<
   return fetchExperiencesByIds(completedIds);
 };
 
-/**
- * Fetch the completedExperiencesMeta map for a user.
- * Returns an object where keys are experience IDs and values are arrays of ISO timestamps.
- */
-export const fetchCompletedExperiencesMetaForUser = async (userId: string): Promise<Record<string, string[]>> => {
+export const fetchCompletedExperiencesMetaForUser = async (
+  userId: string
+): Promise<Record<string, string[]>> => {
   const userRef = doc(db, 'users', userId);
   const snap = await getDoc(userRef);
   if (!snap.exists()) return {};
   const data: any = snap.data();
-  const meta = data.completedExperiencesMeta ?? {};
-  // Ensure shape is string[] for each key
+  const raw: any[] = Array.isArray(data.completedExperiences)
+    ? data.completedExperiences
+    : [];
   const out: Record<string, string[]> = {};
-  for (const k of Object.keys(meta)) {
-    const v = meta[k];
-    out[k] = Array.isArray(v) ? v.map(String) : [];
+  for (const entry of raw) {
+    if (!entry || !entry.id) continue;
+    const id = String(entry.id);
+    const at = entry.at ? String(entry.at) : null;
+    if (!out[id]) out[id] = [];
+    if (at) out[id].push(at);
   }
   return out;
 };
+
 
 /**
  * Verify a completion code for an experience and mark it completed for the user.

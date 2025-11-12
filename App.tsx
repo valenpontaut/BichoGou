@@ -71,9 +71,7 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PetProvider>
         <AuthWrapper onAuthStateChange={handleAuthStateChange}>
-          <StatusBar 
-            style="light"
-            backgroundColor={COLORS.mainBackground}
+          <StatusBar
           />
           {renderScreen()}
         </AuthWrapper>

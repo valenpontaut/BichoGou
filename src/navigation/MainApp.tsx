@@ -1,15 +1,18 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { HomeScreen } from '../screens/HomeScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
-import { ExperienceDetails } from '../shared/components/ExperienceDetails';
+import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
+import { signOut } from 'firebase/auth';
+import { auth } from '../lib/firebase';
+
 import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -17,22 +20,55 @@ interface MainAppProps {
 }
 
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
-  const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Home');
+  const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
+  const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+
+  const openExperiencesCatalog = React.useCallback(() => {
+    setCurrentScreen('Experiences');
+  }, []);
+
+  const openExperienceDetail = React.useCallback((id: string) => {
+    setSelectedExperienceId(id);
+    setCurrentScreen('ExperienceDetails');
+  }, []);
+
+  const handleLogout = React.useCallback(async () => {
+    try {
+      await signOut(auth);
+      onLogout?.();
+    } catch (e) {
+      console.log('signOut error', e);
+    }
+  }, [onLogout]);
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case 'Home':
-        return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
           return <PetScreen onRequestPetCreation={onRequestPetCreation} onOpenAchievements={() => setCurrentScreen('Achievements')} />;
       case 'Experiences':
         return <ExperiencesScreen />;
+      case 'ExperienceDetails':
+          return selectedExperienceId ? (
+            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => setCurrentScreen('Profile')}/>
+          ) : (
+            <ExperiencesScreen />
+          );
       case 'Achievements':
         return <AchievementsScreen />;
       case 'Map':
         return <MapScreen />;
+      case 'Profile':
+        return (
+          <ProfileScreen
+            onLogout={handleLogout}
+            onOpenExperiencesCatalog={openExperiencesCatalog}
+            onOpenExperience={openExperienceDetail}
+            onSeeAllSaved={openExperiencesCatalog}
+            onOpenAchievements={() => setCurrentScreen('Achievements')}
+          />
+        )
       default:
-        return <HomeScreen onLogout={onLogout} />;
+        return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
     }
   };
 
@@ -51,25 +87,6 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           <View style={styles.pixelFrame}>
             <View style={styles.pixelInner} />
             <View style={styles.navigation}>
-            <TouchableOpacity
-              style={[styles.navButton, currentScreen === 'Home' && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Home')}
-            >
-              <Ionicons
-                name={currentScreen === 'Home' ? 'home' : 'home-outline'}
-                size={24}
-                color={currentScreen === 'Home' ? COLORS.primary : COLORS.greyText}
-              />
-              <Text
-                style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                ellipsizeMode="clip"
-              >
-                Inicio
-              </Text>
-            </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
@@ -128,6 +145,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
                 ellipsizeMode="clip"
               >
                 Mascota
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.navButton, currentScreen === 'Profile' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Profile')}
+            >
+              <Ionicons 
+                name={currentScreen === 'Profile' ? 'person' : 'person-outline'} 
+                size={24} 
+                color={currentScreen === 'Profile' ? '#007AFF' : '#999'} 
+              />
+              <Text style={[styles.navText, currentScreen === 'Profile' && styles.navTextActive]}>
+                Perfil
               </Text>
             </TouchableOpacity>
           </View>

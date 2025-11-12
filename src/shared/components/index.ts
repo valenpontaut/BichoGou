@@ -10,3 +10,4 @@ export { LocationInfo } from './LocationInfo';
 export { ExperiencesList } from './ExperiencesList';
 export { LittleButton } from './LittleButton';
 export { CreateOptionMenu } from './CreateOptionMenu';
+export { PixelButton } from './PixelButton';
