@@ -12,7 +12,10 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { COLORS, FONT_FAMILY } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { useTheme } from '../features/pet/hooks/useTheme';
+import { PixelButton } from '../shared/components/PixelButton';
 import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser } from '../services/experiences';
 
 type Experience = { id: string; title: string; when?: string; imageUri?: string };
@@ -61,20 +64,6 @@ interface ProfileScreenProps {
   onOpenExperiencesCatalog?: () => void;
 }
 
-const PALETTE = {
-  borderDark: '#0E3A11',
-  borderLight: '#9BDC9B',
-  textDark: '#163F1A',
-  textDim: '#3E6B41',
-  accent: '#35BC5B',
-};
-
-const PixelFrame: React.FC<{ style?: any; children?: React.ReactNode }> = ({ style, children }) => (
-  <View style={[{ borderWidth: 2, borderColor: PALETTE.borderDark, backgroundColor: COLORS.secondaryBackground }, style]}>
-    <View style={{ borderWidth: 2, borderColor: PALETTE.borderLight }}>{children}</View>
-  </View>
-);
-
 const ExperienceThumbRow: React.FC<{
   item: Experience;
   onPress?: () => void;
@@ -84,52 +73,29 @@ const ExperienceThumbRow: React.FC<{
       {item.imageUri ? (
         <Image source={{ uri: item.imageUri }} style={styles.rowThumb} />
       ) : (
-        <Ionicons name="image-outline" size={22} color={PALETTE.textDim} />
+        <Ionicons name="image-outline" size={22} color={COLORS.mainText} />
       )}
     </View>
     <View style={styles.rowTextWrap}>
       <Text style={styles.rowTitle} numberOfLines={1}>{item.title}</Text>
       {!!item.when && <Text style={styles.rowSub}>{item.when}</Text>}
     </View>
-    <Ionicons name="chevron-forward" size={18} color={PALETTE.textDim} />
+    <Ionicons name="chevron-forward" size={18} color={COLORS.text} />
   </TouchableOpacity>
 );
 
 const SectionHeader: React.FC<{
+  styles: any;
   title: string;
   leftIcon?: keyof typeof Ionicons.glyphMap;
   variant: 'text' | 'icon';
   onPress?: () => void;
-}> = ({ title, leftIcon, variant, onPress }) => (
+}> = ({ styles, title, leftIcon, variant, onPress }) => (
   <View style={styles.cardHeader}>
     <View style={styles.cardHeaderTitle}>
-      {leftIcon && <Ionicons name={leftIcon} size={16} color={PALETTE.textDark} style={{ marginRight: 6 }} />}
+      {leftIcon && <Ionicons name={leftIcon} size={16} color={COLORS.mainText} style={{ marginRight: 6 }} />}
       <Text style={styles.cardTitle}>{title}</Text>
     </View>
-  </View>
-);
-
-const PixelLinkButton: React.FC<{
-  label?: string;
-  iconOnly?: boolean;
-  onPress?: () => void;
-  testID?: string;
-}> = ({ label = 'Ver todas', iconOnly = false, onPress, testID }) => (
-  <View style={styles.centerRow}>
-    <TouchableOpacity onPress={onPress} testID={testID} activeOpacity={0.85}>
-      <PixelFrame>
-        <View style={styles.linkBtnInner}>
-          {iconOnly ? (
-            <Ionicons name="ellipsis-horizontal" size={16} color={PALETTE.textDark} />
-          ) : (
-            <View style={styles.linkBtnLabel}>
-              <Text style={styles.linkBtnText}>{label}</Text>
-              <Ionicons name="chevron-forward" size={14} color={PALETTE.textDark} />
-            </View>
-          )}
-        </View>
-      </PixelFrame>
-    </TouchableOpacity>
   </View>
 );
 
@@ -225,7 +191,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {avatarSource ? (
             <Image source={avatarSource} style={styles.avatarImg} />
           ) : (
-            <Ionicons name="person" size={28} color={PALETTE.textDark} />
+            <Ionicons name="person" size={28} color={COLORS.mainText} />
           )}
         </View>
 
@@ -259,9 +225,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {/* Guardadas */}
-        <PixelFrame style={styles.card}>
+        <PixelFrame theme={useTheme()} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
+              styles={styles}
               title="Experiencias guardadas"
               leftIcon="bookmark"
               variant={seeAllVariant}
@@ -293,21 +260,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               } />
 
             {/* Ver todas (centrado) */}
-            {hasMoreThan3(savedState) && !!onSeeAllSaved && (
-              <PixelLinkButton
-                label="Ver todas"
-                iconOnly={seeAllVariant === 'icon'}
-                onPress={onSeeAllSaved}
-                testID="see-all-saved"
-              />
-            )}
+            <View style={styles.centerRow}>
+              {hasMoreThan3(savedState) && !!onSeeAllSaved && (
+              <PixelButton
+                  theme={useTheme()}
+                  text="VER TODAS"
+                  onPress={onSeeAllSaved}
+                  />
+              )}
+            </View>
           </View>
         </PixelFrame>
 
         {/* Realizadas */}
-        <PixelFrame style={styles.card}>
+        <PixelFrame theme={useTheme()} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
+              styles={styles}
               title="Experiencias realizadas"
               leftIcon="checkmark-done"
               variant={seeAllVariant}
@@ -338,20 +307,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               } />
 
             {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
-              <PixelLinkButton
-                label="Ver todas"
-                iconOnly={seeAllVariant === 'icon'}
-                onPress={onSeeAllCompleted}
-                testID="see-all-completed"
-              />
+            <View style={styles.centerRow}>
+                <PixelButton
+                  theme={useTheme()}
+                  text="VER TODAS"
+                  onPress={onSeeAllCompleted}
+                  />
+            </View>
             )}
           </View>
         </PixelFrame>
 
         {/* Logros */}
-        <PixelFrame style={styles.card}>
+        <PixelFrame theme={useTheme()} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
+              styles={styles}
               title="Logros obtenidos"
               leftIcon="trophy"
               variant={seeAllVariant}
@@ -360,9 +331,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             <View style={styles.badgesWrap}>
               {top3(achievements).map((a) => (
-                <PixelFrame key={a.id} style={styles.badge}>
+                <PixelFrame theme={useTheme()} key={a.id} style={styles.badge}>
                   <View style={styles.badgeInset}>
-                    <Ionicons name={a.icon ?? 'star'} size={16} color={PALETTE.textDark} />
+                    <Ionicons name={a.icon ?? 'star'} size={16} color={COLORS.mainText} />
                     <Text style={styles.badgeTitle} numberOfLines={1}>{a.title}</Text>
                     <Text style={styles.badgeXP}>+{a.xp} XP</Text>
                   </View>
@@ -371,13 +342,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
-            <PixelLinkButton
-              label="Ver todos"
-              iconOnly={seeAllVariant === 'icon'}
-              onPress={onOpenAchievements}
-              testID="see-all-achievements"
-            />
-
+            <View style={styles.centerRow}>
+              <PixelButton
+                theme={useTheme()}
+                text="Ver todos"
+                onPress={onSeeAllAchievements}
+              />
+            </View>
           </View>
         </PixelFrame>
       </ScrollView>
@@ -400,7 +371,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 2,
-    borderColor: PALETTE.borderDark,
+    borderColor: COLORS.borderDark,
   },
   avatarWrap: {
     width: 44, height: 44,
@@ -412,7 +383,7 @@ const styles = StyleSheet.create({
   username: {
     flex: 1,
     marginLeft: 12,
-    color: PALETTE.textDark,
+    color: COLORS.mainText,
     fontFamily: FONT_FAMILY.titles,
     fontSize: 20,
     fontWeight: '800',
@@ -426,34 +397,31 @@ const styles = StyleSheet.create({
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
-  cardTitle: { color: PALETTE.textDark, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  cardTitle: { color: COLORS.mainText, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
 
   seeAll: { flexDirection: 'row', alignItems: 'center' },
-  seeAllText: { color: PALETTE.textDark, fontWeight: '800' },
+  seeAllText: { color: COLORS.mainText, fontWeight: '800' },
 
   centerRow: { alignItems: 'center', marginTop: 8 },
-  linkBtnInner: { paddingVertical: 6, paddingHorizontal: 10 },
-  linkBtnLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  linkBtnText: { color: PALETTE.textDark, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },
   rowTextWrap: { flex: 1, marginLeft: 8 },
-  rowTitle: { color: PALETTE.textDark, fontWeight: '700' },
-  rowSub: { color: PALETTE.textDim, fontSize: 12, marginTop: 2 },
-  sep: { height: 1, backgroundColor: PALETTE.borderLight, opacity: 0.6, marginVertical: 2 },
+  rowTitle: { color: COLORS.mainText, fontWeight: '700' },
+  rowSub: { color: COLORS.text, fontSize: 12, marginTop: 2 },
+  sep: { height: 1, backgroundColor: COLORS.borderLight, opacity: 0.6, marginVertical: 2 },
 
   badgesWrap: { flexDirection: 'row', flexWrap: 'wrap' },
   badge: { width: '31.5%', marginRight: '2.75%', marginBottom: 10 },
   badgeInset: { paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center' },
-  badgeTitle: { color: PALETTE.textDark, fontSize: 11, fontWeight: '700', textAlign: 'center' },
-  badgeXP: { color: PALETTE.accent, fontSize: 11, fontWeight: '800' },
+  badgeTitle: { color: COLORS.mainText, fontSize: 11, fontWeight: '700', textAlign: 'center' },
+  badgeXP: { color: COLORS.highlights, fontSize: 11, fontWeight: '800' },
 
-  empty: { color: PALETTE.textDim, fontStyle: 'italic', marginTop: 4 },
+  empty: { color: COLORS.text, fontStyle: 'italic', marginTop: 4 },
 
   rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
-  link: { color: PALETTE.accent, textDecorationLine: 'underline', fontWeight: '800' },
+  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontWeight: '800' },
   emptyLoadingContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -464,7 +432,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   emptyLoadingText: {
-    color: PALETTE.textDim,
+    color: COLORS.text,
     fontStyle: 'italic',
   },
 

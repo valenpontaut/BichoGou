@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUserAccount } from "../services/user";
 import { auth } from "../lib/firebase";
 import { PixelButton } from "../shared/components";
+import { useTheme } from "../features/pet/hooks/useTheme";
 
 type SettingsProps = { 
     onBack: () => void; 
@@ -187,7 +188,6 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
     const [maxDistance, setMaxDistance] = useState(25);
     const [loading, setLoading] = useState(true);
     const [hasChanges, setHasChanges] = useState(false);
-    const [theme, setTheme] = useState<'frog' | 'fox' | 'bear'>('bear');
     const [initialValues, setInitialValues] = useState({
         interests: [] as string[],
         maxDistance: 25,
@@ -226,11 +226,6 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                     interests: user.preferences.interests || [],
                     maxDistance: user.preferences.maxDistance || 25,
                 });
-            }
-
-            // Obtener el tipo de pet del usuario
-            if (user?.pet?.type) {
-                setTheme(user.pet.type as 'frog' | 'fox' | 'bear');
             }
         } catch (error) {
             console.error('Error al cargar datos:', error);
@@ -277,7 +272,7 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                     {INTEREST_OPTIONS.map((interest) => (
                         <PixelButton
                             key={interest}
-                            theme={theme}
+                            theme={useTheme()}
                             text={interest}
                             selected={selectedInterests.includes(interest)}
                             onPress={() => toggleInterest(interest)}
