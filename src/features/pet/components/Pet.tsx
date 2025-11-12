@@ -11,6 +11,8 @@ import styles from './Pet.styles';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
+import { PetState, INITIAL_STATE } from '../types/pet.types';
+import { computeMoodFromStats } from '../petEffects';
 import { Card, CardVariants } from '../../../shared/components/Card';
 
 export type PetType = 'bear' | 'fox' | 'frog';
@@ -19,7 +21,9 @@ type PetProps = {
   type?: PetType; // puede venir o no
 };
 
-const DEBUG: boolean = true;
+// Respect RN dev flag so debug mode follows environment. DEBUG enables a local
+// editable copy of the pet state without persisting to Firestore.
+const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
 export const Pet = ({ type = 'bear' }) => {
   const { pet } = usePet();
@@ -27,12 +31,29 @@ export const Pet = ({ type = 'bear' }) => {
   // Determine the visual type to show (prop fallback to context)
   const petType = pet?.type ?? (type as PetType);
 
-  // Build an initial PetState from stored pet values (Firestore may store happiness/energy/mood)
-  const initialState = React.useMemo(() => ({
-    happiness: 75,
-    energy: 75,
-    satiety: 75,
-  }), [pet?.happiness, pet?.energy, pet?.satiety]);
+  // Build an initial PetState from stored pet values (Firestore may store
+  // either flat fields or a `stats` object with spanish keys). Prefer the
+  // decayed `pet.stats` shape when available (the context populates it).
+  const initialState = React.useMemo((): PetState => {
+    if (!pet) return INITIAL_STATE;
+    // If the context provided a decayed `stats` object (hambre/energia/diversion)
+    // use those values as canonical for the UI.
+    const statsAny: any = (pet as any).stats;
+    if (statsAny && (typeof statsAny.hambre === 'number' || typeof statsAny.energia === 'number' || typeof statsAny.diversion === 'number')) {
+      return {
+        happiness: typeof statsAny.diversion === 'number' ? statsAny.diversion : INITIAL_STATE.happiness,
+        energy: typeof statsAny.energia === 'number' ? statsAny.energia : INITIAL_STATE.energy,
+        satiety: typeof statsAny.hambre === 'number' ? statsAny.hambre : INITIAL_STATE.satiety,
+      };
+    }
+
+    // Fall back to flat pet fields (satiety/energy/happiness)
+    return {
+      happiness: typeof pet.happiness === 'number' ? pet.happiness : INITIAL_STATE.happiness,
+      energy: typeof (pet as any).energy === 'number' ? (pet as any).energy : INITIAL_STATE.energy,
+      satiety: typeof (pet as any).satiety === 'number' ? (pet as any).satiety : INITIAL_STATE.satiety,
+    };
+  }, [pet]);
 
   const { petState } = usePetState(initialState);
 
@@ -50,6 +71,10 @@ export const Pet = ({ type = 'bear' }) => {
 
   const displayName = pet?.name ?? 'BichoGou';
   const displayLevel = pet?.level ?? 1;
+  const displayXp = typeof pet?.xp === 'number' ? pet.xp : 0;
+  const XP_PER_LEVEL = 20; // ahora 20 XP por nivel para pruebas
+  const xpIntoLevel = displayXp % XP_PER_LEVEL;
+  const xpToNext = XP_PER_LEVEL - xpIntoLevel;
 
   const stats = [
     { key: 'satiety', src: require('../../../../assets/stats/hunger.png'), value: typeof petState.satiety === 'number' ? petState.satiety : 50 },
@@ -182,10 +207,12 @@ export const Pet = ({ type = 'bear' }) => {
             })}
           </View>
         </View>
+        <View style={styles.avatarSectionCentered}>
         <View style={styles.headerTop}>
           <Text style={styles.name}>{displayName}</Text>
+          <Text style={styles.levelSubText}>XP: {displayXp}</Text>
+          <Text style={styles.levelSubText}>{xpToNext} XP para nivel {displayLevel + 1}</Text>
         </View>
-        <View style={styles.avatarSectionCentered}>
           <Animated.View style={{ transform: [{ translateX: shake }] }}>
             <Animated.View
               style={[{ transform: pan.getTranslateTransform() }]}

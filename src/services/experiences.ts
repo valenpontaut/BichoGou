@@ -22,6 +22,7 @@ import {
   arrayRemove,
   documentId
 } from "../lib/firebase";
+import { applyExperienceEffectsToPet } from "../features/pet/petEffects";
 
 export type ExperienceCore = {
   title: string;
@@ -414,14 +415,26 @@ export const completeExperienceWithCode = async (
   const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
   const newUserXp = currentXp + awardedXp;
 
-  // Prepare pet update if present
+  // Linear XP -> Level conversion: 100 XP por nivel (nivel 1 = 0..99 XP)
+  const XP_PER_LEVEL = 20;
+  const computeLevelFromXp = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
+  const newLevel = computeLevelFromXp(newUserXp);
+
+  // Prepare pet update if present: apply decay + category effects
   let updatedPet: any | null = null;
   const petData: any = userData.pet ?? null;
   if (petData) {
-    // Increase happiness by a small amount (capped at 100)
-    const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
-    const newHappiness = Math.min(100, currentHappiness + 5);
-    updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
+    try {
+      const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
+      const { updatedPet: petAfter } = applyExperienceEffectsToPet(petData, categoriesList, new Date().toISOString());
+      petAfter.xp = newUserXp;
+      updatedPet = petAfter;
+    } catch (e) {
+      console.warn('[completeExperienceWithCode] failed to apply experience effects to pet, falling back to small happiness bump', e);
+      const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
+      const newHappiness = Math.min(100, currentHappiness + 5);
+      updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
+    }
   }
 
   // Persist user's completedExperiences, xp and pet updates.
@@ -431,29 +444,40 @@ export const completeExperienceWithCode = async (
   // query/display them later without fetching the original experience.
   const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
   const completedEntry = { id: experienceId, at: nowIso, categories: categoriesList };
-  try {
-    const patch: Record<string, any> = {
-      // arrayUnion of objects is supported; keeps backward compat for existing string entries
-      completedExperiences: arrayUnion(completedEntry),
-      xp: newUserXp,
-    };
-    if (updatedPet) {
-      patch['pet'] = updatedPet;
-    }
-    await updateDoc(userRef, patch);
-  } catch (e) {
     try {
-      const base: any = {
-        completedExperiences: [completedEntry],
+      // Persist completedExperiences and root xp. Do not duplicate xp inside pet (avoid redundancy).
+      const patch: Record<string, any> = {
+        completedExperiences: arrayUnion(completedEntry),
         xp: newUserXp,
       };
-      if (updatedPet) base.pet = updatedPet;
-      await setDoc(userRef, base, { merge: true });
-    } catch (err) {
-      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
-      throw err;
+      if (updatedPet) {
+        // Write back only the pet object but favor the canonical `stats` shape.
+        // Avoid writing nested xp inside pet to prevent duplicate XP fields.
+        const petToWrite = { ...(userData.pet ?? {}), ...(updatedPet as any) } as any;
+        if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
+        // Ensure we persist the derived level based on total user XP
+        try { petToWrite.level = typeof newLevel === 'number' ? newLevel : petToWrite.level; } catch (e) {}
+        patch['pet'] = petToWrite;
+      }
+      await updateDoc(userRef, patch);
+    } catch (e) {
+      try {
+        const base: any = {
+          completedExperiences: [completedEntry],
+          xp: newUserXp,
+        };
+        if (updatedPet) {
+          const petToWrite = { ...(userData.pet ?? {}), ...(updatedPet as any) } as any;
+          if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
+          try { petToWrite.level = typeof newLevel === 'number' ? newLevel : petToWrite.level; } catch (e) {}
+          base.pet = petToWrite;
+        }
+        await setDoc(userRef, base, { merge: true });
+      } catch (err) {
+        console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
+        throw err;
+      }
     }
-  }
 
   // Also add the user id to the experience's completedBy array (optional helpful trace)
   try {

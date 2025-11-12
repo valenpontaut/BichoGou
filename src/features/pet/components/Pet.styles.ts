@@ -49,6 +49,12 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   levelBadgeContainer: { alignItems: 'center' },
+  levelSubText: {
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.regularText,
+    color: '#020202ff',
+    marginTop: 6,
+  },
   levelCircle: {
     width: 64,
     height: 64,

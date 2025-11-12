@@ -5,10 +5,15 @@ import styles from './Pet.styles';
 type Props = { level: number };
 
 export const LevelBadge: React.FC<Props> = ({ level }) => {
+  // Use a different badge image when level > 1 to make progression visible.
+  const bgSource = level > 1
+    ? require('../../../../assets/buttons/medal.png')
+    : require('../../../../assets/level.png');
+
   return (
     <View style={styles.levelBadgeContainer}>
       <View style={styles.levelCircle}>
-        <NativeImage source={require('../../../../assets/level.png')} style={styles.levelBgImage} />
+        <NativeImage source={bgSource} style={styles.levelBgImage} />
         <Text style={styles.levelText}>{level}</Text>
       </View>
     </View>
