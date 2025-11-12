@@ -5,7 +5,7 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
-import { ExperienceDetails } from '../shared/components/ExperienceDetails';
+import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
@@ -49,7 +49,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
         return <ExperiencesScreen />;
       case 'ExperienceDetails':
           return selectedExperienceId ? (
-            <ExperienceDetails id={selectedExperienceId} visible={true} />
+            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => setCurrentScreen('Profile')}/>
           ) : (
             <ExperiencesScreen />
           );
@@ -63,7 +63,8 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}
-            onSeeAllSaved={openExperiencesCatalog}   // “Ver todas” → catálogo
+            onSeeAllSaved={openExperiencesCatalog}
+            onOpenAchievements={() => setCurrentScreen('Achievements')}
           />
         )
       default:
