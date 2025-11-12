@@ -346,7 +346,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <PixelButton
                 theme={useTheme()}
                 text="Ver todos"
-                onPress={onSeeAllAchievements}
+                onPress={onOpenAchievements}
               />
             </View>
           </View>
