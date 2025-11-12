@@ -3,7 +3,7 @@ import { TouchableOpacity, ImageBackground, Text, StyleSheet } from 'react-nativ
 import { FONT_FAMILY, FONT_SIZE } from '../../styles/theme';
 
 type PixelButtonProps = {
-    theme: 'frog';
+    theme: 'frog' | 'fox' | 'bear';
     text: string;
     selected?: boolean;
     onPress?: () => void;
@@ -11,24 +11,39 @@ type PixelButtonProps = {
 
 const BUTTON_IMAGES = {
     frog: [
-        { image: require('../../../assets/pixel-arts/buttons/button-1.png'), width: 240, height: 80 },
-        { image: require('../../../assets/pixel-arts/buttons/button-2.png'), width: 320, height: 80 },
-        { image: require('../../../assets/pixel-arts/buttons/button-3.png'), width: 400, height: 80 },
-        { image: require('../../../assets/pixel-arts/buttons/button-4.png'), width: 480, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/frog-button-480.png'), width: 480, height: 80 },
+    ],
+    fox: [
+        { image: require('../../../assets/pixel-arts/buttons/fox-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/fox-button-480.png'), width: 480, height: 80 },
+    ],
+    bear: [
+        { image: require('../../../assets/pixel-arts/buttons/bear-button-240.png'), width: 240, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-button-320.png'), width: 320, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-button-400.png'), width: 400, height: 80 },
+        { image: require('../../../assets/pixel-arts/buttons/bear-button-480.png'), width: 480, height: 80 },
     ],
 };
 
-const THEME_CONFIG = {
-    frog: {
-        textColor: '#0E3A11',
-        fontSize: FONT_SIZE.ButtonPixel,
-        height: 32,
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-    },
+const THEME_COLORS = {
+    frog: '#01343d',
+    fox: '#5c0029',
+    bear: '#43235f',
 };
 
-const selectBestImage = (theme: 'frog', desiredWidth: number, desiredHeight: number) => {
+const COMMON_CONFIG = {
+    fontSize: FONT_SIZE.ButtonPixel,
+    height: 32,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+};
+
+const selectBestImage = (theme: 'frog' | 'fox' | 'bear', desiredWidth: number, desiredHeight: number) => {
     const images = BUTTON_IMAGES[theme];
     const targetRatio = desiredWidth / desiredHeight;
     
@@ -54,9 +69,9 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
     selected = true, 
     onPress 
 }) => {
-    const config = THEME_CONFIG[theme];
-    const desiredWidth = text.length * 10 + config.paddingHorizontal * 6;
-    const desiredHeight = config.height;
+    const textColor = THEME_COLORS[theme];
+    const desiredWidth = text.length * 10 + COMMON_CONFIG.paddingHorizontal * 6;
+    const desiredHeight = COMMON_CONFIG.height;
     const selectedImage = selectBestImage(theme, desiredWidth, desiredHeight);
 
     return (
@@ -68,8 +83,8 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
                     {
                         width: desiredWidth,
                         height: desiredHeight,
-                        paddingVertical: config.paddingVertical,
-                        paddingHorizontal: config.paddingHorizontal,
+                        paddingVertical: COMMON_CONFIG.paddingVertical,
+                        paddingHorizontal: COMMON_CONFIG.paddingHorizontal,
                     },
                     !selected && styles.buttonInactive,
                 ]}
@@ -79,8 +94,8 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
                     style={[
                         styles.buttonText,
                         {
-                            color: config.textColor,
-                            fontSize: config.fontSize,
+                            color: textColor,
+                            fontSize: COMMON_CONFIG.fontSize,
                         },
                     ]}
                 >
