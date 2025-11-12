@@ -49,7 +49,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
         return <ExperiencesScreen />;
       case 'ExperienceDetails':
           return selectedExperienceId ? (
-            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} />
+            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => setCurrentScreen('Profile')}/>
           ) : (
             <ExperiencesScreen />
           );
