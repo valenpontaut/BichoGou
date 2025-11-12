@@ -194,23 +194,32 @@ export const addExperience = async (experience: ExperienceCore & ExperienceDetai
   } as Experience);
 
   // Grant publish achievement tier 1 to the experience owner (first publish)
+  // Grant 120 XP for the first publish achievement.
   try {
     const ownerId = experience.userId;
     if (ownerId) {
       const userRef = doc(db, 'users', ownerId);
       try {
         const userSnap = await getDoc(userRef);
+        const currentXp = userSnap.exists() 
+          ? (typeof (userSnap.data() as any).xp === 'number' 
+            ? (userSnap.data() as any).xp 
+            : 0)
+          : 0;
+        const xpAward = 120; // XP for publish-1 achievement
+        const newXp = currentXp + xpAward;
+
         if (!userSnap.exists()) {
-          await setDoc(userRef, { achievements: ['publish-1'] }, { merge: true });
-          console.log('[addExperience] created user doc and set achievements with publish-1 for', ownerId);
+          await setDoc(userRef, { achievements: ['publish-1'], xp: newXp }, { merge: true });
+          console.log('[addExperience] created user doc and set achievements with publish-1 (+120 XP) for', ownerId);
         } else {
           const userData: any = userSnap.data();
           if (!Array.isArray(userData.achievements)) {
-            await updateDoc(userRef, { achievements: ['publish-1'] });
-            console.log('[addExperience] initialized achievements field with publish-1 for', ownerId);
+            await updateDoc(userRef, { achievements: ['publish-1'], xp: newXp });
+            console.log('[addExperience] initialized achievements field with publish-1 (+120 XP) for', ownerId);
           } else {
-            await updateDoc(userRef, { achievements: arrayUnion('publish-1') });
-            console.log('[addExperience] granted publish-1 achievement (arrayUnion) to', ownerId);
+            await updateDoc(userRef, { achievements: arrayUnion('publish-1'), xp: newXp });
+            console.log('[addExperience] granted publish-1 achievement (arrayUnion) and +120 XP to', ownerId);
           }
         }
       } catch (e) {

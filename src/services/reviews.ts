@@ -162,26 +162,35 @@ export const addReview = async (experienceId: string, review: Review): Promise<s
     photos: review.photos ?? [],
   } as Review);
   // After creating the review, add the review achievement (tier 1) to the user if they don't have it yet.
+  // Grant 120 XP for the first review achievement.
   try {
     const userId = review.userId;
     if (userId) {
       const userRef = doc(db, 'users', userId);
       try {
         const userSnap = await getDoc(userRef);
+        const currentXp = userSnap.exists() 
+          ? (typeof (userSnap.data() as any).xp === 'number' 
+            ? (userSnap.data() as any).xp 
+            : 0)
+          : 0;
+        const xpAward = 120; // XP for review-1 achievement
+        const newXp = currentXp + xpAward;
+
         if (!userSnap.exists()) {
-          // User doc doesn't exist yet (?)
-          await setDoc(userRef, { achievements: ['review-1'] }, { merge: true });
-          console.log('[addReview] created user doc and set achievements with review-1 for', userId);
+          // User doc doesn't exist yet
+          await setDoc(userRef, { achievements: ['review-1'], xp: newXp }, { merge: true });
+          console.log('[addReview] created user doc and set achievements with review-1 (+120 XP) for', userId);
         } else {
           const userData: any = userSnap.data();
           if (!Array.isArray(userData.achievements)) {
             // Field missing or wrong type: set it explicitly
-            await updateDoc(userRef, { achievements: ['review-1'] });
-            console.log('[addReview] initialized achievements field with review-1 for', userId);
+            await updateDoc(userRef, { achievements: ['review-1'], xp: newXp });
+            console.log('[addReview] initialized achievements field with review-1 (+120 XP) for', userId);
           } else {
             // Normal case: add id idempotently
-            await updateDoc(userRef, { achievements: arrayUnion('review-1') });
-            console.log('[addReview] granted review-1 achievement (arrayUnion) to', userId);
+            await updateDoc(userRef, { achievements: arrayUnion('review-1'), xp: newXp });
+            console.log('[addReview] granted review-1 achievement (arrayUnion) and +120 XP to', userId);
           }
         }
       } catch (e) {
