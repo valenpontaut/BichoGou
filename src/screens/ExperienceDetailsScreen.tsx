@@ -1,17 +1,17 @@
-// src/screens/ExperienceDetailsScreen.tsx
 import React from "react";
-import { useRoute, RouteProp } from "@react-navigation/native";
 import { ExperienceDetails } from "../shared/components/ExperienceDetails";
 
-type RootStackParamList = {
-  ExperienceDetails: { id: string };
+type ExperienceDetailsScreenProps = {
+  id: string;
+  visible?: boolean;
+  onBack?: () => void;
 };
 
-type DetailsRoute = RouteProp<RootStackParamList, "ExperienceDetails">;
-
-const ExperienceDetailsScreen: React.FC = () => {
-  const { params } = useRoute<DetailsRoute>();
-  return <ExperienceDetails id={params.id} visible={true} />;
+export const ExperienceDetailsScreen: React.FC<ExperienceDetailsScreenProps>  = ({
+  id,
+  visible = true,
+  onBack,
+}) => {
+  return <ExperienceDetails id={id} visible={visible} onBack={onBack}/>;
 };
 
-export default ExperienceDetailsScreen;
