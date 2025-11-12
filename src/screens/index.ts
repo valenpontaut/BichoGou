@@ -6,3 +6,4 @@ export { MapScreen } from './MapScreen';
 export { default as ExperienceDetailsScreen } from './ExperienceDetailsScreen';
 export { PostCreatorScreen } from './PostCreatorScreen';
 export { EventCreatorScreen } from './EventCreatorScreen';
+export { AchievementsScreen } from './AchievementsScreen';

@@ -6,8 +6,9 @@ import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
+import { AchievementsScreen } from '../screens/AchievementsScreen';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -22,9 +23,11 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       case 'Home':
         return <HomeScreen onLogout={onLogout} />;
       case 'Pet':
-          return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
+          return <PetScreen onRequestPetCreation={onRequestPetCreation} onOpenAchievements={() => setCurrentScreen('Achievements')} />;
       case 'Experiences':
         return <ExperiencesScreen />;
+      case 'Achievements':
+        return <AchievementsScreen />;
       case 'Map':
         return <MapScreen />;
       default:
