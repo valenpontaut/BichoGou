@@ -133,14 +133,16 @@ const PixelLinkButton: React.FC<{
   </View>
 );
 
+const loadingGif = require('../../assets/loaders/paw.gif');
+
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   username = 'Tu Usuario',
   saved,
   completed,
   achievements = [],
-  avatarSource=require('../../assets/pixel-arts/happy-face.png'),
-  settingsIconSource=require('../../assets/pixel-arts/configuration.png'),
-  logoutIconSource=require('../../assets/pixel-arts/logout.png'),
+  avatarSource = require('../../assets/pixel-arts/happy-face.png'),
+  settingsIconSource = require('../../assets/pixel-arts/configuration.png'),
+  logoutIconSource = require('../../assets/pixel-arts/logout.png'),
   seeAllVariant = 'text',
   onLogout,
   onOpenExperience,
@@ -159,20 +161,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [showSettings, setShowSettings] = React.useState(false);
   const onOpenSettings = () => setShowSettings(true);
   const hasMoreThan3 = (arr?: any[]) => (Array.isArray(arr) ? arr.length > 3 : false);
-  
+
   React.useEffect(() => {
     if (hasLoadedRef.current) return;
 
     const shouldLoadSaved = saved == null;
     const shouldLoadCompleted = completed == null;
     const shouldLoadAchievements = achievements == null;
-  
+
     const user = auth.currentUser;
     if (!user || (!shouldLoadSaved && !shouldLoadCompleted && !shouldLoadAchievements)) return;
-  
+
     hasLoadedRef.current = true;
     setLoading(true);
-  
+
     (async () => {
       try {
         if (shouldLoadSaved) {
@@ -184,7 +186,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           } as Experience));
           setSavedState(mapped);
         }
-  
+
         if (shouldLoadCompleted) {
           const [docs, meta] = await Promise.all([
             fetchCompletedExperiencesForUser(user.uid),
@@ -199,7 +201,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           });
           setCompletedState(mapped);
         }
-  
+
         if (shouldLoadAchievements) {
           setAchievementsState((achievements ?? []));
         }
@@ -209,7 +211,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         setLoading(false);
       }
     })();
-  
+
   }, []);
 
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
@@ -277,8 +279,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               )}
               scrollEnabled={false}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
-              ListEmptyComponent={<Text style={styles.empty}>No tenés guardadas… aún! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
-            />
+              ListEmptyComponent={
+                loading ? (
+                  <View style={styles.emptyLoadingContainer}>
+                    <Image source={loadingGif} style={styles.loadingGif} />
+                  </View>
+                ) : (
+                  <Text style={styles.empty}>
+                    No tenés guardadas… aún! Revisa la lista de experiencias disponibles{' '}
+                    <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
+                  </Text>
+                )
+              } />
 
             {/* Ver todas (centrado) */}
             {hasMoreThan3(savedState) && !!onSeeAllSaved && (
@@ -313,8 +325,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               )}
               scrollEnabled={false}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
-              ListEmptyComponent={<Text style={styles.empty}>¡Aún no hay salidas! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
-            />
+              ListEmptyComponent={
+                loading ? (
+                  <View style={styles.emptyLoadingContainer}>
+                    <Image source={loadingGif} style={styles.loadingGif} />
+                  </View>
+                ) : (
+                  <Text style={styles.empty}>
+                    ¡Aún no hay salidas! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
+                  </Text>
+                )
+              } />
 
             {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
               <PixelLinkButton
@@ -347,7 +368,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 </PixelFrame>
               ))}
-              {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiancias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
+              {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
             <PixelLinkButton
@@ -356,6 +377,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               onPress={onSeeAllAchievements}
               testID="see-all-achievements"
             />
+
           </View>
         </PixelFrame>
       </ScrollView>
@@ -363,7 +385,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         onBack={() => setShowSettings(false)}
         visible={showSettings}
         onLogout={onLogout}
-        />
+      />
     </View>
   );
 };
@@ -432,4 +454,18 @@ const styles = StyleSheet.create({
   rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
   link: { color: PALETTE.accent, textDecorationLine: 'underline', fontWeight: '800' },
+  emptyLoadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingGif: {
+    width: 50,
+    height: 50,
+    resizeMode: 'contain',
+  },
+  emptyLoadingText: {
+    color: PALETTE.textDim,
+    fontStyle: 'italic',
+  },
+
 });
