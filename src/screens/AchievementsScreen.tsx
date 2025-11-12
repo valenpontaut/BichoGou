@@ -11,7 +11,7 @@ const imgEntreBronce2 = require('../../assets/achievements/entre-bronce2.png');
 const imgSocialBronce = require('../../assets/achievements/social-bronce.png');
 const imgDeporteGold = require('../../assets/achievements/depo-gold.png');
 const imgNaturalezaBronce = require('../../assets/achievements/naturaleza-bronce.png');
-const defaultImage = require('../../images/cafecito-patio.jpeg');
+const defaultImage = require('../../assets/achievements/entre-bronce2.png');
 
 /**
  * Map the original image path or name (from `achievement.ts`) to the actual
@@ -130,6 +130,7 @@ export const AchievementsScreen: React.FC = () => {
   return (
     <GridBackground>
       <View style={styles.container}>
+        <View style={styles.header} />
         <FlatList
           data={items}
           renderItem={renderAchievementCard}
@@ -153,6 +154,15 @@ export const AchievementsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  header: {
+    paddingHorizontal: SPACING.sm,
+    paddingTop: 40,
+    paddingBottom: SPACING.sm,
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingStart: SPACING.md,
+    alignItems: 'center',
   },
   listContent: {
     padding: SPACING.md,
