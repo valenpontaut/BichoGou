@@ -9,11 +9,39 @@ import {
   ImageSourcePropType,
   ScrollView,
 } from 'react-native';
+import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
+import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser } from '../services/experiences';
 
-type Experience = { id: string; title: string; when?: string };
+type Experience = { id: string; title: string; when?: string; imageUri?: string };
 type Achievement = { id: string; title: string; xp: number; icon?: keyof typeof Ionicons.glyphMap };
+
+const pickLatestIso = (arr?: string[]) => {
+  if (!arr || arr.length === 0) return undefined;
+  let best: string | undefined;
+  let bestTs = -Infinity;
+  for (const s of arr) {
+    const t = Date.parse(s);
+    if (!Number.isNaN(t) && t > bestTs) {
+      bestTs = t; best = s;
+    }
+  }
+  return best;
+};
+
+const timeAgoEs = (d?: Date) => {
+  if (!d) return undefined;
+  const s = Math.floor((Date.now() - d.getTime()) / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  const days = Math.floor(h / 24);
+  if (days > 30) return `hace ${Math.floor(days / 30)} mes(es)`;
+  if (days >= 1) return `hace ${days} día(s)`;
+  if (h >= 1) return `hace ${h} h`;
+  if (m >= 1) return `hace ${m} min`;
+  return 'hace segundos';
+};
 
 interface ProfileScreenProps {
   username?: string;
@@ -21,14 +49,15 @@ interface ProfileScreenProps {
   completed?: Experience[];
   achievements?: Achievement[];
   avatarSource?: ImageSourcePropType;
-  settingsIconSource?: ImageSourcePropType;      // icono config propio
-  logoutIconSource?: ImageSourcePropType;        // icono exit propio
-  seeAllVariant?: 'text' | 'icon';               // 'text' (default) | 'icon'
+  settingsIconSource?: ImageSourcePropType;
+  logoutIconSource?: ImageSourcePropType;
+  seeAllVariant?: 'text' | 'icon';
   onLogout?: () => void;
   onOpenExperience?: (id: string) => void;
   onSeeAllSaved?: () => void;
   onSeeAllCompleted?: () => void;
   onSeeAllAchievements?: () => void;
+  onOpenExperiencesCatalog?: () => void;
 }
 
 const PALETTE = {
@@ -47,34 +76,17 @@ const PixelFrame: React.FC<{ style?: any; children?: React.ReactNode }> = ({ sty
   </View>
 );
 
-const PixelImageButton: React.FC<{
-  source?: ImageSourcePropType;
-  fallbackIcon?: keyof typeof Ionicons.glyphMap;
-  onPress?: () => void;
-  size?: number;
-  accessibilityLabel?: string;
-}> = ({ source, fallbackIcon = 'settings-sharp', onPress, size = 22, accessibilityLabel }) => (
-  <TouchableOpacity onPress={onPress} accessibilityLabel={accessibilityLabel} style={{ marginLeft: 8 }}>
-    <PixelFrame>
-      <View style={{ padding: 6, alignItems: 'center', justifyContent: 'center' }}>
-        {source ? (
-          <Image source={source} style={{ width: size, height: size, resizeMode: 'contain' }} />
-        ) : (
-          <Ionicons name={fallbackIcon} size={size} color={PALETTE.textDark} />
-        )}
-      </View>
-    </PixelFrame>
-  </TouchableOpacity>
-);
-
-const ExperienceRow: React.FC<{
+const ExperienceThumbRow: React.FC<{
   item: Experience;
   onPress?: () => void;
-  icon: keyof typeof Ionicons.glyphMap;
-}> = ({ item, onPress, icon }) => (
+}> = ({ item, onPress }) => (
   <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.85}>
-    <View style={styles.rowIconWrap}>
-      <Ionicons name={icon} size={18} color={PALETTE.textDark} />
+    <View style={styles.rowThumbWrap}>
+      {item.imageUri ? (
+        <Image source={{ uri: item.imageUri }} style={styles.rowThumb} />
+      ) : (
+        <Ionicons name="image-outline" size={22} color={PALETTE.textDim} />
+      )}
     </View>
     <View style={styles.rowTextWrap}>
       <Text style={styles.rowTitle} numberOfLines={1}>{item.title}</Text>
@@ -95,19 +107,6 @@ const SectionHeader: React.FC<{
       {leftIcon && <Ionicons name={leftIcon} size={16} color={PALETTE.textDark} style={{ marginRight: 6 }} />}
       <Text style={styles.cardTitle}>{title}</Text>
     </View>
-
-    {onPress && (
-      variant === 'icon' ? (
-        <TouchableOpacity onPress={onPress} accessibilityLabel={`Ver más de ${title}`}>
-          <Ionicons name="ellipsis-horizontal" size={18} color={PALETTE.textDark} />
-        </TouchableOpacity>
-      ) : (
-        <TouchableOpacity onPress={onPress} accessibilityLabel={`Ver más de ${title}`} style={styles.seeAll}>
-          <Text style={styles.seeAllText}>Ver más</Text>
-          <Ionicons name="chevron-forward" size={16} color={PALETTE.textDark} />
-        </TouchableOpacity>
-      )
-    )}
   </View>
 );
 
@@ -137,16 +136,8 @@ const PixelLinkButton: React.FC<{
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   username = 'Tu Usuario',
-  saved = [
-    { id: 's1', title: 'Caminata por la Reserva', when: 'este finde' },
-    { id: 's2', title: 'Café pet-friendly' },
-    { id: 's3', title: 'Picnic en Bosques' },
-    { id: 's4', title: 'Feria orgánica' },
-  ],
-  completed = [
-    { id: 'c1', title: 'Plaza Saavedra', when: 'ayer' },
-    { id: 'c2', title: 'Paseo Costanera', when: 'hace 1 semana' },
-  ],
+  saved,
+  completed,
   achievements = [
     { id: 'a1', title: 'Explorador Verde I', xp: 80, icon: 'leaf' },
     { id: 'a2', title: 'Café Filtrado I', xp: 60, icon: 'cafe' },
@@ -162,14 +153,75 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSeeAllSaved,
   onSeeAllCompleted,
   onSeeAllAchievements,
+  onOpenExperiencesCatalog,
 }) => {
+  const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
+  const [completedState, setCompletedState] = React.useState<Experience[]>(completed ?? []);
+  const [achievementsState, setAchievementsState] = React.useState<Achievement[]>(achievements ?? []);
+  const [loading, setLoading] = React.useState(false);
+
   const top3 = <T,>(arr: T[]) => arr.slice(0, 3);
-
   const [showSettings, setShowSettings] = React.useState(false);
+  const onOpenSettings = () => setShowSettings(true);
+  const hasMoreThan3 = (arr?: any[]) => (Array.isArray(arr) ? arr.length > 3 : false);
+  
+  React.useEffect(() => {
+    const shouldLoadSaved = saved == null;
+    const shouldLoadCompleted = completed == null;
+    const shouldLoadAchievements = achievements == null;
+  
+    const user = auth.currentUser;
+    if (!user || (!shouldLoadSaved && !shouldLoadCompleted && !shouldLoadAchievements)) return;
+  
+    let active = true;
+    setLoading(true);
+  
+    (async () => {
+      try {
+        if (shouldLoadSaved) {
+          const s = await fetchSavedExperiencesForUser(user.uid);
+          if (active) {
+            const mapped = s.map(exp => ({
+              id: exp.id,
+              title: exp.title,
+              imageUri: exp.thumbnailUrl || exp.photos?.[0],
+            } as Experience));
+            setSavedState(mapped);
+          }
+        }
+  
+        if (shouldLoadCompleted) {
+          const [docs, meta] = await Promise.all([
+            fetchCompletedExperiencesForUser(user.uid),
+            fetchCompletedExperiencesMetaForUser(user.uid),
+          ]);
+          if (active) {
+            const mapped = docs.map(it => {
+              const latest = pickLatestIso(meta[it.id]); // meta[it.id] es string[]
+              const when = latest ? timeAgoEs(new Date(latest)) : undefined;
+              return { id: it.id, title: it.title, when };
+            });
+            setCompletedState(mapped);
+          }
+        }
+  
+        if (shouldLoadAchievements) {
+          // por ahora hardcodeado como pediste
+          setAchievementsState((achievements ?? []));
+        }
+      } catch (e) {
+        console.error('Profile load error:', e);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+  
+    return () => { active = false; };
+  }, [saved, completed, achievements]);
 
-  const onOpenSettings = () => {
-    setShowSettings(true);
-  }
+  React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
+  React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
+  // React.useEffect(() => { if (achievements) setAchievementsState(achievements); }, [achievements]);
 
   return (
     <View style={styles.container}>
@@ -222,27 +274,28 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             />
 
             <FlatList
-              data={top3(saved)}
+              data={top3(savedState)}
               keyExtractor={(i) => i.id}
               renderItem={({ item }) => (
-                <ExperienceRow
+                <ExperienceThumbRow
                   item={item}
-                  icon="bookmarks"
                   onPress={() => onOpenExperience?.(item.id)}
                 />
               )}
               scrollEnabled={false}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
-              ListEmptyComponent={<Text style={styles.empty}>No tenés guardadas… aún 😉</Text>}
+              ListEmptyComponent={<Text style={styles.empty}>No tenés guardadas… aún! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             />
 
             {/* Ver todas (centrado) */}
-            <PixelLinkButton
-              label="Ver todas"
-              iconOnly={seeAllVariant === 'icon'}
-              onPress={onSeeAllSaved}
-              testID="see-all-saved"
-            />
+            {hasMoreThan3(savedState) && !!onSeeAllSaved && (
+              <PixelLinkButton
+                label="Ver todas"
+                iconOnly={seeAllVariant === 'icon'}
+                onPress={onSeeAllSaved}
+                testID="see-all-saved"
+              />
+            )}
           </View>
         </PixelFrame>
 
@@ -257,26 +310,27 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             />
 
             <FlatList
-              data={top3(completed)}
+              data={top3(completedState)}
               keyExtractor={(i) => i.id}
               renderItem={({ item }) => (
-                <ExperienceRow
+                <ExperienceThumbRow
                   item={item}
-                  icon="paw"
                   onPress={() => onOpenExperience?.(item.id)}
                 />
               )}
               scrollEnabled={false}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
-              ListEmptyComponent={<Text style={styles.empty}>¡Aún no hay salidas!</Text>}
+              ListEmptyComponent={<Text style={styles.empty}>¡Aún no hay salidas! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             />
 
-            <PixelLinkButton
-              label="Ver todas"
-              iconOnly={seeAllVariant === 'icon'}
-              onPress={onSeeAllCompleted}
-              testID="see-all-completed"
-            />
+            {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
+              <PixelLinkButton
+                label="Ver todas"
+                iconOnly={seeAllVariant === 'icon'}
+                onPress={onSeeAllCompleted}
+                testID="see-all-completed"
+              />
+            )}
           </View>
         </PixelFrame>
 
@@ -381,4 +435,8 @@ const styles = StyleSheet.create({
   badgeXP: { color: PALETTE.accent, fontSize: 11, fontWeight: '800' },
 
   empty: { color: PALETTE.textDim, fontStyle: 'italic', marginTop: 4 },
+
+  rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
+  link: { color: PALETTE.accent, textDecorationLine: 'underline', fontWeight: '800' },
 });
