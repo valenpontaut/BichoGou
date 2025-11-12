@@ -2,12 +2,12 @@ import GridBackground from "../shared/components/gridBackgraound";
 
 // styles/theme.ts
 export const COLORS = {
-  mainBackground: '#f5e9d3ff', //  (crema/beige) → Fondo principal o áreas especiales
-  secondaryBackground: '#BADAED', // (azul claro) → Fondos secundarios, cards, secciones alternas
+  mainBackground: '#CFEFD0', //  (verdecito) → Fondo principal o áreas especiales
+  secondaryBackground: '#E9F9E6', // (verde claro) → Fondos secundarios, cards, secciones alternas
   writingBackground: '#d9eefbcc', // (azul mas claro) → Fondos escribibles
   primary: '#609BD6', // (azul medio) → Botones primarios, headers, elementos principales
-  border:'#365574',
-  mainText: '#365574', // (azul oscuro) → Textos principales, navegación, footer
+  border:'#163F1A',
+  mainText: '#163F1A', // (azul oscuro) → Textos principales, navegación, footer
   highlights: '#EBB746', // (amarillo dorado) → Highlights, badges, notificaciones
   text: '#2A3240', // (gris oscuro) → Textos secundarios, descripciones
   greyText:'#b9b9b9ff',

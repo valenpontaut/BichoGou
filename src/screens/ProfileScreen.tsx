@@ -12,6 +12,7 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser } from '../services/experiences';
 
 type Experience = { id: string; title: string; when?: string; imageUri?: string };
@@ -71,7 +72,7 @@ const PALETTE = {
 };
 
 const PixelFrame: React.FC<{ style?: any; children?: React.ReactNode }> = ({ style, children }) => (
-  <View style={[{ borderWidth: 2, borderColor: PALETTE.borderDark, backgroundColor: PALETTE.panel }, style]}>
+  <View style={[{ borderWidth: 2, borderColor: PALETTE.borderDark, backgroundColor: COLORS.secondaryBackground }, style]}>
     <View style={{ borderWidth: 2, borderColor: PALETTE.borderLight }}>{children}</View>
   </View>
 );
@@ -376,7 +377,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: PALETTE.bg },
+  container: { flex: 1, backgroundColor: COLORS.mainBackground },
 
   header: {
     flexDirection: 'row',
@@ -398,9 +399,9 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 12,
     color: PALETTE.textDark,
+    fontFamily: FONT_FAMILY.titles,
     fontSize: 20,
     fontWeight: '800',
-    letterSpacing: 1,
     textTransform: 'uppercase',
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 4 },
