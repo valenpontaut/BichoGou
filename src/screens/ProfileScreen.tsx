@@ -62,8 +62,6 @@ interface ProfileScreenProps {
 }
 
 const PALETTE = {
-  bg: '#CFEFD0',
-  panel: '#E9F9E6',
   borderDark: '#0E3A11',
   borderLight: '#9BDC9B',
   textDark: '#163F1A',
@@ -139,12 +137,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   username = 'Tu Usuario',
   saved,
   completed,
-  achievements = [
-    { id: 'a1', title: 'Explorador Verde I', xp: 80, icon: 'leaf' },
-    { id: 'a2', title: 'Café Filtrado I', xp: 60, icon: 'cafe' },
-    { id: 'a3', title: 'Ritmo en la Sangre', xp: 90, icon: 'musical-notes' },
-    { id: 'a4', title: 'Gourmet Nómada', xp: 70, icon: 'fast-food' },
-  ],
+  achievements = [],
   avatarSource=require('../../assets/pixel-arts/happy-face.png'),
   settingsIconSource=require('../../assets/pixel-arts/configuration.png'),
   logoutIconSource=require('../../assets/pixel-arts/logout.png'),
@@ -156,6 +149,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSeeAllAchievements,
   onOpenExperiencesCatalog,
 }) => {
+  const hasLoadedRef = React.useRef(false);
   const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
   const [completedState, setCompletedState] = React.useState<Experience[]>(completed ?? []);
   const [achievementsState, setAchievementsState] = React.useState<Achievement[]>(achievements ?? []);
@@ -167,6 +161,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const hasMoreThan3 = (arr?: any[]) => (Array.isArray(arr) ? arr.length > 3 : false);
   
   React.useEffect(() => {
+    if (hasLoadedRef.current) return;
+
     const shouldLoadSaved = saved == null;
     const shouldLoadCompleted = completed == null;
     const shouldLoadAchievements = achievements == null;
@@ -174,21 +170,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const user = auth.currentUser;
     if (!user || (!shouldLoadSaved && !shouldLoadCompleted && !shouldLoadAchievements)) return;
   
-    let active = true;
+    hasLoadedRef.current = true;
     setLoading(true);
   
     (async () => {
       try {
         if (shouldLoadSaved) {
           const s = await fetchSavedExperiencesForUser(user.uid);
-          if (active) {
-            const mapped = s.map(exp => ({
-              id: exp.id,
-              title: exp.title,
-              imageUri: exp.thumbnailUrl || exp.photos?.[0],
-            } as Experience));
-            setSavedState(mapped);
-          }
+          const mapped = s.map(exp => ({
+            id: exp.id,
+            title: exp.title,
+            imageUri: exp.thumbnailUrl || exp.photos?.[0],
+          } as Experience));
+          setSavedState(mapped);
         }
   
         if (shouldLoadCompleted) {
@@ -196,29 +190,27 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             fetchCompletedExperiencesForUser(user.uid),
             fetchCompletedExperiencesMetaForUser(user.uid),
           ]);
-          if (active) {
-            const mapped = docs.map(it => {
-              const latest = pickLatestIso(meta[it.id]); // meta[it.id] es string[]
-              const when = latest ? timeAgoEs(new Date(latest)) : undefined;
-              return { id: it.id, title: it.title, when };
-            });
-            setCompletedState(mapped);
-          }
+          console.log('Completed experiences meta:', meta);
+          console.log('Completed experiences docs:', docs);
+          const mapped = docs.map(it => {
+            const latest = pickLatestIso(meta[it.id]);
+            const when = latest ? timeAgoEs(new Date(latest)) : undefined;
+            return { id: it.id, title: it.title, when };
+          });
+          setCompletedState(mapped);
         }
   
         if (shouldLoadAchievements) {
-          // por ahora hardcodeado como pediste
           setAchievementsState((achievements ?? []));
         }
       } catch (e) {
         console.error('Profile load error:', e);
       } finally {
-        if (active) setLoading(false);
+        setLoading(false);
       }
     })();
   
-    return () => { active = false; };
-  }, [saved, completed, achievements]);
+  }, []);
 
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
@@ -355,7 +347,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 </PixelFrame>
               ))}
-              {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros 🏆</Text>}
+              {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiancias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
             <PixelLinkButton
