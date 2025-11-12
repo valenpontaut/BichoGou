@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
+import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 
 export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails';
 
@@ -42,63 +43,96 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       </View>
 
       {/* Navegación personalizada */}
-      <View style={styles.navigation}>
-        <TouchableOpacity 
-          style={[styles.navButton, currentScreen === 'Home' && styles.navButtonActive]}
-          onPress={() => setCurrentScreen('Home')}
-        >
-          <Ionicons 
-            name={currentScreen === 'Home' ? 'home' : 'home-outline'} 
-            size={24} 
-            color={currentScreen === 'Home' ? '#007AFF' : '#999'} 
-          />
-          <Text style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}>
-            Inicio
-          </Text>
-        </TouchableOpacity>
+      {showBottomNav && (
+        <View style={styles.navigationWrapper}>
+          <View style={styles.pixelFrame}>
+            <View style={styles.pixelInner} />
+            <View style={styles.navigation}>
+            <TouchableOpacity
+              style={[styles.navButton, currentScreen === 'Home' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Home')}
+            >
+              <Ionicons
+                name={currentScreen === 'Home' ? 'home' : 'home-outline'}
+                size={24}
+                color={currentScreen === 'Home' ? COLORS.primary : COLORS.greyText}
+              />
+              <Text
+                style={[styles.navText, currentScreen === 'Home' && styles.navTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                ellipsizeMode="clip"
+              >
+                Inicio
+              </Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
-          onPress={() => setCurrentScreen('Experiences')}
-        >
-          <Ionicons 
-            name={currentScreen === 'Experiences' ? 'sparkles' : 'sparkles-outline'} 
-            size={24} 
-            color={currentScreen === 'Experiences' ? '#007AFF' : '#999'} 
-          />
-          <Text style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}>
-            Experiencias
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Experiences')}
+            >
+              <Ionicons
+                name={currentScreen === 'Experiences' ? 'sparkles' : 'sparkles-outline'}
+                size={24}
+                color={currentScreen === 'Experiences' ? COLORS.primary : COLORS.greyText}
+              />
+              <Text
+                style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                ellipsizeMode="clip"
+              >
+                Experiencias
+              </Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.navButton, currentScreen === 'Map' && styles.navButtonActive]}
-          onPress={() => setCurrentScreen('Map')}
-        >
-          <Ionicons 
-            name={currentScreen === 'Map' ? 'map' : 'map-outline'} 
-            size={24} 
-            color={currentScreen === 'Map' ? '#007AFF' : '#999'} 
-          />
-          <Text style={[styles.navText, currentScreen === 'Map' && styles.navTextActive]}>
-            Mapa
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.navButton, currentScreen === 'Map' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Map')}
+            >
+              <Ionicons
+                name={currentScreen === 'Map' ? 'map' : 'map-outline'}
+                size={24}
+                color={currentScreen === 'Map' ? COLORS.primary : COLORS.greyText}
+              />
+              <Text
+                style={[styles.navText, currentScreen === 'Map' && styles.navTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                ellipsizeMode="clip"
+              >
+                Mapa
+              </Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.navButton, currentScreen === 'Pet' && styles.navButtonActive]}
-          onPress={() => setCurrentScreen('Pet')}
-        >
-          <Ionicons 
-            name={currentScreen === 'Pet' ? 'paw' : 'paw-outline'} 
-            size={24} 
-            color={currentScreen === 'Pet' ? '#007AFF' : '#999'} 
-          />
-          <Text style={[styles.navText, currentScreen === 'Pet' && styles.navTextActive]}>
-            Mascota
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              style={[styles.navButton, currentScreen === 'Pet' && styles.navButtonActive]}
+              onPress={() => setCurrentScreen('Pet')}
+            >
+              <Ionicons
+                name={currentScreen === 'Pet' ? 'paw' : 'paw-outline'}
+                size={24}
+                color={currentScreen === 'Pet' ? COLORS.primary : COLORS.greyText}
+              />
+              <Text
+                style={[styles.navText, currentScreen === 'Pet' && styles.navTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                ellipsizeMode="clip"
+              >
+                Mascota
+              </Text>
+            </TouchableOpacity>
+          </View>
+            <View style={styles.cornerAccent} />
+            <View style={[styles.cornerAccent, styles.cornerAccentBottom]} />
+          </View>
+        </View>
+      )}
     </View>
   );
 };
@@ -106,36 +140,93 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
   },
+  navigationWrapper: {
+    paddingHorizontal: SPACING.sm,
+    paddingBottom: Platform.select({ ios: SPACING.md, android: SPACING.sm }),
+    paddingTop: SPACING.sm,
+  },
+  pixelFrame: {
+    position: 'relative',
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: '#8b5a2b',
+    backgroundColor: '#8b5a2b',
+    padding: 1.5,
+    shadowColor: '#3b2412',
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: Platform.OS === 'android' ? 8 : 0,
+  },
+  pixelInner: {
+    position: 'absolute',
+    inset: 7,
+    borderWidth: 2,
+    borderColor: '#f1d7a5',
+    borderRadius: 20,
+    opacity: 0.4,
+  },
   navigation: {
+    position: 'relative',
     flexDirection: 'row',
-    backgroundColor: 'white',
-    borderTopWidth: 1,
-    borderTopColor: '#e1e5e9',
-    paddingBottom: 28,
-    paddingTop: 5,
-    height: 78,
+    backgroundColor: '#fbe9c8',
+    borderRadius: 20,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.sm,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#f1d7a5',
   },
   navButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 5,
+    paddingVertical: 6,
+    borderRadius: 14,
+    marginHorizontal: 2,
   },
   navButtonActive: {
-    // Estilo para botón activo si necesitas algo específico
+    backgroundColor: '#fdf1d6',
+    borderWidth: 2,
+    borderColor: COLORS.highlights,
+    shadowColor: '#b68b3b',
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: Platform.OS === 'android' ? 4 : 0,
   },
   navText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#999',
-    marginTop: 2,
+    color: '#6d5834',
+    marginTop: 4,
+    fontFamily: FONT_FAMILY.titles,
+    letterSpacing: 0.5,
+    textAlign: 'center',
+    fontSize: 7,
+    lineHeight: 11,
   },
   navTextActive: {
-    color: '#007AFF',
+    color: '#3c2b15',
+  },
+  cornerAccent: {
+    position: 'absolute',
+    top: -6,
+    left: SPACING.md + 8,
+    width: 14,
+    height: 14,
+    borderRadius: 3,
+    backgroundColor: '#f8d787',
+    borderWidth: 2,
+    borderColor: '#8b5a2b',
+  },
+  cornerAccentBottom: {
+    top: undefined,
+    bottom: -6,
+    right: SPACING.md + 8,
+    left: undefined,
   },
 });
