@@ -4,7 +4,6 @@ import GridBackground from '../shared/components/gridBackgraound';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { spriteData } from '../features/achievements/achievement';
 
-// static requires for local achievement images (current folder: assets/achievements)
 const imgGastroBronce = require('../../assets/achievements/gastro-bronce.png');
 const imgEntreBronce = require('../../assets/achievements/entre-bronce.png');
 const imgEntreBronce2 = require('../../assets/achievements/entre-bronce2.png');
@@ -13,11 +12,7 @@ const imgDeporteGold = require('../../assets/achievements/depo-gold.png');
 const imgNaturalezaBronce = require('../../assets/achievements/naturaleza-bronce.png');
 const defaultImage = require('../../assets/achievements/entre-bronce2.png');
 
-/**
- * Map the original image path or name (from `achievement.ts`) to the actual
- * asset file present in `assets/achievements`. We match by keywords so renombrar
- * archivos no romperá la pantalla mientras exista una imagen representativa.
- */
+
 const mapImage = (imgPath?: string) => {
   if (!imgPath) return defaultImage;
   const p = imgPath.toLowerCase();
@@ -45,39 +40,40 @@ export const AchievementsScreen: React.FC = () => {
   const items = useMemo<CardItem[]>(() => {
     const out: CardItem[] = [];
 
-    // do exp -> categories -> array
+    // categories
     const doExp = spriteData['do exp'];
-    Object.keys(doExp).forEach((cat) => {
-      const arr = (doExp as any)[cat] as any[];
+    Object.keys(doExp).forEach((category) => {
+      const arr = (doExp as any)[category] as any[];
       arr.forEach((a, i) => {
         out.push({
-          id: `doexp-${cat}-${i}`,
+          id: `doexp-${category}-${i}`,
           title: a.name,
-          description: `${a.xp} XP · x${a.quantity} · ${cat}`,
+          description: `${category} · x${a.quantity} · ${a.xp} XP `,
           imageUri: mapImage(a.image),
         });
       });
     });
 
-    // review and publish exp (tiers)
+    // reviews
     const reviews = spriteData['review'] as any;
     Object.keys(reviews).forEach((tier) => {
       const a = (reviews as any)[tier];
       out.push({
         id: `review-${tier}`,
         title: a.name,
-        description: `${a.xp} XP · x${a.quantity} · Rango ${tier}`,
+        description: `Review · x${a.quantity} · ${a.xp} XP`,
         imageUri: mapImage(a.image),
       });
     });
 
+    // publicaciones
     const publishes = spriteData['publish exp'] as any;
     Object.keys(publishes).forEach((tier) => {
       const a = (publishes as any)[tier];
       out.push({
         id: `publish-${tier}`,
         title: a.name,
-        description: `${a.xp} XP · x${a.quantity} · Rango ${tier}`,
+        description: `Publish · x${a.quantity} · ${a.xp} XP`,
         imageUri: mapImage(a.image),
       });
     });
