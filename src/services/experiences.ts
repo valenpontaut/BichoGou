@@ -193,6 +193,34 @@ export const addExperience = async (experience: ExperienceCore & ExperienceDetai
     completionCode,
   } as Experience);
 
+  // Grant publish achievement tier 1 to the experience owner (first publish)
+  try {
+    const ownerId = experience.userId;
+    if (ownerId) {
+      const userRef = doc(db, 'users', ownerId);
+      try {
+        const userSnap = await getDoc(userRef);
+        if (!userSnap.exists()) {
+          await setDoc(userRef, { achievements: ['publish-1'] }, { merge: true });
+          console.log('[addExperience] created user doc and set achievements with publish-1 for', ownerId);
+        } else {
+          const userData: any = userSnap.data();
+          if (!Array.isArray(userData.achievements)) {
+            await updateDoc(userRef, { achievements: ['publish-1'] });
+            console.log('[addExperience] initialized achievements field with publish-1 for', ownerId);
+          } else {
+            await updateDoc(userRef, { achievements: arrayUnion('publish-1') });
+            console.log('[addExperience] granted publish-1 achievement (arrayUnion) to', ownerId);
+          }
+        }
+      } catch (e) {
+        console.warn('[addExperience] failed to add publish achievement for user', ownerId, e);
+      }
+    }
+  } catch (err) {
+    console.warn('[addExperience] non-fatal error while granting publish achievement', err);
+  }
+
   const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
   if (imageUri) {
     const thumbnailRef = ref(storage, `experiences/${experienceRef.id}/thumbnail.jpg`);
@@ -486,7 +514,87 @@ export const completeExperienceWithCode = async (
     // If experience update fails for some reason, continue - the main truth is in users/{uid}
     console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
   }
-
+// Check and unlock achievements based on completed experiences
+  try {
+     await checkAndUnlockAchievements(userId).catch(e => console.warn('[completeExperienceWithCode] achievement check failed (non-fatal)', e));
+  } catch (e) {
+    console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
+  }
   console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, newUserXp });
   return { success: true, awardedXp, newUserXp, updatedPet };
+};
+
+/**
+ * Check and unlock achievements for a user based on completed experiences.
+ * Verifies 'do exp' achievements by checking if user has enough completed
+ * experiences in each category to unlock each achievement medal.
+ */
+export const checkAndUnlockAchievements = async (userId: string): Promise<void> => {
+  try {
+    // Import spriteData with achievements data
+    const { spriteData } = await import('../features/achievements/achievement');
+    
+    const userRef = doc(db, 'users', userId);
+    const userSnap = await getDoc(userRef);
+    
+    if (!userSnap.exists()) {
+      console.warn('[checkAndUnlockAchievements] user not found', userId);
+      return;
+    }
+    
+    const userData: any = userSnap.data();
+    
+    // Get completed experiences with categories
+    const completed: any[] = Array.isArray(userData.completedExperiences) 
+      ? userData.completedExperiences 
+      : [];
+    
+    // Get current achievements (array of achievement IDs)
+    // Create the field if it doesn't exist
+    const currentAchievements: string[] = Array.isArray(userData.achievements)
+      ? userData.achievements
+      : [];
+    
+    if (!Array.isArray(userData.achievements)) {
+      await updateDoc(userRef, { achievements: [] });
+      console.log('[checkAndUnlockAchievements] created achievements field for', userId);
+    }
+    
+    const newAchievements = [...currentAchievements];
+    let hasChanges = false;
+    
+    // Check 'do exp' achievements by category
+    const doExpData = spriteData['do exp'] as any;
+    const categories = Object.keys(doExpData) as string[];
+    
+    for (const category of categories) {
+      const achievementsInCategory = doExpData[category] as any[];
+      
+      // Count how many completed experiences have this category
+      const countInCategory = completed.filter((entry: any) => {
+        const cats = Array.isArray(entry.categories) ? entry.categories : [];
+        return cats.includes(category);
+      }).length;
+            
+      // Check each achievement in this category
+      achievementsInCategory.forEach((achievement: any, index: number) => {
+        const achievementId = `doexp-${category}-${index}`;
+        const requiredQuantity = achievement.quantity;
+        
+        // If user has enough experiences and hasn't unlocked this yet
+        if (countInCategory >= requiredQuantity && !newAchievements.includes(achievementId)) {
+          newAchievements.push(achievementId);
+          hasChanges = true;
+          console.log('[checkAndUnlockAchievements] unlocked', achievementId, { category, requiredQuantity, countInCategory });
+        }
+      });
+    }
+    
+    // Persist if there are changes
+    if (hasChanges) {
+      await updateDoc(userRef, { achievements: newAchievements });
+    }
+  } catch (e) {
+    console.error('[checkAndUnlockAchievements] error', e);
+  }
 };
