@@ -1,13 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
-import { PetState, PetMood, PetAction } from '../types/pet.types';
+import { PetState, PetMood, PetAction, INITIAL_STATE } from '../types/pet.types';
 import { auth, db, doc, updateDoc } from '../../../lib/firebase';
-
-const INITIAL_STATE: PetState = {
-  mood: 'neutral',
-  happiness: 0,
-  energy: 100,
-};
 
 export const usePetState = (initialState?: PetState) => {
   const [petState, setPetState] = useState<PetState>(initialState ?? INITIAL_STATE);
@@ -23,7 +17,6 @@ export const usePetState = (initialState?: PetState) => {
     // Avoid updating state if values are the same to prevent update loops when callers
     // recreate an `initialState` object on every render.
     const same =
-      stateRef.current.mood === initialState.mood &&
       stateRef.current.happiness === initialState.happiness &&
       stateRef.current.energy === initialState.energy;
     if (!same) {
@@ -41,7 +34,6 @@ export const usePetState = (initialState?: PetState) => {
       const dbPatch: Record<string, any> = {};
       if (typeof patch.happiness === 'number') dbPatch['pet.happiness'] = Math.round(Math.max(0, Math.min(100, patch.happiness)));
       if (typeof patch.energy === 'number') dbPatch['pet.energy'] = patch.energy;
-      if (typeof patch.mood === 'string') dbPatch['pet.mood'] = patch.mood;
       if (Object.keys(dbPatch).length === 0) return;
       dbPatch['pet.updatedAt'] = new Date().toISOString();
       await updateDoc(userRef, dbPatch);
@@ -70,7 +62,6 @@ export const usePetState = (initialState?: PetState) => {
       setPetState(prev => {
         const next: PetState = {
           ...prev,
-          mood: 'happy' as PetMood,
           happiness: Math.min(prev.happiness + rate, 100),
         };
         stateRef.current = next;
@@ -99,7 +90,6 @@ export const usePetState = (initialState?: PetState) => {
     setPetState((prev) => {
       const next: PetState = {
         ...prev,
-        mood: 'happy' as PetMood,
         happiness: Math.min(prev.happiness + 10, 100),
       };
       // schedule a debounced persist
@@ -120,7 +110,6 @@ export const usePetState = (initialState?: PetState) => {
     setPetState((prev) => {
       const next: PetState = {
         ...prev,
-        mood: 'excited' as PetMood,
         happiness: Math.min(prev.happiness + 15, 100),
         energy: Math.max(prev.energy - 5, 0),
       };

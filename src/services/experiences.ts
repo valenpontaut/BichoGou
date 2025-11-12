@@ -46,12 +46,14 @@ export type ExperienceDetails = {
   endTime?: string;
   daysOfWeek?: number[]; 
   location?: LocationData;
-  type: ExperienceType ; 
+  type?: ExperienceType ; 
   photos?: string[];
   rating?: number;
   reviewsCount: number;
   scheduleText?: string;
   time?: string;
+  // Categorías temáticas de la experiencia (ej: Gastronomía, Deporte, Naturaleza...)
+  categories?: string[];
   // Código alfanumérico corto (5 caracteres) usado para marcar una experiencia como "completa"
   completionCode?: string;
   // Fecha simple opcional (legacy field used by some callers)
@@ -339,9 +341,30 @@ export const fetchCompletedExperiencesForUser = async (userId: string): Promise<
   const userSnap = await getDoc(userRef);
   if (!userSnap.exists()) return [];
   const userData = userSnap.data();
-  const completedIds: string[] = Array.isArray(userData.completedExperiences) ? userData.completedExperiences : [];
+  const raw: any[] = Array.isArray(userData.completedExperiences) ? userData.completedExperiences : [];
+  // Support both legacy string ids and new { id, at } entries
+  const completedIds: string[] = raw.map((x) => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
   if (completedIds.length === 0) return [];
   return fetchExperiencesByIds(completedIds);
+};
+
+/**
+ * Fetch the completedExperiencesMeta map for a user.
+ * Returns an object where keys are experience IDs and values are arrays of ISO timestamps.
+ */
+export const fetchCompletedExperiencesMetaForUser = async (userId: string): Promise<Record<string, string[]>> => {
+  const userRef = doc(db, 'users', userId);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) return {};
+  const data: any = snap.data();
+  const meta = data.completedExperiencesMeta ?? {};
+  // Ensure shape is string[] for each key
+  const out: Record<string, string[]> = {};
+  for (const k of Object.keys(meta)) {
+    const v = meta[k];
+    out[k] = Array.isArray(v) ? v.map(String) : [];
+  }
+  return out;
 };
 
 /**
@@ -401,10 +424,17 @@ export const completeExperienceWithCode = async (
     updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
   }
 
-  // Persist user's completedExperiences, points and pet updates. Use merge fallback if doc missing.
+  // Persist user's completedExperiences, xp and pet updates.
+  // Store an object with id and timestamp inside completedExperiences so we keep id + time together.
+  const nowIso = new Date().toISOString();
+  // Preserve the experience categories at the moment of completion so we can
+  // query/display them later without fetching the original experience.
+  const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
+  const completedEntry = { id: experienceId, at: nowIso, categories: categoriesList };
   try {
     const patch: Record<string, any> = {
-      completedExperiences: arrayUnion(experienceId),
+      // arrayUnion of objects is supported; keeps backward compat for existing string entries
+      completedExperiences: arrayUnion(completedEntry),
       xp: newUserXp,
     };
     if (updatedPet) {
@@ -414,7 +444,7 @@ export const completeExperienceWithCode = async (
   } catch (e) {
     try {
       const base: any = {
-        completedExperiences: [experienceId],
+        completedExperiences: [completedEntry],
         xp: newUserXp,
       };
       if (updatedPet) base.pet = updatedPet;
