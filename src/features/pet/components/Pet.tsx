@@ -16,13 +16,14 @@ export type PetType = 'bear' | 'fox' | 'frog';
 
 type PetProps = {
   type?: PetType; // puede venir o no
+  onOpenAchievements?: () => void;
 };
 
 // Respect RN dev flag so debug mode follows environment. DEBUG enables a local
 // editable copy of the pet state without persisting to Firestore.
 const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
-export const Pet = ({ type = 'bear' }) => {
+export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
   const { pet } = usePet();
 
   // Determine the visual type to show (prop fallback to context)
@@ -235,8 +236,8 @@ export const Pet = ({ type = 'bear' }) => {
             setModalVisible(false);
           }}
         />
-        {/* Floating action buttons (bottom-left and bottom-right) */}
-        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { /* left FAB action */ }} />
+  {/* Floating action buttons (bottom-left and bottom-right) */}
+  <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
         <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */ }} />
       </View>
     </Animated.View>
