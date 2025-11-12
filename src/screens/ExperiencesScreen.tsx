@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import type { ExperienceDoc } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList, LittleButton, CreateOptionMenu } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
@@ -26,6 +26,7 @@ interface Post {
   description: string;
   imageUri: string;
 }
+const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const { experiences, loading, refresh } = useExperiences();
@@ -76,7 +77,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
 
         {loading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+            <Image source={loadingGif} style={styles.loadingGif} />
             <Text style={styles.loadingText}>Cargando experiencias...</Text>
           </View>
         ) : (
@@ -133,12 +134,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 12,
   },
   loadingText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     marginTop: SPACING.sm,
+  },
+  loadingGif: {
+    width: 70,
+    height: 70,
+    resizeMode: 'contain',
   },
 });
