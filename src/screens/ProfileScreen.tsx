@@ -57,7 +57,7 @@ interface ProfileScreenProps {
   onOpenExperience?: (id: string) => void;
   onSeeAllSaved?: () => void;
   onSeeAllCompleted?: () => void;
-  onSeeAllAchievements?: () => void;
+  onOpenAchievements?: () => void;
   onOpenExperiencesCatalog?: () => void;
 }
 
@@ -148,7 +148,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenExperience,
   onSeeAllSaved,
   onSeeAllCompleted,
-  onSeeAllAchievements,
+  onOpenAchievements,
   onOpenExperiencesCatalog,
 }) => {
   const hasLoadedRef = React.useRef(false);
@@ -355,7 +355,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               title="Logros obtenidos"
               leftIcon="trophy"
               variant={seeAllVariant}
-              onPress={onSeeAllAchievements}
+              onPress={onOpenAchievements}
             />
 
             <View style={styles.badgesWrap}>
@@ -374,7 +374,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <PixelLinkButton
               label="Ver todos"
               iconOnly={seeAllVariant === 'icon'}
-              onPress={onSeeAllAchievements}
+              onPress={onOpenAchievements}
               testID="see-all-achievements"
             />
 
