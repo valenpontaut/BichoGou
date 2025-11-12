@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot } from '../../../lib/firebase';
+import { applyDecayToStats } from '../petEffects';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -53,6 +54,10 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // When auth state changes, load the pet for that user (Firestore -> local cache).
   // Use a per-UID AsyncStorage key so different users don't overwrite each other's cached pet.
   useEffect(() => {
+    // Refs to hold the last server pet raw object and interval id so we can
+    // recompute decay over time for the UI without persisting.
+    let serverPetRawRef: { current: any | null } = { current: null };
+    let decayIntervalRef: { current: ReturnType<typeof setInterval> | null } = { current: null };
     // Keep a mutable ref to the user's realtime subscription so we can unsubscribe when needed
     let userSnapUnsub: (() => void) | null = null;
 
@@ -107,15 +112,57 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               if (!snap.exists()) return;
               const d: any = snap.data();
               const localKeyInner = `bichogou_pet_${uid}`;
-
-              // If Firestore has a pet object, prefer it
+              // If Firestore has a pet object, prefer it. But apply client-side decay for display
               if (d.pet) {
-                const petFromServer = normalizePet({ ...(d.pet as any) });
-                if (typeof d.xp === 'number' && typeof petFromServer.xp !== 'number') {
-                  petFromServer.xp = d.xp;
+                // Normalize shapes (migrate old stats -> flat) but keep original server updatedAt for decay calculations
+                const rawPet = { ...(d.pet as any) };
+                const normalized = normalizePet(rawPet);
+
+                // Derive canonical stats object from either `stats` or flat fields
+                const sourceStats = (rawPet && (rawPet as any).stats)
+                  ? (rawPet as any).stats
+                  : {
+                      hambre: typeof (rawPet as any).satiety === 'number' ? (rawPet as any).satiety : undefined,
+                      energia: typeof (rawPet as any).energy === 'number' ? (rawPet as any).energy : undefined,
+                      diversion: typeof (rawPet as any).happiness === 'number' ? (rawPet as any).happiness : undefined,
+                    };
+
+                const serverUpdatedAt = rawPet.updatedAt as string | undefined;
+                // Compute decayed stats for 'now' to show progressive decay in UI. This does not persist.
+                const decayed = applyDecayToStats(sourceStats, serverUpdatedAt, new Date().toISOString());
+
+                const petForUI: any = { ...normalized };
+                petForUI.stats = decayed;
+                // store raw server pet for periodic decay recalculation
+                serverPetRawRef.current = rawPet;
+
+                // start periodic updater (once) to refresh decay every minute
+                if (!decayIntervalRef.current) {
+                  decayIntervalRef.current = setInterval(() => {
+                    try {
+                      const srv = serverPetRawRef.current;
+                      if (!srv) return;
+                      const sourceStatsInner = (srv && srv.stats) ? srv.stats : {
+                        hambre: typeof srv.satiety === 'number' ? srv.satiety : undefined,
+                        energia: typeof srv.energy === 'number' ? srv.energy : undefined,
+                        diversion: typeof srv.happiness === 'number' ? srv.happiness : undefined,
+                      };
+                      const decayedInner = applyDecayToStats(sourceStatsInner, srv.updatedAt, new Date().toISOString());
+                      setPetState((prev) => {
+                        if (!prev) return prev;
+                        const next = { ...prev, stats: decayedInner } as PetRecord;
+                        (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
+                        return next;
+                      });
+                    } catch (e) {
+                      // non-fatal
+                    }
+                  }, 60 * 1000);
                 }
-                setPetState(petFromServer);
-                try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petFromServer)); } catch {}
+                if (typeof d.xp === 'number') petForUI.xp = d.xp;
+
+                setPetState(petForUI);
+                try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petForUI)); } catch {}
                 return;
               }
 
@@ -158,6 +205,17 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (userSnapUnsub) {
         try { userSnapUnsub(); } catch {};
       }
+      try {
+        // clear periodic decay updater if present
+        // decayIntervalRef is closed over from the outer scope; clear if it exists
+        // @ts-ignore
+        if (typeof decayIntervalRef !== 'undefined' && decayIntervalRef.current) {
+          // @ts-ignore
+          clearInterval(decayIntervalRef.current);
+          // @ts-ignore
+          decayIntervalRef.current = null;
+        }
+      } catch {}
     };
   }, []);
 
