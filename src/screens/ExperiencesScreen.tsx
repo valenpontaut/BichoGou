@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import type { ExperienceDoc } from '../services/experiences';
-import { ExperienceCardProps, ExperiencesList, LittleButton, CreateOptionMenu } from '../shared/components';
+import { ExperienceCardProps, ExperiencesList, LittlePixelButton, CreateOptionMenu } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
 import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 import { useExperiences } from '../hooks/useExperiences';
+import { useTheme } from '../features/pet/hooks/useTheme';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -26,6 +27,7 @@ interface Post {
   description: string;
   imageUri: string;
 }
+
 const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
@@ -71,10 +73,6 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   return (
     <GridBackground>
       <View style={styles.container}>
-        <View style={styles.header}>
-          <LittleButton text="+" onPress={handleAddButton} />
-        </View>
-
         {loading ? (
           <View style={styles.loadingContainer}>
             <Image source={loadingGif} style={styles.loadingGif} />
@@ -87,6 +85,14 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             onRefresh={handleRefresh}
           />
         )}
+
+        <View style={styles.floatingButton}>
+          <LittlePixelButton 
+            theme={useTheme()}
+            type="add"
+            onPress={handleAddButton}
+          />
+        </View>
 
         <CreateOptionMenu
           visible={showCreateMenu}
@@ -121,14 +127,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    paddingHorizontal: SPACING.sm,
-    paddingTop: 40,
-    paddingBottom: SPACING.sm,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    paddingStart: SPACING.md,
-    alignItems: 'center',
+  floatingButton: {
+    position: 'absolute',
+    bottom: SPACING.md,
+    left: SPACING.md,
+    zIndex: 10,
   },
   loadingContainer: {
     flex: 1,

@@ -218,6 +218,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               <View style={styles.pixelButtonContainer}>
                 <PixelButton
                   theme="default"
+                  selected={isLoading}
                   text={isLoading ? 'Iniciando...' : 'INICIAR SESION'}
                   onPress={handleLogin}
                   height={45}

@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
-import {Card, CardVariants} from './Card';
+import { PixelFrame } from '../../styles/PixelFrame';
+import { useTheme } from '../../features/pet/hooks/useTheme';
 
 export interface ExperienceCardProps {
   id: string;
@@ -41,14 +42,8 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   };
 
   return (
-    <Card
-      {...CardVariants.small}
-      style={styles.card}
-      backgroundColor={backgroundColor}
-      onPress={() => onPress?.(id)}
-      pressable={true}
-    >
-      <View style={styles.cardContainer} >
+    <PixelFrame theme={useTheme()} style={styles.frame}>
+      <View style={styles.cardContainer}>
         {/* Imagen a la izquierda */}
         <View style={styles.imageContainer}>
           {imageUri ? (
@@ -74,22 +69,23 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           </Text>
         </View>
       </View>
-    </Card>
+    </PixelFrame>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    opacity: 0.95,
-    marginBottom: SPACING.md,
+  frame: {
+    width: '100%',
+    position: 'relative',
+    height: 120,
+    marginBottom: SPACING.sm,
   },
   cardContainer: {
-    position: 'relative',
     flexDirection: 'row',
-    height: 120,
+    alignItems: 'center',
   },
   imageContainer: {
-    width: 100,
+    width: 110,
     height: '100%',
   },
   image: {

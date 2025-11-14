@@ -21,10 +21,12 @@ export const PixelFrame: React.FC<PixelFrameProps> = ({ theme , background = fal
       borderColor: highlighted? colors.highlights : colors.borderDark,
       backgroundColor: background ? colors.secondaryBackground : 'transparent',
     }, style]}>
-      <View style={{
+      <View style={[{
         borderWidth: 3,
         borderColor: colors.borderLight,
-      }}>
+        width: '100%',
+        height: '100%',
+      }]}>
         {children}
       </View>
     </View>
