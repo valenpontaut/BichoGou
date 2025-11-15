@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   // HERO
   hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: COLORS.shadow },
   heroImage: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.secondaryBackground },
+  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.colorBackground },
 
   closeBtn: {
     position: "absolute",
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   completeModal: {
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     padding: SPACING.md,
     borderRadius: 12,
     width: '90%',

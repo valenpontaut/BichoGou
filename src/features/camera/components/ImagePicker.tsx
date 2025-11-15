@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   placeholder: {
     width: '100%',
     height: 200,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
