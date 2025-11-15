@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   image: {
-    width: Platform.OS === 'android' ? 24 : 36,
-    height: Platform.OS === 'android' ? 24 : 36,
+    width: Platform.OS === 'android' ? 32 : 36,
+    height: Platform.OS === 'android' ? 32 : 36,
   },
 });
 
