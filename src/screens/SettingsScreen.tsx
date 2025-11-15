@@ -8,6 +8,7 @@ import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUser
 import { auth } from "../lib/firebase";
 import { PixelButton } from "../shared/components";
 import { useTheme } from "../features/pet/hooks/useTheme";
+import { PixelFrame } from "../styles/PixelFrame";
 
 type SettingsProps = { 
     onBack: () => void; 
@@ -116,10 +117,12 @@ type SettingOptionProps = {
 
 const SettingOption: React.FC<SettingOptionProps> = ({ title, onPress }) => {
     return (
-        <TouchableOpacity style={styles.option} onPress={onPress}>
-            <Text style={styles.optionText}>{title}</Text>
-            <Ionicons name="chevron-forward" size={24} color={COLORS.mainText} />
-        </TouchableOpacity>
+        <PixelFrame theme={useTheme()} style={styles.frame}>
+            <TouchableOpacity style={styles.option} onPress={onPress}>
+                <Text style={styles.optionText}>{title}</Text>
+                <Ionicons name="chevron-forward" size={24} color={COLORS.mainText} />
+            </TouchableOpacity>
+        </PixelFrame>
     );
 };
 
@@ -426,70 +429,85 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
         <View style={styles.accountContainer}>
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Nombre</Text>
-                <TextInput
-                    style={styles.input}
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="Tu nombre"
-                    placeholderTextColor={COLORS.shadow}
-                />
+                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                    <TextInput
+                        style={styles.input}
+                        value={name}
+                        onChangeText={setName}
+                        placeholder="Tu nombre"
+                        placeholderTextColor={COLORS.shadow}
+                    />
+                </PixelFrame>
             </View>
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Fecha de nacimiento (opcional)</Text>
-                <TextInput
-                    style={styles.input}
-                    value={birthDate}
-                    onChangeText={setBirthDate}
-                    placeholder="AAAA-MM-DD"
-                    placeholderTextColor={COLORS.shadow}
-                />
+                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                    <TextInput
+                        style={styles.input}
+                        value={birthDate}
+                        onChangeText={setBirthDate}
+                        placeholder="AAAA-MM-DD"
+                        placeholderTextColor={COLORS.shadow}
+                    />
+                </PixelFrame>
             </View>
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Ubicación</Text>
-                <TextInput
-                    style={styles.input}
-                    value={location}
-                    onChangeText={setLocation}
-                    placeholder="Tu ubicación"
-                    placeholderTextColor={COLORS.shadow}
-                />
+                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                    <TextInput
+                        style={styles.input}
+                        value={location}
+                        onChangeText={setLocation}
+                        placeholder="Tu ubicación"
+                        placeholderTextColor={COLORS.shadow}
+                    />
+                </PixelFrame>
             </View>
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Email</Text>
-                <TextInput
-                    style={styles.input}
-                    value={email}
-                    onChangeText={setEmail}
-                    placeholder="tu@email.com"
-                    placeholderTextColor={COLORS.shadow}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                />
+                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                    <TextInput
+                        style={styles.input}
+                        value={email}
+                        onChangeText={setEmail}
+                        placeholder="tu@email.com"
+                        placeholderTextColor={COLORS.shadow}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                    />
+                </PixelFrame>
             </View>
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Contraseña</Text>
-                <TouchableOpacity
-                    style={styles.passwordButton}
-                    onPress={() => setChangePasswordVisible(true)}
-                >
-                    <Text style={styles.passwordText}>••••••••</Text>
-                    <Ionicons name="chevron-forward" size={20} color={COLORS.mainText} />
-                </TouchableOpacity>
+                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                    <TouchableOpacity
+                        style={styles.passwordButton}
+                        onPress={() => setChangePasswordVisible(true)}
+                    >
+                        <Text style={styles.passwordText}>••••••••</Text>
+                        <Ionicons name="chevron-forward" size={20} color={COLORS.mainText} />
+                    </TouchableOpacity>
+                </PixelFrame>
             </View>
 
-            <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-                <Text style={styles.saveButtonText}>Guardar cambios</Text>
-            </TouchableOpacity>
+            <View style={styles.pixelButton}>
+                <PixelButton
+                    theme={useTheme()}
+                    text="GUARDAR CAMBIOS"
+                    height={42}
+                    onPress={handleSave}
+                />
+            </View>
 
             <TouchableOpacity 
                 style={styles.deleteButton} 
                 onPress={() => setDeleteAccountVisible(true)}
             >
-                <Text style={styles.deleteButtonText}>Eliminar cuenta</Text>
+                <Text style={styles.deleteButtonText}>ELIMINAR CUENTA</Text>
             </TouchableOpacity>
 
             <ChangePasswordModal
@@ -570,29 +588,31 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
         >
             <View style={styles.modalContainer}>
                 <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>Cambiar Contraseña</Text>
                     <TouchableOpacity onPress={onClose}>
-                        <Ionicons name="close" size={24} color={COLORS.mainText} />
+                        <Ionicons name="close" size={30} color={COLORS.mainText} />
                     </TouchableOpacity>
                 </View>
 
                 <View style={styles.modalContent}>
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Contraseña actual</Text>
-                        <TextInput
-                            style={styles.input}
-                            value={currentPassword}
-                            onChangeText={setCurrentPassword}
-                            placeholder="Tu contraseña actual"
-                            placeholderTextColor={COLORS.shadow}
-                            secureTextEntry
-                            autoCapitalize="none"
-                        />
+                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                            <TextInput
+                                style={styles.input}
+                                value={currentPassword}
+                                onChangeText={setCurrentPassword}
+                                placeholder="Tu contraseña actual"
+                                placeholderTextColor={COLORS.shadow}
+                                secureTextEntry
+                                autoCapitalize="none"
+                            />
+                        </PixelFrame>
                     </View>
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Nueva contraseña</Text>
-                        <TextInput
+                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                            <TextInput
                             style={styles.input}
                             value={newPassword}
                             onChangeText={setNewPassword}
@@ -600,12 +620,14 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                             placeholderTextColor={COLORS.shadow}
                             secureTextEntry
                             autoCapitalize="none"
-                        />
+                            />
+                        </PixelFrame>
                     </View>
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Confirmar nueva contraseña</Text>
-                        <TextInput
+                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                            <TextInput
                             style={styles.input}
                             value={confirmPassword}
                             onChangeText={setConfirmPassword}
@@ -613,15 +635,18 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                             placeholderTextColor={COLORS.shadow}
                             secureTextEntry
                             autoCapitalize="none"
-                        />
+                            />
+                        </PixelFrame>
                     </View>
 
-                    <TouchableOpacity
-                        style={styles.saveButton}
-                        onPress={handleChangePassword}
-                    >
-                        <Text style={styles.saveButtonText}>Cambiar contraseña</Text>
-                    </TouchableOpacity>
+                    <View style={styles.pixelButton}>
+                        <PixelButton
+                            theme={useTheme()}
+                            text="GUARDAR CAMBIOS"
+                            height={40}
+                            onPress={handleChangePassword}
+                        />
+                    </View>
                 </View>
             </View>
         </Modal>
@@ -688,43 +713,41 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClos
         >
             <View style={styles.modalContainer}>
                 <View style={styles.modalHeader}>
-                    <Text style={styles.modalTitle}>Eliminar Cuenta</Text>
                     <TouchableOpacity onPress={onClose}>
-                        <Ionicons name="close" size={24} color={COLORS.mainText} />
+                        <Ionicons name="close" size={30} color={COLORS.mainText} />
                     </TouchableOpacity>
                 </View>
 
                 <View style={styles.modalContent}>
-                    <Text style={[styles.label, { color: COLORS.alert, marginBottom: SPACING.md }]}>
-                        ⚠️ Esta acción es irreversible
+                    <Text style={[styles.label, { textAlign: 'center', color: COLORS.alert, marginBottom: SPACING.md, fontSize: FONT_SIZE.Title2 }]}>
+                        ⚠️ Esta acción {'\n'}
+                        es irreversible
                     </Text>
                     
-                    <Text style={[styles.detailText, { marginBottom: SPACING.md }]}>
-                        Se eliminarán permanentemente:
-                        {'\n'}• Tu perfil y datos personales
-                        {'\n'}• Tu mascota y su información
-                        {'\n'}• Todas tus publicaciones y reviews
-                        {'\n'}• Tu historial de actividad
+                    <Text style={[styles.detailText, { marginBottom: SPACING.md, fontSize: FONT_SIZE.Regular1 }]}>
+                        Se eliminarán permanentemente todos los datos de su cuenta.
                     </Text>
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Ingresa tu contraseña para confirmar</Text>
-                        <TextInput
-                            style={styles.input}
-                            value={password}
-                            onChangeText={setPassword}
-                            placeholder="Tu contraseña"
-                            placeholderTextColor={COLORS.shadow}
-                            secureTextEntry
-                            autoCapitalize="none"
-                        />
+                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                            <TextInput
+                                style={styles.input}
+                                value={password}
+                                onChangeText={setPassword}
+                                placeholder="Tu contraseña"
+                                placeholderTextColor={COLORS.shadow}
+                                secureTextEntry
+                                autoCapitalize="none"
+                            />
+                        </PixelFrame>
                     </View>
 
                     <TouchableOpacity
                         style={[styles.saveButton, { backgroundColor: COLORS.alert }]}
                         onPress={handleDeleteAccount}
                     >
-                        <Text style={styles.saveButtonText}>Eliminar mi cuenta</Text>
+                        <Text style={styles.saveButtonText}>ELIMINAR</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -873,21 +896,23 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         onValueChange: (value: boolean) => void;
         disabled?: boolean;
     }) => (
-        <View style={[styles.toggleContainer, disabled && styles.toggleDisabled]}>
-            <Text style={[styles.toggleLabel, disabled && styles.toggleLabelDisabled]}>
-                {label}
-            </Text>
-            <Switch
-                value={value}
-                onValueChange={onValueChange}
-                disabled={disabled}
-                trackColor={{ 
-                    false: COLORS.shadow, 
-                    true: COLORS.mainText 
-                }}
-                thumbColor={value ? COLORS.mainBackground : COLORS.colorBackground}
-            />
-        </View>
+        <PixelFrame theme={useTheme()} style={[styles.frame, styles.option]}>
+            <View style={[styles.toggleContainer, ...(disabled ? [styles.toggleDisabled] : [])]}>
+                <Text style={[styles.toggleLabel, ...(disabled ? [styles.toggleLabelDisabled] : [])]}>
+                    {label}
+                </Text>
+                <Switch
+                    value={value}
+                    onValueChange={onValueChange}
+                    disabled={disabled}
+                    trackColor={{ 
+                        false: COLORS.shadow, 
+                        true: COLORS.text 
+                    }}
+                    thumbColor={COLORS.mainBackground}
+                />
+            </View>
+        </PixelFrame>
     );
 
     if (loading) {
@@ -987,15 +1012,18 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingHorizontal: SPACING.md,
     },
+    frame: {
+        height: 70,
+        marginTop: SPACING.sm,
+        marginBottom: SPACING.sm,
+    },
     option: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingVertical: SPACING.lg,
-        paddingHorizontal: SPACING.md,
-        backgroundColor: COLORS.colorBackground,
-        borderRadius: 12,
-        marginBottom: SPACING.md,
+        paddingTop: SPACING.md,
+        paddingLeft: SPACING.md,
+        paddingRight: SPACING.md,
     },
     optionText: {
         fontSize: FONT_SIZE.Regular2,
@@ -1023,58 +1051,49 @@ const styles = StyleSheet.create({
         letterSpacing: 1,
     },
     input: {
-        backgroundColor: COLORS.colorBackground,
-        borderRadius: 8,
         padding: SPACING.md,
         fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.regularText,
         color: COLORS.mainText,
-        borderWidth: 1,
-        borderColor: COLORS.shadow,
     },
     passwordButton: {
-        backgroundColor: COLORS.colorBackground,
-        borderRadius: 8,
         padding: SPACING.md,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: COLORS.shadow,
     },
     passwordText: {
         fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.regularText,
+        fontWeight: 'bold',
         color: COLORS.mainText,
         letterSpacing: 4,
     },
+    pixelButton: {
+        alignItems: 'center',
+    },
     saveButton: {
-        backgroundColor: COLORS.mainText,
-        borderRadius: 8,
         padding: SPACING.md,
         alignItems: 'center',
         marginTop: SPACING.lg,
     },
     saveButtonText: {
         fontSize: FONT_SIZE.Regular2,
-        fontFamily: FONT_FAMILY.regularText,
+        fontFamily: FONT_FAMILY.titles,
         color: COLORS.mainBackground,
-        fontWeight: 'bold',
     },
     deleteButton: {
         backgroundColor: 'transparent',
-        borderRadius: 8,
         padding: SPACING.md,
         alignItems: 'center',
         marginTop: SPACING.xl,
-        borderWidth: 2,
+        borderWidth: 4,
         borderColor: COLORS.alert,
     },
     deleteButtonText: {
-        fontSize: FONT_SIZE.Regular2,
-        fontFamily: FONT_FAMILY.regularText,
+        fontSize: FONT_SIZE.Regular3,
+        fontFamily: FONT_FAMILY.titles,
         color: COLORS.alert,
-        fontWeight: 'bold',
     },
     modalContainer: {
         backgroundColor: COLORS.mainBackground,
@@ -1083,9 +1102,7 @@ const styles = StyleSheet.create({
         maxHeight: '80%',
     },
     modalHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        alignItems: 'flex-end',
         marginBottom: SPACING.lg,
     },
     modalTitle: {
@@ -1097,7 +1114,6 @@ const styles = StyleSheet.create({
         gap: SPACING.md,
     },
     notificationContainer: {
-        padding: SPACING.md,
     },
     notificationSection: {
         gap: SPACING.md,
@@ -1115,12 +1131,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingVertical: SPACING.md,
-        paddingHorizontal: SPACING.md,
-        backgroundColor: COLORS.colorBackground,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: COLORS.shadow,
+        paddingLeft: SPACING.sm,
     },
     toggleDisabled: {
         opacity: 0.5,
@@ -1129,7 +1140,6 @@ const styles = StyleSheet.create({
         fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.regularText,
         color: COLORS.mainText,
-        flex: 1,
     },
     toggleLabelDisabled: {
         color: COLORS.shadow,

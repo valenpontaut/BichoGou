@@ -12,7 +12,7 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
-import { COLORS, FONT_FAMILY } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
@@ -342,12 +342,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
-            {hasMoreThan3(achievements) && !!onSeeAllAchievements && (
+            {hasMoreThan3(achievements) && !!onOpenAchievements && (
             <View style={styles.centerRow}>
               <PixelButton
                 theme={useTheme()}
                 text="Ver todos"
-                onPress={onSeeAllAchievements}
+                onPress={onOpenAchievements}
               />
             </View>
             )}
@@ -385,10 +385,10 @@ const styles = StyleSheet.create({
   username: {
     flex: 1,
     marginLeft: 12,
+    paddingTop: SPACING.sm,
     color: COLORS.mainText,
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FONT_SIZE.Regular1,
     textTransform: 'uppercase',
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 4 },
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
 
   card: { 
     marginBottom: 20,
-    minHeight: 150,
+    height: 250,
   },
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
