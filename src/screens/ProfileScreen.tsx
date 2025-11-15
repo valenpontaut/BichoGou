@@ -397,7 +397,6 @@ const styles = StyleSheet.create({
 
   card: { 
     marginBottom: 20,
-    height: 250,
   },
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },

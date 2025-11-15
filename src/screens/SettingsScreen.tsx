@@ -896,7 +896,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         onValueChange: (value: boolean) => void;
         disabled?: boolean;
     }) => (
-        <PixelFrame theme={useTheme()} style={[styles.frame, styles.option]}>
+        <PixelFrame theme={useTheme()} style={[styles.frame]}>
             <View style={[styles.toggleContainer, ...(disabled ? [styles.toggleDisabled] : [])]}>
                 <Text style={[styles.toggleLabel, ...(disabled ? [styles.toggleLabelDisabled] : [])]}>
                     {label}
@@ -1013,7 +1013,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: SPACING.md,
     },
     frame: {
-        height: 70,
         marginTop: SPACING.sm,
         marginBottom: SPACING.sm,
     },
@@ -1021,9 +1020,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingTop: SPACING.md,
-        paddingLeft: SPACING.md,
-        paddingRight: SPACING.md,
+        padding: SPACING.md,
     },
     optionText: {
         fontSize: FONT_SIZE.Regular2,
