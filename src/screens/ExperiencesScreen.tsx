@@ -4,8 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ExperienceDoc } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList, LittleButton, CreateOptionMenu } from '../shared/components';
 import SearchBar from '../shared/components/SearchBar';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../styles/theme';
+const FROG = THEME_COLORS.frog;
 import { PostCreatorScreen } from './PostCreatorScreen';
+import { PixelFrame } from '../styles/PixelFrame';
 import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 import { useExperiences } from '../hooks/useExperiences';
@@ -137,7 +139,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
 
             <Modal visible={showCategoryModal} animationType="fade" transparent>
               <View style={styles.modalBackdrop}>
-                <View style={styles.modalBox}>
+                <PixelFrame theme="frog" background style={styles.pixelWrap}>
+                  <View style={styles.modalBox}>
                   <Text style={styles.modalTitle}>Filtrar por categoría</Text>
                   <ScrollView style={styles.modalScroll} contentContainerStyle={{ paddingBottom: SPACING.sm }}>
                     {allCategories.map(cat => {
@@ -164,7 +167,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
                       <Text style={styles.modalActionText}>Hecho</Text>
                     </TouchableOpacity>
                   </View>
-                </View>
+                  </View>
+                </PixelFrame>
               </View>
             </Modal>
 
@@ -253,12 +257,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: SPACING.md,
   },
-  modalBox: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: SPACING.md,
-    maxHeight: '70%',
+  pixelWrap: {
+    alignSelf: 'center',
+    width: '85%',
+    maxHeight: '60%',
+    borderRadius: 14,
+    overflow: 'hidden',
   },
+  modalBox: {
+    backgroundColor: FROG.secondaryBackground,
+    padding: SPACING.md,
+    borderRadius: 12,
+    maxHeight: '100%',
+  },
+
   modalTitle: {
     fontFamily: FONT_FAMILY.boldText,
     marginBottom: SPACING.sm,
@@ -278,13 +290,13 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.04)',
   },
   modalCategoryRowActive: {
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: 'rgba(173,193,120,0.12)',
   },
   modalCategoryLabel: {
     color: COLORS.text,
   },
   modalCategoryLabelActive: {
-    color: COLORS.primary,
+    color: FROG.primary,
     fontFamily: FONT_FAMILY.boldText,
   },
   modalCheckbox: {
@@ -297,8 +309,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalCheckboxSelected: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: FROG.primary,
+    borderColor: FROG.primary,
   },
   modalCheckboxTick: {
     color: '#fff',
@@ -312,7 +324,7 @@ const styles = StyleSheet.create({
   modalActionBtn: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: COLORS.primary,
+    backgroundColor: FROG.primary,
     borderRadius: 8,
   },
   modalClearBtn: {
@@ -321,7 +333,7 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.06)',
+    borderColor: FROG.borderDark,
     backgroundColor: 'transparent',
   },
   modalActionText: {
@@ -329,7 +341,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.boldText,
   },
   modalClearText: {
-    color: COLORS.text,
+    color: FROG.borderDark,
     fontFamily: FONT_FAMILY.boldText,
   },
 });
