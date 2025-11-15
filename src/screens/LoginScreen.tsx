@@ -20,6 +20,7 @@ import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
 import { Card, CardVariants } from '../shared/components/Card';
 import { PixelButton } from '../shared/components/PixelButton';
+import { PixelFrame } from '../styles/PixelFrame';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -166,47 +167,51 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               {/* Email Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Correo electrónico</Text>
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="tu@email.com"
-                    placeholderTextColor={COLORS.greyText}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                </View>
+                <PixelFrame theme='default' background={true} style={styles.frame}>
+                  <View style={styles.inputWrapper}>
+                    <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="tu@email.com"
+                      placeholderTextColor={COLORS.greyText}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                    />
+                  </View>
+                </PixelFrame>
               </View>
 
               {/* Password Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Contraseña</Text>
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="••••••••"
-                    placeholderTextColor={COLORS.greyText}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                  <TouchableOpacity
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.eyeIcon}
-                  >
-                    <Ionicons 
-                      name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                      size={20} 
-                      color={COLORS.greyText}
+                <PixelFrame theme='default' background={true} style={styles.frame}>
+                  <View style={styles.inputWrapper}>
+                    <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="••••••••"
+                      placeholderTextColor={COLORS.greyText}
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
                     />
-                  </TouchableOpacity>
-                </View>
+                    <TouchableOpacity
+                      onPress={() => setShowPassword(!showPassword)}
+                      style={styles.eyeIcon}
+                    >
+                      <Ionicons 
+                        name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                        size={20} 
+                        color={COLORS.greyText}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </PixelFrame>
               </View>
 
               {/* Forgot Password */}
@@ -278,7 +283,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.md,
@@ -314,11 +319,10 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     paddingHorizontal: 16,
+    height: 56,
+  },
+  frame: {
     height: 56,
   },
   inputIcon: {

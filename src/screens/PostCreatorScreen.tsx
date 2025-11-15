@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.secondaryBackground,
+    borderBottomColor: COLORS.colorBackground,
   },
   footer: {
     flexDirection: 'row',
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderWidth: 1,
     borderColor: COLORS.border,
   },

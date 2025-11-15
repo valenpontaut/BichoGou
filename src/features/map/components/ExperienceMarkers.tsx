@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   calloutImage: {
     width: '100%',
     height: 120,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
   },
   calloutImagePlaceholder: {
     justifyContent: 'center',

@@ -342,6 +342,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
+            {hasMoreThan3(achievements) && !!onSeeAllAchievements && (
             <View style={styles.centerRow}>
               <PixelButton
                 theme={useTheme()}
@@ -349,6 +350,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 onPress={onSeeAllAchievements}
               />
             </View>
+            )}
           </View>
         </PixelFrame>
       </ScrollView>
@@ -393,7 +395,10 @@ const styles = StyleSheet.create({
 
   scroll: { padding: 16, paddingBottom: 110 },
 
-  card: { marginBottom: 14 },
+  card: { 
+    marginBottom: 20,
+    minHeight: 150,
+  },
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
@@ -402,7 +407,9 @@ const styles = StyleSheet.create({
   seeAll: { flexDirection: 'row', alignItems: 'center' },
   seeAllText: { color: COLORS.mainText, fontWeight: '800' },
 
-  centerRow: { alignItems: 'center', marginTop: 8 },
+  centerRow: { 
+    alignItems: 'center', 
+    paddingBottom: 6 },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },

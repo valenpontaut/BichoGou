@@ -43,32 +43,38 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 
   return (
     <PixelFrame theme={useTheme()} style={styles.frame}>
-      <View style={styles.cardContainer}>
-        {/* Imagen a la izquierda */}
-        <View style={styles.imageContainer}>
-          {imageUri ? (
-            <Image
-              source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
-              style={styles.image}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={styles.placeholderImage}>
-              <Ionicons name="image-outline" size={32} color={COLORS.text} />
-            </View>
-          )}
-        </View>
+      <TouchableOpacity 
+        onPress={() => onPress?.(id)}
+        activeOpacity={0.7}
+        style={styles.touchable}
+      >
+        <View style={styles.cardContainer}>
+          {/* Imagen a la izquierda */}
+          <View style={styles.imageContainer}>
+            {imageUri ? (
+              <Image
+                source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
+                style={styles.image}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.placeholderImage}>
+                <Ionicons name="image-outline" size={32} color={COLORS.text} />
+              </View>
+            )}
+          </View>
 
-        {/* Contenido a la derecha */}
-        <View style={styles.content}>
-          <Text style={styles.title} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text style={styles.description} numberOfLines={2}>
-            {truncateText(description ? description : '', 80)}
-          </Text>
+          {/* Contenido a la derecha */}
+          <View style={styles.content}>
+            <Text style={styles.title} numberOfLines={2}>
+              {title}
+            </Text>
+            <Text style={styles.description} numberOfLines={2}>
+              {truncateText(description ? description : '', 80)}
+            </Text>
+          </View>
         </View>
-      </View>
+      </TouchableOpacity>
     </PixelFrame>
   );
 };
@@ -79,6 +85,10 @@ const styles = StyleSheet.create({
     position: 'relative',
     height: 120,
     marginBottom: SPACING.sm,
+  },
+  touchable: {
+    width: '100%',
+    height: '100%',
   },
   cardContainer: {
     flexDirection: 'row',
