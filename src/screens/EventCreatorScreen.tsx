@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.secondaryBackground,
+    borderBottomColor: COLORS.colorBackground,
   },
   closeButton: {
     padding: SPACING.sm,
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.xl * 1.5,
     backgroundColor: COLORS.mainBackground,
     borderTopWidth: 1,
-    borderTopColor: COLORS.secondaryBackground,
+    borderTopColor: COLORS.colorBackground,
   },
   cancelButton: {
     paddingVertical: SPACING.sm,
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   publishButtonDisabled: {
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     opacity: 0.5,
   },
   publishText: {
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderWidth: 1,
     borderColor: COLORS.border,
   },

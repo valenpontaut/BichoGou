@@ -94,7 +94,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onLogout }) => {
           <Card
             {...CardVariants.medium}
             style={styles.petCard}
-            backgroundColor={COLORS.secondaryBackground}
+            backgroundColor={COLORS.colorBackground}
             onPress={() => {}} // Capaz se puede agregar alguna moneria de la mascota??
             pressable={false}
           >
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   segmentActive: { 
-    backgroundColor: COLORS.secondaryBackground 
+    backgroundColor: COLORS.colorBackground 
   },
   tabContent: {
     flex: 1,

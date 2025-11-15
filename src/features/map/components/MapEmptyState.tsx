@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     bottom: SPACING.xl,
     left: SPACING.md,
     right: SPACING.md,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     padding: SPACING.md,
     borderRadius: 8,
     alignItems: 'center',

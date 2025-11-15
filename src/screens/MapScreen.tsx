@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     margin: SPACING.md,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,

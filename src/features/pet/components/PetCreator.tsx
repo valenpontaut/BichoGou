@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.secondaryBackground, 
+    borderColor: COLORS.colorBackground, 
     padding: SPACING.lg - SPACING.sm, 
     borderRadius: SPACING.sm,
     fontSize: FONT_SIZE.Regular1, 
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: SPACING.xl,
     marginBottom: SPACING.sm,
     borderWidth: 2,
-    borderColor: COLORS.secondaryBackground,
+    borderColor: COLORS.colorBackground,
     resizeMode: 'cover',
   },
   // ESTILOS CLAVE DEL BOTÓN
