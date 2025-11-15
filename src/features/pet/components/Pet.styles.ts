@@ -4,8 +4,8 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.md,
+    paddingHorizontal: SPACING.xs,
+    paddingTop: SPACING.xs,
   },
   name: {
     fontSize: FONT_SIZE.Title1 * 1.25,
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   levelBadgeContainer: { alignItems: 'center' },
   levelSubText: {
     fontSize: 12,
-    fontFamily: FONT_FAMILY.regularText,
+    fontFamily: FONT_FAMILY.titles,
     color: '#020202ff',
     marginTop: 6,
   },
@@ -78,13 +78,13 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   avatarSectionCentered: {
-    height: '60%',
+    height: '80%',
     justifyContent: 'center',
     alignItems: 'center',
   },
   floatingButton: {
     position: 'absolute',
-    bottom: SPACING.lg,
+    bottom: 0,
     padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -186,6 +186,32 @@ const styles = StyleSheet.create({
   modalButtonText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.boldText,
+  },
+  petInfoBottom: {
+    position: 'absolute',
+    bottom: 30,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 70,
+  },
+  containerBubble: {
+    marginTop: 8,
+    marginLeft: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    maxWidth: 320,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textBubble: {
+    color: '#ffffffff',
+    fontSize: 10,
+    textAlign: 'center',
+    fontFamily: FONT_FAMILY.titles,
   },
 });
 

@@ -11,6 +11,9 @@ import styles from './Pet.styles';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
 import { PetState, INITIAL_STATE } from '../types/pet.types';
+import XPBubble, { XPBubbleHandle } from './XpBubble';
+
+// dentro del componente Pet:
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
@@ -25,6 +28,7 @@ const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
 export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
   const { pet } = usePet();
+  const xpBubbleRef = useRef<XPBubbleHandle | null>(null);
 
   // Determine the visual type to show (prop fallback to context)
   const petType = pet?.type ?? (type as PetType);
@@ -101,7 +105,7 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
       onPanResponderMove: (evt, gestureState) => {
         if (lockedRef.current) return;
         // clamp movement so the pet can't move too far from its origin using a radius
-        const MAX_RADIUS = 50; // maximum distance in px from origin
+        const MAX_RADIUS = 20; // maximum distance in px from origin
         const dx = gestureState.dx;
         const dy = gestureState.dy;
         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -176,8 +180,17 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
       <View style={styles.container}>
         {/* Needs on the left, level badge on the right */}
         <View style={styles.topRowNeedsLevel}>
-          <LevelBadge level={displayLevel} />
+          <LevelBadge 
+            level={displayLevel} 
+            onPress={() => xpBubbleRef.current?.show()} 
+          />
 
+          <XPBubble
+            ref={xpBubbleRef}
+            xpToNext={xpToNext}
+            displayLevel={displayLevel}
+            style={{ position: 'absolute', top: 72, left: -10 }} // ajustá top/left según tu badge
+          />
           <View style={styles.topNeedsContainer}>
             {stats.map(stat => {
               const currentValue = DEBUG ? (debugState as any)[stat.key] : stat.value;
@@ -206,11 +219,6 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
           </View>
         </View>
         <View style={styles.avatarSectionCentered}>
-        <View style={styles.headerTop}>
-          <Text style={styles.name}>{displayName}</Text>
-          <Text style={styles.levelSubText}>XP: {displayXp}</Text>
-          <Text style={styles.levelSubText}>{xpToNext} XP para nivel {displayLevel + 1}</Text>
-        </View>
           <Animated.View style={{ transform: [{ translateX: shake }] }}>
             <Animated.View
               style={[{ transform: pan.getTranslateTransform() }]}
@@ -236,8 +244,13 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
             setModalVisible(false);
           }}
         />
-  {/* Floating action buttons (bottom-left and bottom-right) */}
-  <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
+        {/* Pet info (name, xp, level) - positioned at bottom between buttons */}
+        <View style={styles.petInfoBottom}>
+          <Text style={styles.name}>{displayName}</Text>
+          <Text style={styles.levelSubText}>XP: {displayXp}</Text>
+        </View>
+        {/* Floating action buttons (bottom-left and bottom-right) */}
+        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
         <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */ }} />
       </View>
     </Animated.View>
