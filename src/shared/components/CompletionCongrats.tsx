@@ -47,7 +47,7 @@ export const CompletionCongrats: React.FC<Props> = ({ visible, onClose, awardedX
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: SPACING.md },
-  card: { width: '90%', maxWidth: 420, backgroundColor: COLORS.secondaryBackground, padding: SPACING.lg, borderRadius: 12, alignItems: 'center' },
+  card: { width: '90%', maxWidth: 420, backgroundColor: COLORS.colorBackground, padding: SPACING.lg, borderRadius: 12, alignItems: 'center' },
   title: { fontFamily: FONT_FAMILY.highlightedText, fontSize: FONT_SIZE.Title2, color: COLORS.mainText, marginTop: SPACING.sm },
   subtitle: { color: COLORS.text, fontFamily: FONT_FAMILY.regularText, marginTop: SPACING.sm },
   points: { fontSize: 36, fontFamily: FONT_FAMILY.boldText, color: COLORS.highlights, marginTop: SPACING.md },

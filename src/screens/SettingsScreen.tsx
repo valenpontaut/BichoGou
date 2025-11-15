@@ -885,7 +885,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
                     false: COLORS.shadow, 
                     true: COLORS.mainText 
                 }}
-                thumbColor={value ? COLORS.mainBackground : COLORS.secondaryBackground}
+                thumbColor={value ? COLORS.mainBackground : COLORS.colorBackground}
             />
         </View>
     );
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingVertical: SPACING.lg,
         paddingHorizontal: SPACING.md,
-        backgroundColor: COLORS.secondaryBackground,
+        backgroundColor: COLORS.colorBackground,
         borderRadius: 12,
         marginBottom: SPACING.md,
     },
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
         letterSpacing: 1,
     },
     input: {
-        backgroundColor: COLORS.secondaryBackground,
+        backgroundColor: COLORS.colorBackground,
         borderRadius: 8,
         padding: SPACING.md,
         fontSize: FONT_SIZE.Regular2,
@@ -1033,7 +1033,7 @@ const styles = StyleSheet.create({
         borderColor: COLORS.shadow,
     },
     passwordButton: {
-        backgroundColor: COLORS.secondaryBackground,
+        backgroundColor: COLORS.colorBackground,
         borderRadius: 8,
         padding: SPACING.md,
         flexDirection: 'row',
@@ -1117,7 +1117,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: SPACING.md,
         paddingHorizontal: SPACING.md,
-        backgroundColor: COLORS.secondaryBackground,
+        backgroundColor: COLORS.colorBackground,
         borderRadius: 8,
         borderWidth: 1,
         borderColor: COLORS.shadow,
