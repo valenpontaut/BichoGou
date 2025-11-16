@@ -23,7 +23,7 @@ export const THEME_COLORS = {
     borderDark: '#475136',
     borderLight: '#ADC178',
     mainText: '#391d0cff',
-    colorText: '#01343d',
+    colorText: '#013d28ff',
     highlights: '#8C684C',
     text: '#523726ff',
     greyText:'#9c9c9cff',
