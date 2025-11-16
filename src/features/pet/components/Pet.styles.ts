@@ -213,6 +213,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: FONT_FAMILY.titles,
   },
+    chestButtonWrapper: {
+    position: 'absolute',
+    left: 16,
+    bottom: 12,
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+  }, 
+    chestButtonImage: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
 });
 
 export default styles;

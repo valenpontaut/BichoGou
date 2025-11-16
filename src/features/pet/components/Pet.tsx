@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, Animated, PanResponder } from 'react-native';
+import { View, Text, Animated, PanResponder, Pressable } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
@@ -12,9 +12,9 @@ import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
 import { PetState, INITIAL_STATE } from '../types/pet.types';
 import XPBubble, { XPBubbleHandle } from './XpBubble';
-
+import ChestModal from './ChestModal';
 // dentro del componente Pet:
-
+import { Image } from 'expo-image';
 export type PetType = 'bear' | 'fox' | 'frog';
 
 type PetProps = {
@@ -29,6 +29,8 @@ const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
   const { pet } = usePet();
   const xpBubbleRef = useRef<XPBubbleHandle | null>(null);
+    // Modal de cofre (estado local)
+  const [chestOpen, setChestOpen] = useState(false);
 
   // Determine the visual type to show (prop fallback to context)
   const petType = pet?.type ?? (type as PetType);
@@ -173,7 +175,26 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
         }).start();
       },
     })
-  ).current;
+  ).current
+  
+  
+    // Handlers para el cofre/modal
+  const handleOpenChest = () => { setChestOpen(true); try { Haptics.selectionAsync(); } catch {} };
+  const handleCloseChest = () => setChestOpen(false);
+
+  const handleOpenAchievements = () => {
+    handleCloseChest();
+    if (typeof onOpenAchievements === 'function') {
+      onOpenAchievements();
+    } else {
+      console.log('open achievements (placeholder)');
+    }
+  };
+
+  const handleBookmark = () => {
+    handleCloseChest();
+    console.log('bookmark action (placeholder)'); // reemplazá por lo que quieras
+  };
 
   return (
     <Animated.View style={{ flex: 1, transform: [{ translateX: shake }] }}>
@@ -249,9 +270,20 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
           <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.levelSubText}>XP: {displayXp}</Text>
         </View>
-        {/* Floating action buttons (bottom-left and bottom-right) */}
-        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
-        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */ }} />
+{/*        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
+        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */}
+{/* Cofre flotante (reemplaza los floating buttons) */}
+      <Pressable onPress={handleOpenChest} style={styles.chestButtonWrapper}>
+        <Image source={require('../../../../assets/buttons/cofre-button.png')} style={styles.chestButtonImage} />
+      </Pressable>
+
+      {/* Usar ChestModal separado */}
+      <ChestModal
+        visible={chestOpen}
+        onClose={handleCloseChest}
+        onOpenAchievements={handleOpenAchievements}
+        onBookmark={handleBookmark}
+      />
       </View>
     </Animated.View>
   );
