@@ -79,6 +79,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [filteredCards, setFilteredCards] = useState<ExperienceCardProps[]>(experienceCards);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [showSortDropdown, setShowSortDropdown] = useState(false);
+  const [sortBy, setSortBy] = useState<'recent' | 'topRated'>('recent');
   const [dropdownTop, setDropdownTop] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -96,24 +98,45 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       const q = query.trim().toLowerCase();
-      const out = experiences
-        .filter(e => {
-          // text match
-          const title = String(e.title || '').toLowerCase();
-          const desc = String(e.description || '').toLowerCase();
-          const textMatch = !q || title.includes(q) || desc.includes(q);
-          if (!textMatch) return false;
-          // category match (if any selected)
-          if (selectedCategories.length === 0) return true;
-          const cats: any = (e as any).categories;
-          if (!Array.isArray(cats)) return false;
-          return selectedCategories.some(sc => cats.includes(sc));
-        })
-        .map(mapExperienceToCard);
+      const matched = experiences.filter(e => {
+        // text match
+        const title = String(e.title || '').toLowerCase();
+        const desc = String(e.description || '').toLowerCase();
+        const textMatch = !q || title.includes(q) || desc.includes(q);
+        if (!textMatch) return false;
+        // category match (if any selected)
+        if (selectedCategories.length === 0) return true;
+        const cats: any = (e as any).categories;
+        if (!Array.isArray(cats)) return false;
+        return selectedCategories.some(sc => cats.includes(sc));
+      });
+
+      // Apply sorting
+      const sorted = [...matched].sort((a, b) => {
+        if (sortBy === 'recent') {
+          const ta = a.date ? new Date(a.date).getTime() : 0;
+          const tb = b.date ? new Date(b.date).getTime() : 0;
+          return tb - ta;
+        }
+        if (sortBy === 'topRated') {
+          const parseRating = (x: any) => {
+            if (x == null) return 0;
+            const s = String(x).replace(',', '.');
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? n : 0;
+          };
+          const ra = parseRating((a as any).rating);
+          const rb = parseRating((b as any).rating);
+          return rb - ra; // descending: higher rating first
+        }
+        return 0;
+      });
+
+      const out = sorted.map(mapExperienceToCard);
       setFilteredCards(out);
     }, 300);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [experiences, query, selectedCategories]);
+  }, [experiences, query, selectedCategories, sortBy]);
 
 
 
@@ -137,6 +160,13 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
               <View style={styles.searchWrapper}>
                 <SearchBar value={query} onChange={setQuery} onClear={() => setQuery('')} style={{ width: '100%' }} />
               </View>
+              <TouchableOpacity
+                onPress={() => setShowSortDropdown(prev => !prev)}
+                style={[styles.sortBtn, { borderColor: '#f1d7a5', backgroundColor: '#fbe9c8' }]}
+                accessibilityLabel="Ordenar"
+              >
+                <Ionicons name="swap-vertical" size={18} color={THEME.colorText} />
+              </TouchableOpacity>
               {(() => {
                 const filterActive = showCategoryDropdown || selectedCategories.length > 0;
                 return (
@@ -155,6 +185,26 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
                 );
               })()}
             </View>
+
+            {showSortDropdown && (
+              <>
+                <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => { setShowSortDropdown(false); setShowCategoryDropdown(false); }} />
+                <View style={[styles.sortDropdownAbsolute, { top: dropdownTop ?? 80, borderColor: THEME.borderDark, backgroundColor: THEME.colorBackground }] }>
+                  <TouchableOpacity
+                    style={[styles.sortOption, sortBy === 'recent' && { backgroundColor: THEME.primary }]}
+                    onPress={() => { setSortBy('recent'); setShowSortDropdown(false); }}
+                  >
+                    <Text style={[styles.sortOptionText, sortBy === 'recent' && { color: '#fff' }]}>Añadidas recientemente</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.sortOption, sortBy === 'topRated' && { backgroundColor: THEME.primary }]}
+                    onPress={() => { setSortBy('topRated'); setShowSortDropdown(false); }}
+                  >
+                    <Text style={[styles.sortOptionText, sortBy === 'topRated' && { color: '#fff' }]}>Mejor valoradas</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
 
             {showCategoryDropdown && (
               <>
@@ -339,6 +389,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderBottomWidth: 1,
+  },
+  sortBtn: {
+    width: 40,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: SPACING.sm,
+    marginRight: SPACING.xs,
+  },
+  sortDropdownAbsolute: {
+    position: 'absolute',
+    right: SPACING.md,
+    zIndex: 25,
+    elevation: 12,
+    borderRadius: 8,
+    paddingVertical: SPACING.xs,
+    borderWidth: 1,
+    width: 200,
+  },
+  sortOption: {
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  sortOptionText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   overlay: {
     position: 'absolute',
