@@ -9,7 +9,6 @@ import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
-import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 
 export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile';
@@ -53,8 +52,6 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           ) : (
             <ExperiencesScreen />
           );
-      case 'Achievements':
-        return <AchievementsScreen />;
       case 'Map':
         return <MapScreen />;
       case 'Profile':

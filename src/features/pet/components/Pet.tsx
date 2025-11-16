@@ -15,6 +15,7 @@ import XPBubble, { XPBubbleHandle } from './XpBubble';
 import ChestModal from './ChestModal';
 // dentro del componente Pet:
 import { Image } from 'expo-image';
+import AchievementsPanel from '../../achievements/AchievementPanel';
 export type PetType = 'bear' | 'fox' | 'frog';
 
 type PetProps = {
@@ -281,8 +282,8 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
       <ChestModal
         visible={chestOpen}
         onClose={handleCloseChest}
-        onOpenAchievements={handleOpenAchievements}
-        onBookmark={handleBookmark}
+        AchievementsComponent={AchievementsPanel}
+        backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
       />
       </View>
     </Animated.View>
