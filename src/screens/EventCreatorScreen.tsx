@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,9 @@ import { ImagePickerComponent, CameraView } from '../features/camera/components'
 import { auth } from '../lib/firebase';
 import { addExperience } from '../services/experiences';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { useTheme } from '../features/pet/hooks/useTheme';
+import { PixelButton } from '../shared/components/PixelButton';
 
 interface Event {
   id: string;
@@ -55,6 +58,16 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
     type: 'start' | 'end';
   }>({ visible: false, mode: 'date', type: 'start' });
   const [showCamera, setShowCamera] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (pickerConfig.visible) {
+      // Pequeño delay para asegurar que el picker se haya renderizado
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [pickerConfig.visible, pickerConfig.mode, pickerConfig.type]);
   
   const handleImageSelected = (uri: string) => {
     setImageUri(uri);
@@ -245,14 +258,18 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.header}>
+          <View style={styles.placeholder} />
+          <Text style={styles.title}>CREAR ACTIVIDAD</Text>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={COLORS.text} />
           </TouchableOpacity>
-          <Text style={styles.title}>CREAR ACTIVIDAD</Text>
-          <View style={styles.placeholder} />
         </View>
 
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView 
+          ref={scrollViewRef}
+          style={styles.content} 
+          showsVerticalScrollIndicator={false}
+        >
           {/* Selector de imagen */}
           <ImagePickerComponent
             onImageSelected={handleImageSelected}
@@ -264,29 +281,33 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
           <View style={styles.form}>
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Título</Text>
-              <TextInput
-                style={styles.titleInput}
-                value={title}
-                onChangeText={setTitle}
-                placeholder="Nombre de la actividad"
-                placeholderTextColor={COLORS.text}
-                maxLength={100}
-              />
+              <PixelFrame theme={useTheme()} background={true}>
+                <TextInput
+                  style={styles.titleInput}
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder="Nombre de la actividad"
+                  placeholderTextColor={COLORS.text}
+                  maxLength={100}
+                />
+              </PixelFrame>
             </View>
 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Descripción</Text>
-              <TextInput
-                style={styles.descriptionInput}
-                value={description}
-                onChangeText={setDescription}
-                placeholder="Describe la actividad..."
-                placeholderTextColor={COLORS.text}
-                multiline
-                numberOfLines={4}
-                maxLength={500}
-                textAlignVertical="top"
-              />
+              <PixelFrame theme={useTheme()} background={true}>
+                <TextInput
+                  style={styles.descriptionInput}
+                  value={description}
+                  onChangeText={setDescription}
+                  placeholder="Describe la actividad..."
+                  placeholderTextColor={COLORS.text}
+                  multiline
+                  numberOfLines={4}
+                  maxLength={500}
+                  textAlignVertical="top"
+                />
+              </PixelFrame>
             </View>
 
             <Text style={styles.characterCount}>
@@ -319,26 +340,30 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
               
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Fecha de inicio</Text>
-                <TouchableOpacity 
-                  style={styles.dateButton} 
-                  onPress={() => showPicker('start', 'date')}
-                >
-                  <Ionicons name="calendar-outline" size={24} color={COLORS.primary} />
-                  <Text style={styles.dateButtonText}>{formatDate(startDate)}</Text>
-                  <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-                </TouchableOpacity>
+                <PixelFrame theme={useTheme()} background={true}>
+                  <TouchableOpacity 
+                    style={styles.dateButton} 
+                    onPress={() => showPicker('start', 'date')}
+                  >
+                    <Ionicons name="calendar-outline" size={24} color={COLORS.text} />
+                    <Text style={styles.dateButtonText}>{formatDate(startDate)}</Text>
+                    <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
+                  </TouchableOpacity>
+                </PixelFrame>
               </View>
 
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Fecha de fin</Text>
-                <TouchableOpacity 
-                  style={styles.dateButton} 
-                  onPress={() => showPicker('end', 'date')}
-                >
-                  <Ionicons name="calendar-outline" size={24} color={COLORS.primary} />
-                  <Text style={styles.dateButtonText}>{formatDate(endDate)}</Text>
-                  <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-                </TouchableOpacity>
+                <PixelFrame theme={useTheme()} background={true}>
+                  <TouchableOpacity 
+                    style={styles.dateButton} 
+                    onPress={() => showPicker('end', 'date')}
+                  >
+                    <Ionicons name="calendar-outline" size={24} color={COLORS.text} />
+                    <Text style={styles.dateButtonText}>{formatDate(endDate)}</Text>
+                    <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
+                  </TouchableOpacity>
+                </PixelFrame>
               </View>
 
               {/* Date Picker para Fechas */}
@@ -364,26 +389,30 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
               
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Hora de inicio</Text>
-                <TouchableOpacity 
-                  style={styles.dateButton} 
-                  onPress={() => showPicker('start', 'time')}
-                >
-                  <Ionicons name="time-outline" size={24} color={COLORS.primary} />
-                  <Text style={styles.dateButtonText}>{formatTime(startDate)}</Text>
-                  <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-                </TouchableOpacity>
+                <PixelFrame theme={useTheme()} background={true}>
+                  <TouchableOpacity 
+                    style={styles.dateButton} 
+                    onPress={() => showPicker('start', 'time')}
+                  >
+                    <Ionicons name="time-outline" size={24} color={COLORS.text} />
+                    <Text style={styles.dateButtonText}>{formatTime(startDate)}</Text>
+                    <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
+                  </TouchableOpacity>
+                </PixelFrame>
               </View>
 
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Hora de fin</Text>
-                <TouchableOpacity 
-                  style={styles.dateButton} 
-                  onPress={() => showPicker('end', 'time')}
-                >
-                  <Ionicons name="time-outline" size={24} color={COLORS.primary} />
-                  <Text style={styles.dateButtonText}>{formatTime(endDate)}</Text>
-                  <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-                </TouchableOpacity>
+                <PixelFrame theme={useTheme()} background={true}>
+                  <TouchableOpacity 
+                    style={styles.dateButton} 
+                    onPress={() => showPicker('end', 'time')}
+                  >
+                    <Ionicons name="time-outline" size={24} color={COLORS.text} />
+                    <Text style={styles.dateButtonText}>{formatTime(endDate)}</Text>
+                    <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
+                  </TouchableOpacity>
+                </PixelFrame>
               </View>
 
               {/* Date Picker para Horas */}
@@ -416,32 +445,20 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
           />
         </Modal>
 
-        {(!title.trim() || !imageUri) && (
-          <Text style={styles.warningText}>
-            Debe completar foto y título para publicar
-          </Text>
-        )}
-
-        <View style={styles.footer}>
-          <TouchableOpacity onPress={handleClose} style={styles.cancelButton}>
-            <Text style={styles.cancelText}>Cancelar</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
+        <View style={styles.footer}>          
+          <PixelButton
+            theme={useTheme()}
             onPress={handleCreateEvent}
-            style={[
-              styles.publishButton,
-              (!title.trim() || !imageUri) && styles.publishButtonDisabled
-            ]}
+            text='PUBLICAR'
             disabled={!title.trim() || !imageUri}
-          >
-            <Text style={[
-              styles.publishText,
-              (!title.trim() || !imageUri) && styles.publishTextDisabled
-            ]}>
-              Crear
+            height={40}
+          />
+
+          {(!title.trim() || !imageUri) && (
+            <Text style={styles.warningText}>
+              Debe completar foto y título para publicar
             </Text>
-          </TouchableOpacity>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -471,11 +488,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.boldText,
+    fontFamily: FONT_FAMILY.titles,
     color: COLORS.mainText,
   },
   footer: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
@@ -534,28 +551,20 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.alert,
     marginBottom: SPACING.md,
-    marginRight: 8,
+    marginTop: SPACING.sm,
     textAlign: 'right',
   },
   titleInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   descriptionInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     minHeight: 120,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   characterCount: {
@@ -568,11 +577,7 @@ const styles = StyleSheet.create({
   dateButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.writingBackground,
     padding: SPACING.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     gap: SPACING.sm,
   },
   dateButtonText: {
@@ -585,7 +590,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.lg,
     paddingTop: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: COLORS.borderDark,
   },
   sectionTitle: {
     fontSize: FONT_SIZE.Regular1,
@@ -609,7 +614,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: COLORS.colorBackground,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: COLORS.borderDark,
   },
   categoryChipActive: {
     backgroundColor: COLORS.primary,

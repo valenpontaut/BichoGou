@@ -167,7 +167,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               {/* Email Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Correo electrónico</Text>
-                <PixelFrame theme='default' background={true} style={styles.frame}>
+                <PixelFrame theme='default' background={true}>
                   <View style={styles.inputWrapper}>
                     <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
                     <TextInput
@@ -187,7 +187,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
               {/* Password Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Contraseña</Text>
-                <PixelFrame theme='default' background={true} style={styles.frame}>
+                <PixelFrame theme='default' background={true}>
                   <View style={styles.inputWrapper}>
                     <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
                     <TextInput
@@ -320,9 +320,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    height: 56,
-  },
-  frame: {
     height: 56,
   },
   inputIcon: {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { use, useState } from 'react';
 import {
   View,
   Text,
@@ -10,10 +10,14 @@ import {
   Modal,
   Image,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ImagePickerComponent, CameraView } from '../features/camera/components';
 import { auth } from '../lib/firebase';
+import { PixelButton } from '../shared/components/PixelButton';
 import { addExperience } from '../services/experiences';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { useTheme } from '../features/pet/hooks/useTheme';
 
 interface Post {
   id: string;
@@ -119,6 +123,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>CREAR EXPERIENCIA</Text>
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            <Ionicons name="close" size={24} color={COLORS.mainText} />
+          </TouchableOpacity>
         </View>
 
         <ScrollView style={styles.content}>
@@ -134,27 +141,35 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
           <View style={styles.form}>
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Título</Text>
-              <TextInput
-                style={styles.titleInput}
-                value={title}
-                onChangeText={setTitle}
-                maxLength={100}
-                placeholderTextColor={COLORS.text}
-              />
+              <PixelFrame 
+              theme={useTheme()}
+              background={true}>
+                <TextInput
+                  style={styles.titleInput}
+                  value={title}
+                  onChangeText={setTitle}
+                  maxLength={100}
+                  placeholderTextColor={COLORS.text}
+                />
+              </PixelFrame>
             </View>
 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Descripción</Text>
-              <TextInput
-                style={styles.descriptionInput}
-                value={description}
-                onChangeText={setDescription}
-                multiline
-                numberOfLines={4}
-                maxLength={500}
-                textAlignVertical="top"
-                placeholderTextColor={COLORS.text}
-              />
+              <PixelFrame 
+              theme={useTheme()}
+              background={true}>
+                <TextInput
+                  style={styles.descriptionInput}
+                  value={description}
+                  onChangeText={setDescription}
+                  multiline
+                  numberOfLines={4}
+                  maxLength={500}
+                  textAlignVertical="top"
+                  placeholderTextColor={COLORS.text}
+                />
+              </PixelFrame>
             </View>
 
               <View style={{ marginTop: SPACING.md }}>
@@ -195,32 +210,19 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
           />
         </Modal>
 
-        {(!title.trim() || !imageUri) && (
-          <Text style={styles.warningText}>
-            Debe completar foto y título para publicar
-          </Text>
-        )}
-
         <View style={styles.footer}>
-          <TouchableOpacity onPress={handleClose} style={styles.cancelButton}>
-            <Text style={styles.cancelText}>Cancelar</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
+          <PixelButton
+            theme={useTheme()}
+            text="PUBLICAR"
             onPress={handleCreatePost}
-            style={[
-              styles.publishButton,
-              (!title.trim() || !imageUri) && styles.publishButtonDisabled
-            ]}
             disabled={!title.trim() || !imageUri}
-          >
-            <Text style={[
-              styles.publishText,
-              (!title.trim() || !imageUri) && styles.publishTextDisabled
-            ]}>
-              Publicar
+            height={40}
+          />
+          {(!title.trim() || !imageUri) && (
+            <Text style={styles.warningText}>
+              Debe completar foto y título para publicar
             </Text>
-          </TouchableOpacity>
+          )}
         </View>
       </View>
     </Modal>
@@ -236,50 +238,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.xl,
     backgroundColor: COLORS.mainBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.colorBackground,
+  },
+  closeButton: {
+    position: 'absolute',
+    right: SPACING.md,
+    top: '100%',
+    padding: SPACING.xs,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
   },
-  cancelButton: {
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-  },
-  cancelText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
-  },
   title: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.titles,
     color: COLORS.mainText,
-  },
-  publishButton: {
-    backgroundColor: COLORS.mainBackground,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: 8,
-  },
-  publishButtonDisabled: {
-    backgroundColor: COLORS.mainBackground,
-  },
-  publishText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
-  },
-  publishTextDisabled: {
-    color: COLORS.greyText,
   },
   content: {
     flex: 1,
@@ -299,32 +278,24 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   warningText: {
-    fontSize: FONT_SIZE.Regular2,
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.alert,
-    marginBottom: SPACING.md,
-    marginRight: 8,
-    textAlign: 'right',
+    marginTop: SPACING.sm,
+    marginLeft: 8,
+    textAlign: 'left',
   },
   titleInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   descriptionInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     minHeight: 120,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   characterCount: {
@@ -346,7 +317,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: COLORS.colorBackground,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: COLORS.borderDark,
   },
   categoryChipActive: {
     backgroundColor: COLORS.primary,
