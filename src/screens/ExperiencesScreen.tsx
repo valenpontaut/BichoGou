@@ -241,9 +241,6 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             />
           </View>
         )}
-
-            
-
         <View style={styles.floatingButton}>
           <LittlePixelButton 
             theme={useTheme()}

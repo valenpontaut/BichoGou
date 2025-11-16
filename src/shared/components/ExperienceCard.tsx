@@ -74,7 +74,6 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               {renderHighlightedText(truncateText(description ? description : '', 80), highlight)}
             </Text>
           </View>
-
         </View>
       </TouchableOpacity>
     </PixelFrame>

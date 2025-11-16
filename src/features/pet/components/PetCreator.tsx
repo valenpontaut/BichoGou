@@ -12,21 +12,21 @@ const PET_APPEARANCES = [
   {
     id: 'bear',
     label: 'Oso',
-    image: require('../../../../assets/osito/default_1.png'),
-    selectedImage: require('../../../../assets/osito/default_hi_talk.png'),
+    image: require('../../../../assets/osito/default_2.png'),
+    selectedImage: require('../../../../assets/osito/default.png'),
   },
   {
     id: 'frog',
     label: 'Sapo',
-    image: require('../../../../assets/sapito/default_1.png'),
-    selectedImage: require('../../../../assets/sapito/default_3_eat.png'),
+    image: require('../../../../assets/sapito/default.png'),
+    selectedImage: require('../../../../assets/sapito/default_2.png'),
   },
   {
     id: 'fox',
     label: 'Zorro',
-    image: require('../../../../assets/zorrito/default_1.png'),
+    image: require('../../../../assets/zorrito/default.png'),
     // el repo tiene varias variantes para zorrito; usamos "center_dance" como alternativa visible
-    selectedImage: require('../../../../assets/zorrito/default_center_dance.png'),
+    selectedImage: require('../../../../assets/zorrito/default_2.png'),
   },
 ];
 
