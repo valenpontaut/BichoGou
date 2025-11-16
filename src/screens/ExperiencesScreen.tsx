@@ -1,12 +1,10 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ExperienceDoc } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList, LittlePixelButton, CreateOptionMenu } from '../shared/components';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../styles/theme';
-const FROG = THEME_COLORS.frog;
 import { PostCreatorScreen } from './PostCreatorScreen';
-import { PixelFrame } from '../styles/PixelFrame';
 import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 import SearchBar from '../shared/components/SearchBar';
@@ -36,6 +34,8 @@ const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const { experiences, loading, refresh } = useExperiences();
+  const themeKey = useTheme();
+  const THEME = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
@@ -76,34 +76,37 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
 
   // Search/filter states
   const [query, setQuery] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [filteredCards, setFilteredCards] = useState<ExperienceCardProps[]>(experienceCards);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [dropdownTop, setDropdownTop] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
 
-  // Extract categories from experiences
+  // derive all categories available from experiences
   const allCategories = useMemo(() => {
-    const set = new Set<string>();
+    const s = new Set<string>();
     for (const e of experiences) {
       const cats: any = (e as any).categories;
-      if (Array.isArray(cats)) for (const c of cats) if (c) set.add(String(c));
+      if (Array.isArray(cats)) for (const c of cats) if (c) s.add(String(c));
     }
-    return Array.from(set);
+    return Array.from(s);
   }, [experiences]);
 
   useEffect(() => {
-    // debounce filtering
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       const q = query.trim().toLowerCase();
       const out = experiences
         .filter(e => {
-          const matchText = q === '' || (String(e.title || '').toLowerCase().includes(q) || String(e.description || '').toLowerCase().includes(q));
-          if (!matchText) return false;
+          // text match
+          const title = String(e.title || '').toLowerCase();
+          const desc = String(e.description || '').toLowerCase();
+          const textMatch = !q || title.includes(q) || desc.includes(q);
+          if (!textMatch) return false;
+          // category match (if any selected)
           if (selectedCategories.length === 0) return true;
           const cats: any = (e as any).categories;
           if (!Array.isArray(cats)) return false;
-          // require that experience has at least one of selected categories
           return selectedCategories.some(sc => cats.includes(sc));
         })
         .map(mapExperienceToCard);
@@ -111,6 +114,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     }, 300);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [experiences, query, selectedCategories]);
+
 
 
   return (
@@ -123,53 +127,61 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
           </View>
         ) : (
           <View style={styles.contentArea}>
-            <View style={styles.searchRow}>
+            <View
+              style={styles.searchRow}
+              onLayout={(e) => {
+                const layout = e.nativeEvent.layout;
+                setDropdownTop(layout.y + layout.height);
+              }}
+            >
               <View style={styles.searchWrapper}>
                 <SearchBar value={query} onChange={setQuery} onClear={() => setQuery('')} style={{ width: '100%' }} />
               </View>
-              <TouchableOpacity
-                onPress={() => setShowCategoryModal(true)}
-                style={styles.categoryIconBtn}
-                accessibilityLabel="Filtrar por categoría"
-              >
-                <Ionicons name="filter" size={18} color={COLORS.text} />
-              </TouchableOpacity>
+              {(() => {
+                const filterActive = showCategoryDropdown || selectedCategories.length > 0;
+                return (
+                  <TouchableOpacity
+                    onPress={() => setShowCategoryDropdown(prev => !prev)}
+                    style={[
+                      styles.filterBtn,
+                      filterActive
+                        ? { borderColor: THEME.primary, backgroundColor: THEME.primary }
+                        : { borderColor: '#f1d7a5', backgroundColor: '#fbe9c8' },
+                    ]}
+                    accessibilityLabel="Filtrar por categoría"
+                  >
+                    <Ionicons name="filter" size={18} color={filterActive ? '#fff' : THEME.colorText} />
+                  </TouchableOpacity>
+                );
+              })()}
             </View>
 
-            <Modal visible={showCategoryModal} animationType="fade" transparent>
-              <View style={styles.modalBackdrop}>
-                <PixelFrame theme="frog" background style={styles.pixelWrap}>
-                  <View style={styles.modalBox}>
-                  <Text style={styles.modalTitle}>Filtrar por categoría</Text>
-                  <ScrollView style={styles.modalScroll} contentContainerStyle={{ paddingBottom: SPACING.sm }}>
-                    {allCategories.map(cat => {
-                      const selected = selectedCategories.includes(cat);
-                      return (
-                        <TouchableOpacity
-                          key={cat}
-                          onPress={() => setSelectedCategories(prev => prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat])}
-                          style={[styles.modalCategoryRow, selected && styles.modalCategoryRowActive]}
-                        >
-                          <Text style={[styles.modalCategoryLabel, selected && styles.modalCategoryLabelActive]}>{cat}</Text>
-                          <View style={[styles.modalCheckbox, selected && styles.modalCheckboxSelected]}>
-                            {selected ? <Text style={styles.modalCheckboxTick}>✓</Text> : null}
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    })}
+            {showCategoryDropdown && (
+              <>
+                <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowCategoryDropdown(false)} />
+                <View style={[styles.dropdownAbsolute, { top: dropdownTop ?? 80, borderColor: THEME.borderDark, backgroundColor: THEME.colorBackground }] }>
+                  <Text style={[styles.dropdownTitle, { color: THEME.colorText, borderColor: THEME.borderDark }]}>Filtrar categorías</Text>
+                  <ScrollView contentContainerStyle={styles.dropdownContentVertical} showsVerticalScrollIndicator={true}>
+                    {allCategories.length === 0 ? (
+                      <Text style={{ color: COLORS.text, padding: SPACING.md }}>No hay categorías</Text>
+                    ) : (
+                      allCategories.map(cat => {
+                        const selected = selectedCategories.includes(cat);
+                        return (
+                          <TouchableOpacity
+                            key={cat}
+                            onPress={() => setSelectedCategories(prev => prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat])}
+                            style={[styles.chipRow, selected && { backgroundColor: THEME.primary, borderColor: THEME.primary }]}
+                          >
+                            <Text style={[styles.chipText, selected && { color: '#fff' }]}>{cat}</Text>
+                          </TouchableOpacity>
+                        );
+                      })
+                    )}
                   </ScrollView>
-                  <View style={styles.modalFooter}>
-                    <TouchableOpacity onPress={() => { setSelectedCategories([]); setShowCategoryModal(false); }} style={styles.modalClearBtn}>
-                      <Text style={styles.modalClearText}>Limpiar</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setShowCategoryModal(false)} style={styles.modalActionBtn}>
-                      <Text style={styles.modalActionText}>Hecho</Text>
-                    </TouchableOpacity>
-                  </View>
-                  </View>
-                </PixelFrame>
-              </View>
-            </Modal>
+                </View>
+              </>
+            )}
 
             <ExperiencesList
               experiences={filteredCards}
@@ -179,6 +191,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             />
           </View>
         )}
+
+            
 
         <View style={styles.floatingButton}>
           <LittlePixelButton 
@@ -255,18 +269,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    padding: SPACING.md,
-  },
-  pixelWrap: {
-    alignSelf: 'center',
-    width: '85%',
-    maxHeight: '60%',
-    borderRadius: 14,
-    overflow: 'hidden',
+  categorySpacer: {
+    width: 40,
+    height: 36,
   },
   contentArea: {
     flex: 1,
@@ -280,85 +285,80 @@ const styles = StyleSheet.create({
   },
   searchWrapper: {
     flex: 1,
-  },
-  modalBox: {
-    backgroundColor: FROG.colorBackground,
-    padding: SPACING.md,
-    borderRadius: 12,
-    maxHeight: '100%',
-  },
-
-  modalTitle: {
-    fontFamily: FONT_FAMILY.boldText,
-    marginBottom: SPACING.sm,
-    fontSize: FONT_SIZE.Regular2,
-    color: COLORS.mainText,
-  },
-  modalScroll: {
-    marginBottom: SPACING.sm,
-    maxHeight: 300,
-  },
-  modalCategoryRow: {
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.04)',
-  },
-  modalCategoryRowActive: {
-    backgroundColor: 'rgba(173,193,120,0.12)',
-  },
-  modalCategoryLabel: {
-    color: COLORS.text,
-  },
-  modalCategoryLabelActive: {
-    color: FROG.primary,
-    fontFamily: FONT_FAMILY.boldText,
-  },
-  modalCheckbox: {
-    width: 26,
-    height: 20,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
+  }
+  ,
+  filterBtn: {
+    width: 40,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: SPACING.sm,
   },
-  modalCheckboxSelected: {
-    backgroundColor: FROG.primary,
-    borderColor: FROG.primary,
+  dropdown: {
+    marginHorizontal: SPACING.md,
+    marginTop: SPACING.xs,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingVertical: SPACING.xs,
   },
-  modalCheckboxTick: {
-    color: '#fff',
-    fontSize: 12,
+  dropdownContent: {
+    paddingHorizontal: SPACING.sm,
+    alignItems: 'center',
   },
-  modalFooter: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: SPACING.md,
+  dropdownAbsolute: {
+    position: 'absolute',
+    left: SPACING.md,
+    right: SPACING.md,
+    zIndex: 20,
+    elevation: 10,
+    borderRadius: 10,
+    paddingVertical: SPACING.xs,
+    maxHeight: 300,
+    borderWidth: 1,
   },
-  modalActionBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: FROG.primary,
-    borderRadius: 8,
+  dropdownContentVertical: {
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
+    alignItems: 'stretch',
   },
-  modalClearBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginRight: SPACING.sm,
+  chipRow: {
+    width: '100%',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: FROG.borderDark,
-    backgroundColor: 'transparent',
+    borderColor: 'rgba(0,0,0,0.06)',
+    marginVertical: SPACING.xs,
+    justifyContent: 'flex-start',
   },
-  modalActionText: {
-    color: '#fff',
-    fontFamily: FONT_FAMILY.boldText,
+  dropdownTitle: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderBottomWidth: 1,
   },
-  modalClearText: {
-    color: FROG.borderDark,
-    fontFamily: FONT_FAMILY.boldText,
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    zIndex: 15,
+  },
+  chip: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.08)',
+    marginRight: SPACING.sm,
+  },
+  chipText: {
+    color: COLORS.text,
+    fontFamily: FONT_FAMILY.regularText,
   },
 });
