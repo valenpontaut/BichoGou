@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 import { PixelFrame } from '../../styles/PixelFrame';
@@ -53,9 +54,11 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           <View style={styles.imageContainer}>
             {imageUri ? (
               <Image
-                source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
+                source={typeof imageUri === 'string' ? imageUri : imageUri}
                 style={styles.image}
-                resizeMode="cover"
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                transition={200}
               />
             ) : (
               <View style={styles.placeholderImage}>

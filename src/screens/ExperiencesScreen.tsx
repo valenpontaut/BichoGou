@@ -1,13 +1,29 @@
-import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { ImageSourcePropType } from 'react-native';
+import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import * as Location from 'expo-location';
 import type { ExperienceDoc } from '../services/experiences';
 import { ExperienceCardProps, ExperiencesList, LittlePixelButton, CreateOptionMenu } from '../shared/components';
+import { ExperienceDetails } from '../shared/components/ExperienceDetails';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
 import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 import { useExperiences } from '../hooks/useExperiences';
 import { useTheme } from '../features/pet/hooks/useTheme';
+import { usePet } from '../features/pet/context/PetContext';
+import { MapEmptyState } from '../features/map/components/MapEmptyState';
+import { ExperienceMarkers } from '../features/map/components/ExperienceMarkers';
+import { MapHeader } from '../features/map/components/MapHeader';
+import { PetMarker } from '../features/map/components/PetMarker';
+import {
+  hasValidLocation,
+  normalizeLocation,
+  zoomToExperiences,
+  zoomToUser,
+} from './MapScreen.helpers';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -32,11 +48,138 @@ const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const { experiences, loading, refresh } = useExperiences();
+  const { pet } = usePet();
+  const mapRef = useRef<MapView>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [showEventCreator, setShowEventCreator] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [showMap, setShowMap] = useState(false);
+  const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(null);
+  const [showExperienceDetails, setShowExperienceDetails] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [hasZoomedToUser, setHasZoomedToUser] = useState(false);
+  const [region, setRegion] = useState<Region>({
+    latitude: -34.6037, // Buenos Aires por defecto
+    longitude: -58.3816,
+    latitudeDelta: 0.1,
+    longitudeDelta: 0.1,
+  });
+
+  const experiencesWithLocation = useMemo(() => {
+    if (experiences.length === 0) {
+      return [] as ExperienceDoc[];
+    }
+
+    return experiences
+      .filter(hasValidLocation)
+      .map(normalizeLocation);
+  }, [experiences]);
+
+  useEffect(() => {
+    if (showMap) {
+      requestUserLocation();
+      setHasZoomedToUser(false); // Resetear zoom cuando se muestra el mapa
+    }
+  }, [showMap]);
+
+  // Ajustar zoom cuando se obtiene la ubicación del usuario
+  useEffect(() => {
+    if (!userLocation || hasZoomedToUser || !showMap) {
+      return;
+    }
+
+    console.log('📍 Haciendo zoom a ubicación del usuario:', userLocation);
+    const { region: userRegion, cancelAnimation } = zoomToUser(mapRef, userLocation, {
+      onSuccess: () => console.log('✅ Animando mapa a ubicación del usuario'),
+      onTimeout: () => console.warn('⚠️ No se pudo animar el mapa a la ubicación del usuario a tiempo'),
+    });
+
+    setHasZoomedToUser(true);
+    setRegion(userRegion);
+
+    return cancelAnimation;
+  }, [userLocation, hasZoomedToUser, showMap]);
+
+  // Ajustar zoom a experiencias SOLO si NO hay ubicación del usuario
+  useEffect(() => {
+    const shouldSkipExperiencesZoom =
+      experiencesWithLocation.length === 0 ||
+      !!userLocation ||
+      hasZoomedToUser ||
+      loading ||
+      !showMap;
+
+    if (shouldSkipExperiencesZoom) {
+      return;
+    }
+
+    console.log('🗺️ Ajustando zoom a todas las experiencias (no hay ubicación del usuario)');
+    const { region: experiencesRegion, cancelAnimation } = zoomToExperiences(mapRef, experiencesWithLocation, {
+      onSuccess: () => console.log('✅ Animando mapa para mostrar experiencias'),
+      onTimeout: () => console.warn('⚠️ No se pudo animar el mapa para mostrar experiencias a tiempo'),
+    });
+
+    if (!experiencesRegion) {
+      return;
+    }
+
+    setRegion(experiencesRegion);
+
+    return cancelAnimation;
+  }, [experiencesWithLocation, userLocation, hasZoomedToUser, loading, showMap]);
+
+  const requestUserLocation = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        console.log('Permiso de ubicación denegado');
+        return;
+      }
+
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const userLoc = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      };
+      console.log('Ubicación del usuario obtenida:', userLoc);
+      setUserLocation(userLoc);
+    } catch (error) {
+      console.log('Error al obtener ubicación:', error);
+    }
+  };
+
+  const getPetImage = (): ImageSourcePropType | null => {
+    if (!pet?.type) return null;
+
+    const petImages: Record<string, ImageSourcePropType> = {
+      bear: require('../../assets/osito/face.png'),
+      fox: require('../../assets/zorrito/face.png'),
+      frog: require('../../assets/sapito/face.png'),
+    };
+
+    return petImages[pet.type] ?? null;
+  };
+
+  const handleMarkerPress = (experienceId: string) => {
+    setSelectedExperienceId(experienceId);
+  };
+
+  const handleViewDetails = (experienceId: string) => {
+    console.log('handleViewDetails llamado con ID:', experienceId);
+    setSelectedExperienceId(experienceId);
+    setShowExperienceDetails(true);
+    console.log('showExperienceDetails debería ser true ahora');
+  };
+
+  const handleCloseDetails = () => {
+    console.log('Cerrando detalles');
+    setShowExperienceDetails(false);
+    setSelectedExperienceId(null);
+  };
 
   const handleAddButton = () => {
     setShowCreateMenu(true);
@@ -70,21 +213,63 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     [experiences]
   );
 
+  const totalLocations = experiencesWithLocation.length;
+  const petImage = getPetImage();
+
   return (
     <GridBackground>
       <View style={styles.container}>
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <Image source={loadingGif} style={styles.loadingGif} />
-            <Text style={styles.loadingText}>Cargando experiencias...</Text>
+        {/* Vista del mapa - mantenida montada */}
+        <View style={[styles.viewContainer, showMap ? styles.visibleView : styles.hiddenView]}>
+          <MapHeader totalLocations={totalLocations} />
+          <View style={styles.mapContainer}>
+            <MapView
+              ref={mapRef}
+              provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+              style={styles.map}
+              initialRegion={region}
+              region={region}
+              showsUserLocation={false}
+              showsMyLocationButton={false}
+              toolbarEnabled={true}
+              mapType="standard"
+              onRegionChangeComplete={setRegion}
+            >
+              <PetMarker
+                pet={pet}
+                petImage={petImage}
+                userLocation={userLocation}
+              />
+
+              <ExperienceMarkers
+                experiences={experiencesWithLocation}
+                onMarkerPress={handleMarkerPress}
+                onViewDetails={handleViewDetails}
+              />
+            </MapView>
           </View>
-        ) : (
-          <ExperiencesList
-            experiences={experienceCards}
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
+
+          <MapEmptyState
+            visible={totalLocations === 0}
+            totalExperiences={experiences.length}
           />
-        )}
+        </View>
+
+        {/* Vista de lista - mantenida montada */}
+        <View style={[styles.viewContainer, !showMap ? styles.visibleView : styles.hiddenView]}>
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <Image source={loadingGif} style={styles.loadingGif} />
+              <Text style={styles.loadingText}>Cargando experiencias...</Text>
+            </View>
+          ) : (
+            <ExperiencesList
+              experiences={experienceCards}
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+            />
+          )}
+        </View>
 
         <View style={styles.floatingButton}>
           <LittlePixelButton 
@@ -93,6 +278,18 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             onPress={handleAddButton}
           />
         </View>
+
+        <TouchableOpacity 
+          style={styles.mapButton}
+          onPress={() => setShowMap(!showMap)}
+          activeOpacity={0.8}
+        >
+          <Ionicons 
+            name={showMap ? 'list' : 'map'} 
+            size={28} 
+            color={COLORS.primary} 
+          />
+        </TouchableOpacity>
 
         <CreateOptionMenu
           visible={showCreateMenu}
@@ -118,6 +315,14 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             handlePostCreated(post);
           }}
         />
+
+        {showExperienceDetails && selectedExperienceId && (
+          <ExperienceDetails
+            id={selectedExperienceId}
+            visible={showExperienceDetails}
+            onBack={handleCloseDetails}
+          />
+        )}
       </View>
     </GridBackground>
   );
@@ -127,11 +332,65 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  viewContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  visibleView: {
+    opacity: 1,
+    zIndex: 1,
+  },
+  hiddenView: {
+    opacity: 0,
+    zIndex: 0,
+    pointerEvents: 'none',
+  },
   floatingButton: {
     position: 'absolute',
     bottom: SPACING.md,
     left: SPACING.md,
     zIndex: 10,
+  },
+  mapButton: {
+    position: 'absolute',
+    bottom: SPACING.md,
+    right: SPACING.md,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.mainBackground,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#8b5a2b',
+    shadowColor: '#3b2412',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+    zIndex: 10,
+  },
+  mapContainer: {
+    flex: 1,
+    margin: SPACING.md,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: COLORS.colorBackground,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  map: {
+    width: '100%',
+    height: '100%',
   },
   loadingContainer: {
     flex: 1,

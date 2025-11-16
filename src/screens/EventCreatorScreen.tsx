@@ -10,6 +10,7 @@ import {
   Modal,
   Platform,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +21,8 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
+import * as Location from 'expo-location';
+import { LocationPickerModal } from '../shared/components/LocationPickerModal';
 
 interface Event {
   id: string;
@@ -68,6 +71,9 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
       }, 100);
     }
   }, [pickerConfig.visible, pickerConfig.mode, pickerConfig.type]);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; long: number } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const handleImageSelected = (uri: string) => {
     setImageUri(uri);
@@ -75,6 +81,11 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
 
   const handlePhotoTaken = (uri: string) => {
     setImageUri(uri);
+  };
+
+  const handleLocationPicked = (coords: { lat: number; long: number }) => {
+    setSelectedLocation(coords);
+    setShowLocationPicker(false);
   };
 
   const onChange = (event: any, selectedDate?: Date) => {
@@ -164,7 +175,11 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
     return date.toLocaleTimeString('es-ES', options);
   };
 
-  const handleCreateEvent = () => {
+  const handleCreateEvent = async () => {
+    if (isSubmitting) {
+      // Evitar múltiples envíos mientras ya se está procesando
+      return;
+    }
     if (!title.trim()) {
       Alert.alert('Error', 'Por favor ingresa un título para la actividad');
       return;
@@ -202,9 +217,10 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
       return;
     }
 
-    (async () => {
-      try {
-        const { id: docRef, completionCode } = await addExperience({
+    try {
+      setIsSubmitting(true);
+      const { id: docRef, completionCode } = await addExperience(
+        {
           title: newEvent.title,
           description: newEvent.description,
           categories: selectedCategories,
@@ -212,32 +228,37 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
           startTime: newEvent.startDate.toISOString(),
           endTime: newEvent.endDate.toISOString(),
           type: {
-            type: "evento",
-            dateRange: [
-              newEvent.startDate.toISOString(),
-              newEvent.endDate.toISOString()
-            ]
+            type: 'evento',
+            dateRange: [newEvent.startDate.toISOString(), newEvent.endDate.toISOString()],
           },
           reviewsCount: 0,
-        }, newEvent.imageUri);
-        console.log('EventCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
-        onEventCreated(newEvent);
+          ...(selectedLocation
+            ? {
+                location: selectedLocation,
+              }
+            : {}),
+        },
+        newEvent.imageUri
+      );
+      console.log('EventCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
+      onEventCreated(newEvent);
 
-        // Limpiar formulario
-        setTitle('');
-        setDescription('');
-  setSelectedCategories([]);
-        setImageUri('');
-        setStartDate(new Date());
-        const defaultEndDate = new Date();
-        defaultEndDate.setHours(defaultEndDate.getHours() + 2);
-        setEndDate(defaultEndDate);
-        onClose();
-      } catch (err: any) {
-        console.error('Error creating event:', err);
-        Alert.alert('Error', 'No se pudo crear la actividad. Intenta de nuevo.');
-      }
-    })();
+      // Limpiar formulario
+      setTitle('');
+      setDescription('');
+      setSelectedCategories([]);
+      setImageUri('');
+      setSelectedLocation(null);
+      setStartDate(new Date());
+      const defaultEndDate = new Date();
+      defaultEndDate.setHours(defaultEndDate.getHours() + 2);
+      setEndDate(defaultEndDate);
+      onClose();
+    } catch (err: any) {
+      console.error('Error creating event:', err);
+      Alert.alert('Error', 'No se pudo crear la actividad. Intenta de nuevo.');
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = () => {
@@ -331,6 +352,21 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
                     </TouchableOpacity>
                   );
                 })}
+              </View>
+
+              {/* Selector de ubicación */}
+              <View style={{ marginTop: SPACING.lg }}>
+                <Text style={styles.inputLabel}>Ubicación</Text>
+                <TouchableOpacity
+                  style={styles.locationButton}
+                  onPress={() => setShowLocationPicker(true)}
+                >
+                  <Text style={styles.locationButtonText}>
+                    {selectedLocation
+                      ? 'Ubicación seleccionada'
+                      : 'Elegir ubicación en el mapa (opcional)'}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
 
@@ -444,13 +480,19 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
             onClose={() => setShowCamera(false)}
           />
         </Modal>
+        {/* Picker de ubicación en mapa */}
+        <LocationPickerModal
+          visible={showLocationPicker}
+          onCancel={() => setShowLocationPicker(false)}
+          onConfirm={handleLocationPicked}
+        />
 
         <View style={styles.footer}>          
           <PixelButton
             theme={useTheme()}
             onPress={handleCreateEvent}
-            text='PUBLICAR'
-            disabled={!title.trim() || !imageUri}
+            text={isSubmitting ? "Publicando..." : "PUBLICAR"}
+            disabled={(!title.trim() || !imageUri) || isSubmitting}
             height={40}
           />
 
@@ -528,6 +570,10 @@ const styles = StyleSheet.create({
   },
   publishTextDisabled: {
     color: COLORS.text,
+  },
+  publishLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   content: {
     flex: 1,
@@ -627,5 +673,19 @@ const styles = StyleSheet.create({
   },
   categoryTextActive: {
     color: COLORS.mainBackground,
+  },
+  locationButton: {
+    marginTop: SPACING.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: COLORS.colorBackground,
+    borderWidth: 1,
+    borderColor: COLORS.primary + '40',
+  },
+  locationButtonText: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
 });

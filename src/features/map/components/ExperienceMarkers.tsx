@@ -7,6 +7,14 @@ import { ExperienceDoc } from '../../../services/experiences';
 
 const fallbackImage = require('../../../../images/cafecito-patio.jpeg');
 
+const CATEGORY_ICONS: Record<string, ImageSourcePropType> = {
+  gastronomia: require('../../../../assets/achievements/gastro-bronce.png'),
+  entretenimiento: require('../../../../assets/achievements/entre-bronce.png'),
+  social: require('../../../../assets/achievements/social-bronce.png'),
+  deporte: require('../../../../assets/achievements/depo-gold.png'),
+  naturaleza: require('../../../../assets/achievements/naturaleza-bronce.png'),
+};
+
 type ExperienceMarkersProps = {
   experiences: ExperienceDoc[];
   onMarkerPress: (id: string) => void;
@@ -15,6 +23,23 @@ type ExperienceMarkersProps = {
 
 const getMarkerColor = (experience: ExperienceDoc) => {
   return experience.type?.type === 'evento' ? COLORS.highlights : COLORS.primary;
+};
+
+const getCategoryIcon = (experience: ExperienceDoc): ImageSourcePropType | null => {
+  const categories = Array.isArray(experience.categories) ? experience.categories : [];
+  if (!categories.length) return null;
+
+  const firstRaw = categories[0];
+  if (!firstRaw) return null;
+
+  const lower = firstRaw.toLowerCase();
+  if (lower.includes('gastro')) return CATEGORY_ICONS['gastronomia'];
+  if (lower.includes('entre')) return CATEGORY_ICONS['entretenimiento'];
+  if (lower.includes('social')) return CATEGORY_ICONS['social'];
+  if (lower.includes('deport')) return CATEGORY_ICONS['deporte'];
+  if (lower.includes('natur')) return CATEGORY_ICONS['naturaleza'];
+
+  return null;
 };
 
 export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
@@ -28,6 +53,7 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
       const markerColor = getMarkerColor(experience);
       const lat = experience.location?.lat ?? 0;
       const long = experience.location?.long ?? 0;
+      const categoryIcon = getCategoryIcon(experience);
       let previewSource: ImageSourcePropType = fallbackImage;
 
       if (experience.thumbnailUrl) {
@@ -46,11 +72,15 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
           onPress={() => onMarkerPress(experience.id)}
         >
           <View style={[styles.marker, { backgroundColor: markerColor }]}>
-            <Ionicons
-              name={isEvent ? 'calendar' : 'sparkles'}
-              size={20}
-              color="#fff"
-            />
+            {categoryIcon ? (
+              <Image source={categoryIcon} style={styles.markerIconImage} resizeMode="contain" />
+            ) : (
+              <Ionicons
+                name={isEvent ? 'calendar' : 'sparkles'}
+                size={20}
+                color="#fff"
+              />
+            )}
           </View>
           <Callout onPress={() => onViewDetails(experience.id)}>
             <View style={styles.calloutContainer}>
@@ -105,6 +135,10 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 5,
   },
+  markerIconImage: {
+    width: 26,
+    height: 26,
+  },
   calloutContainer: {
     width: 200,
     backgroundColor: COLORS.mainBackground,
@@ -131,7 +165,7 @@ const styles = StyleSheet.create({
   calloutImagePlaceholder: {
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.writingBackground,
+    backgroundColor: COLORS.colorBackground,
   },
   calloutContent: {
     padding: SPACING.sm,
