@@ -102,7 +102,7 @@ const SectionHeader: React.FC<{
 const loadingGif = require('../../assets/loaders/paw.gif');
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
-  username = 'Tu Usuario',
+  username = 'Tu Perfil',
   saved,
   completed,
   achievements = [],
@@ -339,7 +339,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 </PixelFrame>
               ))}
-              {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
+              {achievements.length === 0 && 
+                <Text style={styles.empty}>¡Empezá a sumar logros! Comenzá a explorar las experiencias disponibles 
+                  <Text onPress={onOpenExperiencesCatalog} style={styles.link}> aquí</Text>
+                </Text>
+              }
             </View>
 
             <View style={styles.centerRow}>
@@ -382,11 +386,11 @@ const styles = StyleSheet.create({
   exitImg: { width: 40, height: 40, resizeMode: 'contain' },
   username: {
     flex: 1,
-    marginLeft: 12,
+    marginTop: 13,
+    marginLeft: 11,
     color: COLORS.mainText,
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 17,
     textTransform: 'uppercase',
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 4 },
@@ -397,12 +401,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   cardInset: { padding: 10 },
-  cardHeader: { flexDirection: 'row', fontFamily: FONT_FAMILY.regularText ,alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  cardHeaderTitle: { flexDirection: 'row',fontFamily: FONT_FAMILY.regularText , alignItems: 'center' },
-  cardTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.regularText , fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
+  cardTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.highlightedText, fontSize: 15, textTransform: 'uppercase' },
 
   seeAll: { flexDirection: 'row', alignItems: 'center' },
-  seeAllText: { color: COLORS.mainText, fontWeight: '800' },
+  seeAllText: { color: COLORS.mainText },
 
   centerRow: { 
     alignItems: 'center', 
@@ -411,21 +415,21 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },
   rowTextWrap: { flex: 1, marginLeft: 8 },
-  rowTitle: { color: COLORS.mainText, fontWeight: '700' },
+  rowTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.regularText, fontSize: 12 },
   rowSub: { color: COLORS.text, fontSize: 12, marginTop: 2 },
   sep: { height: 1, backgroundColor: COLORS.borderLight, opacity: 0.6, marginVertical: 2 },
 
   badgesWrap: { flexDirection: 'row', flexWrap: 'wrap' },
   badge: { width: '31.5%', marginRight: '2.75%', marginBottom: 10 },
   badgeInset: { paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center' },
-  badgeTitle: { color: COLORS.mainText, fontSize: 11, fontWeight: '700', textAlign: 'center' },
-  badgeXP: { color: COLORS.highlights, fontSize: 11, fontWeight: '800' },
+  badgeTitle: { color: COLORS.mainText, fontSize: 11, textAlign: 'center' },
+  badgeXP: { color: COLORS.highlights, fontSize: 11 },
 
-  empty: { color: COLORS.text, fontStyle: 'italic', marginTop: 4 },
+  empty: { color: COLORS.text, marginTop: 4, fontFamily: FONT_FAMILY.regularText, fontSize: 12 },
 
   rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
-  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontWeight: '800' },
+  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
   emptyLoadingContainer: {
     alignItems: 'center',
     justifyContent: 'center',
