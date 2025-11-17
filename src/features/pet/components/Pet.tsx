@@ -17,13 +17,14 @@ export type PetType = 'bear' | 'fox' | 'frog';
 type PetProps = {
   type?: PetType; // puede venir o no
   onOpenAchievements?: () => void;
+  onOpenSavedExperiences?: () => void;
 };
 
 // Respect RN dev flag so debug mode follows environment. DEBUG enables a local
 // editable copy of the pet state without persisting to Firestore.
 const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
-export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
+export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences = () => {} }: PetProps) => {
   const { pet } = usePet();
 
   // Determine the visual type to show (prop fallback to context)
@@ -206,11 +207,11 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
           </View>
         </View>
         <View style={styles.avatarSectionCentered}>
-        <View style={styles.headerTop}>
-          <Text style={styles.name}>{displayName}</Text>
-          <Text style={styles.levelSubText}>XP: {displayXp}</Text>
-          <Text style={styles.levelSubText}>{xpToNext} XP para nivel {displayLevel + 1}</Text>
-        </View>
+          <View style={styles.headerTop}>
+            <Text style={styles.name}>{displayName}</Text>
+            <Text style={styles.levelSubText}>XP: {displayXp}</Text>
+            <Text style={styles.levelSubText}>{xpToNext} XP para nivel {displayLevel + 1}</Text>
+          </View>
           <Animated.View style={{ transform: [{ translateX: shake }] }}>
             <Animated.View
               style={[{ transform: pan.getTranslateTransform() }]}
@@ -236,9 +237,9 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
             setModalVisible(false);
           }}
         />
-  {/* Floating action buttons (bottom-left and bottom-right) */}
-  <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
-        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */ }} />
+        {/* Floating action buttons (bottom-left and bottom-right) */}
+        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
+        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => onOpenSavedExperiences()} />
       </View>
     </Animated.View>
   );
@@ -246,4 +247,4 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
 
 export default Pet;
 
- 
+

@@ -4,4 +4,5 @@ export type RootStackParamList = {
   Achievements: undefined;
   Experiences: undefined;
   ExperienceDetails: { id: string };
+  SavedExperiencesScreen: undefined;
 };

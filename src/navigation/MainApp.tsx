@@ -6,6 +6,7 @@ import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
+import { SavedExperiencesScreen } from '../screens/SavedExperiencesScreen';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
@@ -14,7 +15,7 @@ import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 import { useMusic } from '../contexts/MusicContext';
 import { Image } from 'react-native';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile' | 'SavedExperiences';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -32,8 +33,11 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     setCurrentScreen('Experiences');
   }, []);
 
-  const openExperienceDetail = React.useCallback((id: string) => {
+  const [detailsBackScreen, setDetailsBackScreen] = React.useState<MainScreen>('Profile');
+
+  const openExperienceDetail = React.useCallback((id: string, backTo?: MainScreen) => {
     setSelectedExperienceId(id);
+    setDetailsBackScreen(backTo ?? currentScreen);
     setCurrentScreen('ExperienceDetails');
   }, []);
 
@@ -49,12 +53,18 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
   const renderScreen = () => {
     switch (currentScreen) {
       case 'Pet':
-          return <PetScreen onRequestPetCreation={onRequestPetCreation} onOpenAchievements={() => setCurrentScreen('Achievements')} />;
+        return (
+          <PetScreen 
+            onRequestPetCreation={onRequestPetCreation}
+            onOpenAchievements={() => setCurrentScreen('Achievements')} 
+            onOpenSavedExperiences={() => setCurrentScreen('SavedExperiences')}
+          />
+        );
       case 'Experiences':
         return <ExperiencesScreen />;
       case 'ExperienceDetails':
           return selectedExperienceId ? (
-            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => setCurrentScreen('Profile')}/>
+            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => {setCurrentScreen(detailsBackScreen);}}/>
           ) : (
             <ExperiencesScreen />
           );
@@ -68,10 +78,17 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}
-            onSeeAllSaved={openExperiencesCatalog}
+            onSeeAllSaved={() => setCurrentScreen('SavedExperiences')}
             onOpenAchievements={() => setCurrentScreen('Achievements')}
           />
         )
+      case 'SavedExperiences':
+        return (
+          <SavedExperiencesScreen
+            onOpenExperience={(id) => openExperienceDetail(id, 'SavedExperiences')}
+            onOpenExperiencesCatalog={openExperiencesCatalog}
+          />
+        );
       default:
         return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
     }
