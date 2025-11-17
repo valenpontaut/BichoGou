@@ -117,6 +117,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenAchievements,
   onOpenExperiencesCatalog,
 }) => {
+  const theme = useTheme();
   const hasLoadedRef = React.useRef(false);
   const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
   const [completedState, setCompletedState] = React.useState<Experience[]>(completed ?? []);
@@ -225,7 +226,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {/* Guardadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -259,21 +260,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 )
               } />
 
-            {/* Ver todas (centrado) */}
+            {hasMoreThan3(savedState) && !!onSeeAllSaved && (
             <View style={styles.centerRow}>
-              {hasMoreThan3(savedState) && !!onSeeAllSaved && (
               <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllSaved}
                   />
-              )}
             </View>
+          )}
           </View>
         </PixelFrame>
 
         {/* Realizadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -309,7 +309,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
             <View style={styles.centerRow}>
                 <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllCompleted}
                   />
@@ -319,7 +319,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Logros */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -331,7 +331,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             <View style={styles.badgesWrap}>
               {top3(achievements).map((a) => (
-                <PixelFrame theme={useTheme()} key={a.id} style={styles.badge}>
+                <PixelFrame theme={theme} key={a.id} style={styles.badge}>
                   <View style={styles.badgeInset}>
                     <Ionicons name={a.icon ?? 'star'} size={16} color={COLORS.mainText} />
                     <Text style={styles.badgeTitle} numberOfLines={1}>{a.title}</Text>
@@ -342,15 +342,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
-            {hasMoreThan3(achievements) && !!onSeeAllAchievements && (
             <View style={styles.centerRow}>
               <PixelButton
-                theme={useTheme()}
-                text="Ver todos"
+                theme={theme}
+                text="VER TODOS"
                 onPress={onOpenAchievements}
               />
             </View>
-            )}
           </View>
         </PixelFrame>
       </ScrollView>
@@ -397,19 +395,18 @@ const styles = StyleSheet.create({
 
   card: { 
     marginBottom: 20,
-    minHeight: 150,
   },
   cardInset: { padding: 10 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
-  cardTitle: { color: COLORS.mainText, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  cardHeader: { flexDirection: 'row', fontFamily: FONT_FAMILY.regularText ,alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  cardHeaderTitle: { flexDirection: 'row',fontFamily: FONT_FAMILY.regularText , alignItems: 'center' },
+  cardTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.regularText , fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
 
   seeAll: { flexDirection: 'row', alignItems: 'center' },
   seeAllText: { color: COLORS.mainText, fontWeight: '800' },
 
   centerRow: { 
     alignItems: 'center', 
-    paddingBottom: 6 },
+    paddingTop: 15 },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },
@@ -432,6 +429,7 @@ const styles = StyleSheet.create({
   emptyLoadingContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 10,
   },
   loadingGif: {
     width: 50,
