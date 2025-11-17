@@ -16,6 +16,7 @@ import { COLORS, FONT_FAMILY } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
+import { AchievementsOverview } from '../shared/components/AchievementsOverview';
 import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser } from '../services/experiences';
 
 type Experience = { id: string; title: string; when?: string; imageUri?: string };
@@ -226,7 +227,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {/* Guardadas */}
-        <PixelFrame theme={theme} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card} background>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -273,7 +274,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Realizadas */}
-        <PixelFrame theme={theme} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card} background>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -318,43 +319,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </View>
         </PixelFrame>
 
-        {/* Logros */}
-        <PixelFrame theme={theme} style={styles.card}>
-          <View style={styles.cardInset}>
-            <SectionHeader
-              styles={styles}
-              title="Logros obtenidos"
-              leftIcon="trophy"
-              variant={seeAllVariant}
-              onPress={onOpenAchievements}
-            />
+        <AchievementsOverview onSeeAll={onOpenAchievements} onOpenExperiencesCatalog={onOpenExperiencesCatalog}/>
 
-            <View style={styles.badgesWrap}>
-              {top3(achievements).map((a) => (
-                <PixelFrame theme={theme} key={a.id} style={styles.badge}>
-                  <View style={styles.badgeInset}>
-                    <Ionicons name={a.icon ?? 'star'} size={16} color={COLORS.mainText} />
-                    <Text style={styles.badgeTitle} numberOfLines={1}>{a.title}</Text>
-                    <Text style={styles.badgeXP}>+{a.xp} XP</Text>
-                  </View>
-                </PixelFrame>
-              ))}
-              {achievements.length === 0 && 
-                <Text style={styles.empty}>¡Empezá a sumar logros! Comenzá a explorar las experiencias disponibles 
-                  <Text onPress={onOpenExperiencesCatalog} style={styles.link}> aquí</Text>
-                </Text>
-              }
-            </View>
-
-            <View style={styles.centerRow}>
-              <PixelButton
-                theme={theme}
-                text="VER TODOS"
-                onPress={onOpenAchievements}
-              />
-            </View>
-          </View>
-        </PixelFrame>
       </ScrollView>
       <Settings
         onBack={() => setShowSettings(false)}
