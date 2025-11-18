@@ -25,6 +25,7 @@ import {
   zoomToExperiences,
   zoomToUser,
 } from './MapScreen.helpers';
+import { CategoriesSelection } from '../shared/components/CategoriesSelection';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -392,26 +393,18 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             {showCategoryDropdown && (
               <>
                 <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowCategoryDropdown(false)} />
-                <View style={[styles.dropdownAbsolute, { top: dropdownTop ?? 80, borderColor: THEME.borderDark, backgroundColor: THEME.colorBackground }] }>
-                  <Text style={[styles.dropdownTitle, { color: THEME.colorText, borderColor: THEME.borderDark }]}>Filtrar categorías</Text>
-                  <ScrollView contentContainerStyle={styles.dropdownContentVertical} showsVerticalScrollIndicator={true}>
-                    {allCategories.length === 0 ? (
-                      <Text style={{ color: COLORS.text, padding: SPACING.md }}>No hay categorías</Text>
-                    ) : (
-                      allCategories.map(cat => {
-                        const selected = selectedCategories.includes(cat);
-                        return (
-                          <TouchableOpacity
-                            key={cat}
-                            onPress={() => setSelectedCategories(prev => prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat])}
-                            style={[styles.chipRow, selected && { backgroundColor: THEME.primary, borderColor: THEME.primary }]}
-                          >
-                            <Text style={[styles.chipText, selected && { color: '#fff' }]}>{cat}</Text>
-                          </TouchableOpacity>
-                        );
-                      })
-                    )}
-                  </ScrollView>
+                <View style={[styles.dropdownAbsolute, { top: dropdownTop ?? 80, borderColor: THEME.borderLight, backgroundColor: THEME.mainBackground }] }>
+                  <Text style={[styles.dropdownTitle, { color: THEME.colorText, borderColor: THEME.borderLight }]}>Filtrar categorías</Text>
+                  <View style={{padding: SPACING.md,}}>
+                    <CategoriesSelection
+                      selectedInterests={selectedCategories}
+                      onToggleInterest={(cat: string) =>
+                        setSelectedCategories(prev =>
+                          prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat]
+                        )
+                      }
+                    />
+                  </View>
                 </View>
               </>
             )}

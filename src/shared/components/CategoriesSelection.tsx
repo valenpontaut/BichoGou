@@ -4,7 +4,7 @@ import { PixelFrame } from '../../styles/PixelFrame';
 import { useTheme } from '../../features/pet/hooks/useTheme';
 import { SPACING, FONT_SIZE, FONT_FAMILY, COLORS } from '../../styles/theme';
 
-const INTEREST_OPTIONS = ['SOCIAL', 'GASTRONOMIA', 'DEPORTE', 'NATURALEZA', 'ENTRETENIMIENTO'];
+const INTEREST_OPTIONS = ['Social', 'Gastronomia', 'Deporte', 'Naturaleza', 'Entretenimiento'];
 
 const INTEREST_IMAGES: Record<string, any> = {
     'social': require('../../../assets/pixel-arts/categories/social.png'),
@@ -39,7 +39,7 @@ export const CategoriesSelection: React.FC<CategoriesSelectionProps> = ({
                                 source={INTEREST_IMAGES[interest.toLowerCase()]} 
                                 style={styles.interestImage}
                             />
-                            <Text style={styles.interestText}>{interest}</Text>
+                            <Text style={styles.interestText}>{interest.toUpperCase()}</Text>
                         </View>
                     </PixelFrame>
                 </TouchableOpacity>
