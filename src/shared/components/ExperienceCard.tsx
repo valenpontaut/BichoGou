@@ -15,6 +15,7 @@ export interface ExperienceCardProps {
   userId?: string;
   onPress?: (id: string) => void;
   backgroundColor?: string;
+  highlight?: string;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -26,6 +27,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   userId,
   onPress,
   backgroundColor,
+  highlight,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -66,14 +68,13 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               </View>
             )}
           </View>
-
           {/* Contenido a la derecha */}
           <View style={styles.content}>
             <Text style={styles.title} numberOfLines={2}>
-              {title}
+              {renderHighlightedTitle(title, highlight)}
             </Text>
             <Text style={styles.description} numberOfLines={2}>
-              {truncateText(description ? description : '', 80)}
+              {renderHighlightedText(truncateText(description ? description : '', 80), highlight)}
             </Text>
           </View>
         </View>
@@ -81,6 +82,36 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
     </PixelFrame>
   );
 };
+
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderHighlightedTitle(title: string, query?: string | null) {
+  if (!query) return title;
+  const q = query.trim();
+  if (!q) return title;
+  const parts = title.split(new RegExp(`(${escapeRegExp(q)})`, 'ig'));
+  return parts.map((part, idx) => {
+    if (part.toLowerCase() === q.toLowerCase()) {
+      return <Text key={idx} style={{ backgroundColor: COLORS.highlights, paddingHorizontal: 2 }}>{part}</Text>;
+    }
+    return <Text key={idx}>{part}</Text>;
+  });
+}
+
+function renderHighlightedText(text: string, query?: string | null) {
+  if (!query) return text;
+  const q = query.trim();
+  if (!q) return text;
+  const parts = text.split(new RegExp(`(${escapeRegExp(q)})`, 'ig'));
+  return parts.map((part, idx) => {
+    if (part.toLowerCase() === q.toLowerCase()) {
+      return <Text key={idx} style={{ backgroundColor: COLORS.highlights, paddingHorizontal: 2 }}>{part}</Text>;
+    }
+    return <Text key={idx}>{part}</Text>;
+  });
+}
 
 const styles = StyleSheet.create({
   frame: {

@@ -15,6 +15,7 @@ type ExperiencesListProps = {
   refreshing: boolean; 
   onRefresh: () => void;
   variant?: 'card' | 'mini';
+  highlight?: string;
 };
 
 export const ExperiencesList: React.FC<ExperiencesListProps> = ({
@@ -22,6 +23,7 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
   refreshing,
   onRefresh,
   variant = 'card',
+  highlight,
 }) => {
   const [selectedId, setSelectedId] = React.useState<string>('');
   const [showExperienceDetail, setShowExperienceDetail] = React.useState(false);
@@ -95,6 +97,7 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
         {...item}
         onPress={onCardPress}
         backgroundColor={bg}
+        highlight={highlight}
       />
     );
   };
