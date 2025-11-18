@@ -1,4 +1,4 @@
-import { View, StyleSheet, Text, Button, BackHandler, TouchableOpacity, ScrollView, TextInput, Alert, Switch, Animated } from "react-native";
+import { View, StyleSheet, Text, Button, BackHandler, TouchableOpacity, ScrollView, TextInput, Alert, Switch, Animated, Image } from "react-native";
 import Modal from "react-native-modal";
 import Slider from "@react-native-community/slider";
 import { useState, useEffect, useRef } from "react";
@@ -183,9 +183,18 @@ type PreferencesSettingsProps = {
 };
 
 const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onClose }) => {
-    const INTEREST_OPTIONS = ['SOCIAL', 'DEPORTE', 'NATURALEZA', 'GASTRONOMIA', 'ENTRETENIMIENTO',];
+    const INTEREST_OPTIONS = ['SOCIAL', 'GASTRONOMIA', 'DEPORTE', 'NATURALEZA', 'ENTRETENIMIENTO',];
     const MIN_DISTANCE = 5;
     const MAX_DISTANCE = 50;
+
+    // Mapping of interest names to their corresponding images
+    const INTEREST_IMAGES: Record<string, any> = {
+        'social': require('../../assets/pixel-arts/categories/social.png'),
+        'deporte': require('../../assets/pixel-arts/categories/deporte.png'),
+        'naturaleza': require('../../assets/pixel-arts/categories/naturaleza.png'),
+        'gastronomia': require('../../assets/pixel-arts/categories/gastronomia.png'),
+        'entretenimiento': require('../../assets/pixel-arts/categories/entretenimiento.png'),
+    };
 
     const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
     const [maxDistance, setMaxDistance] = useState(25);
@@ -201,13 +210,6 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
             loadUserData();
         }
     }, [visible]);
-
-    useEffect(() => {
-        // Guardar cambios cuando se cierra el modal
-        if (!visible && hasChanges) {
-            savePreferences();
-        }
-    }, [visible, hasChanges]);
 
     useEffect(() => {
         // Detectar si hubo cambios
@@ -248,8 +250,18 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                     maxDistance,
                 },
             });
+            
+            // Actualizar valores iniciales después de guardar
+            setInitialValues({
+                interests: selectedInterests,
+                maxDistance,
+            });
+            setHasChanges(false);
+            
+            Alert.alert('Éxito', 'Preferencias guardadas correctamente');
         } catch (error) {
             console.error('Error al guardar preferencias:', error);
+            Alert.alert('Error', 'No se pudieron guardar las preferencias');
         }
     };
 
@@ -273,13 +285,20 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                 <Text style={styles.sectionLabel}>INTERESES</Text>
                 <View style={styles.interestsContainer}>
                     {INTEREST_OPTIONS.map((interest) => (
-                        <PixelButton
-                            key={interest}
-                            theme={useTheme()}
-                            text={interest}
-                            selected={selectedInterests.includes(interest)}
-                            onPress={() => toggleInterest(interest)}
-                        />
+                        <TouchableOpacity
+                            onPress={() => toggleInterest(interest)}>
+                            <PixelFrame 
+                                theme={useTheme()}
+                                background={selectedInterests.includes(interest)? true : false}>
+                                <View key={interest} style={styles.interestContainer}>
+                                    <Image 
+                                        source={INTEREST_IMAGES[interest.toLowerCase()]} 
+                                        style={styles.interestImage}
+                                    />
+                                    <Text style={styles.interestText}>{interest}</Text>
+                                </View>
+                            </PixelFrame>
+                        </TouchableOpacity>
                     ))}
                 </View>
             </View>
@@ -301,6 +320,16 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
                     />
                     <Text style={styles.sliderLabel}>{MAX_DISTANCE} km</Text>
                 </View>
+            </View>
+
+            <View style={styles.pixelButton}>
+                <PixelButton
+                    theme={useTheme()}
+                    text="GUARDAR CAMBIOS"
+                    height={42}
+                    onPress={savePreferences}
+                    disabled={!hasChanges}
+                />
             </View>
         </View>
     );
@@ -1150,7 +1179,6 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     preferencesContainer: {
-        padding: SPACING.md,
     },
     sectionContainer: {
         marginBottom: SPACING.xl,
@@ -1168,6 +1196,24 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: SPACING.sm,
+    },
+    interestContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        paddingLeft: SPACING.xs,
+        paddingRight: SPACING.xs,
+    },
+    interestImage: {
+        width: 25,
+        height: 25,
+        resizeMode: 'contain',
+    },
+    interestText: {
+        fontSize: FONT_SIZE.ButtonPixel,
+        fontFamily: FONT_FAMILY.titles,
+        color: COLORS.text,
+        marginLeft: SPACING.sm,
+        textAlignVertical: 'center',
     },
     sliderContainer: {
         flexDirection: 'row',
