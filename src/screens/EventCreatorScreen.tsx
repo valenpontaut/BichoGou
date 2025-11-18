@@ -483,6 +483,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
             onClose={() => setShowCamera(false)}
           />
         </Modal>
+
         {/* Picker de ubicación en mapa */}
         <LocationPickerModal
           visible={showLocationPicker}

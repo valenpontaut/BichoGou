@@ -66,23 +66,10 @@ export const MusicProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       });
 
       if (soundRef.current) {
-        // Verificar si el sonido está cargado
-        const status = await soundRef.current.getStatusAsync();
-        if (status.isLoaded) {
-          // Si está cargado, reproducir
-          await soundRef.current.setIsLoopingAsync(true);
-          await soundRef.current.playAsync();
-          setIsPlaying(true);
-        } else {
-          // Si no está cargado, descargar y crear uno nuevo
-          soundRef.current = null;
-          const { sound: newSound } = await Audio.Sound.createAsync(
-            backgroundMusic,
-            { shouldPlay: true, isLooping: true, volume: 0.5 }
-          );
-          soundRef.current = newSound;
-          setIsPlaying(true);
-        }
+        // Si ya existe el sonido, asegurar que el loop esté activo y reproducir
+        await soundRef.current.setIsLoopingAsync(true);
+        await soundRef.current.playAsync();
+        setIsPlaying(true);
       } else {
         // Cargar y reproducir nuevo sonido con loop activo
         const { sound: newSound } = await Audio.Sound.createAsync(
@@ -111,7 +98,6 @@ export const MusicProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const toggleMusic = async () => {
     if (isPlaying) {
-      console.log('Deteniendo música');
       await stopMusic();
     } else {
       await playMusic();
