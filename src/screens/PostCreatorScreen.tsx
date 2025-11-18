@@ -21,6 +21,7 @@ import { addExperience } from '../services/experiences';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
+import { CategoriesSelection } from '../shared';
 
 interface Post {
   id: string;
@@ -142,6 +143,16 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     onClose();
   };
 
+  const toggleCategories = (category: string) => {
+        setSelectedCategories(prev => {
+            if (prev.includes(category)) {
+                return prev.filter(i => i !== category);
+            } else {
+                return [...prev, category];
+            }
+        });
+    };
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.container}>
@@ -195,30 +206,24 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
                 />
               </PixelFrame>
             </View>
+            <Text style={styles.characterCount}>
+              {description.length}/500 caracteres
+            </Text>
 
-              <View style={{ marginTop: SPACING.md }}>
-                <Text style={styles.inputLabel}>Categorías</Text>
-                <View style={styles.categoriesRow}>
-                  {['Gastronomía','Deporte','Entretenimiento','Social','Naturaleza'].map((c) => {
-                    const active = selectedCategories.includes(c);
-                    return (
-                      <TouchableOpacity
-                        key={c}
-                        onPress={() => {
-                          setSelectedCategories((prev) => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
-                        }}
-                        style={[styles.categoryChip, active && styles.categoryChipActive]}
-                      >
-                        <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{c}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
+            <View style={{ marginTop: SPACING.md }}>
+              <Text style={styles.inputLabel}>Categorías</Text>
+              <CategoriesSelection
+                selectedInterests={selectedCategories}
+                onToggleInterest={toggleCategories}
+              />
+            </View>
 
-              {/* Selector de ubicación */}
-              <View style={{ marginTop: SPACING.lg }}>
-                <Text style={styles.inputLabel}>Ubicación</Text>
+            {/* Selector de ubicación */}
+            <View style={{ marginTop: SPACING.lg }}>
+              <Text style={styles.inputLabel}>Ubicación</Text>
+              <PixelFrame 
+                theme={useTheme()}
+                background={true}>
                 <TouchableOpacity
                   style={styles.locationButton}
                   onPress={() => setShowLocationPicker(true)}
@@ -229,11 +234,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
                       : 'Elegir ubicación en el mapa (opcional)'}
                   </Text>
                 </TouchableOpacity>
-              </View>
-
-            <Text style={styles.characterCount}>
-              {description.length}/500 caracteres
-            </Text>
+              </PixelFrame>
+            </View>
+            <View style={{ height: SPACING.xl }} />
           </View>
         </ScrollView>
 
@@ -255,12 +258,6 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
           onCancel={() => setShowLocationPicker(false)}
           onConfirm={handleLocationPicked}
         />
-
-        {(!title.trim() || !imageUri) && (
-          <Text style={styles.warningText}>
-            Debe completar foto y título para publicar
-          </Text>
-        )}
 
         <View style={styles.footer}>
           <PixelButton
@@ -357,41 +354,8 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginTop: SPACING.sm,
   },
-  categoriesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-    marginTop: SPACING.sm,
-  },
-  categoryChip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    backgroundColor: COLORS.colorBackground,
-    borderWidth: 1,
-    borderColor: COLORS.borderDark,
-    borderColor: COLORS.borderDark,
-  },
-  categoryChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  categoryText: {
-    fontSize: FONT_SIZE.Regular3,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-  },
-  categoryTextActive: {
-    color: COLORS.mainBackground,
-  },
   locationButton: {
-    marginTop: SPACING.sm,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: COLORS.colorBackground,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
+    padding: 10,
   },
   locationButtonText: {
     fontSize: FONT_SIZE.Regular3,

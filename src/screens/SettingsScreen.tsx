@@ -6,7 +6,7 @@ import { COLORS, SPACING, FONT_FAMILY, FONT_SIZE } from "../styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUserAccount } from "../services/user";
 import { auth } from "../lib/firebase";
-import { PixelButton } from "../shared/components";
+import { PixelButton, CategoriesSelection } from "../shared/components";
 import { useTheme } from "../features/pet/hooks/useTheme";
 import { PixelFrame } from "../styles/PixelFrame";
 
@@ -17,6 +17,7 @@ type SettingsProps = {
 };
 
 export const Settings: React.FC<SettingsProps> = ({ onBack, visible, onLogout }) => {
+    const theme = useTheme();
     const [preferencesVisible, setPreferencesVisible] = useState(false);
     const [profileVisible, setProfileVisible] = useState(false);
     const [notificationsVisible, setNotificationsVisible] = useState(false);
@@ -116,8 +117,9 @@ type SettingOptionProps = {
 };
 
 const SettingOption: React.FC<SettingOptionProps> = ({ title, onPress }) => {
+    const theme = useTheme();
     return (
-        <PixelFrame theme={useTheme()} style={styles.frame}>
+        <PixelFrame theme={theme} style={styles.frame}>
             <TouchableOpacity style={styles.option} onPress={onPress}>
                 <Text style={styles.optionText}>{title}</Text>
                 <Ionicons name="chevron-forward" size={24} color={COLORS.mainText} />
@@ -183,18 +185,9 @@ type PreferencesSettingsProps = {
 };
 
 const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onClose }) => {
-    const INTEREST_OPTIONS = ['SOCIAL', 'GASTRONOMIA', 'DEPORTE', 'NATURALEZA', 'ENTRETENIMIENTO',];
+    const theme = useTheme();
     const MIN_DISTANCE = 5;
     const MAX_DISTANCE = 50;
-
-    // Mapping of interest names to their corresponding images
-    const INTEREST_IMAGES: Record<string, any> = {
-        'social': require('../../assets/pixel-arts/categories/social.png'),
-        'deporte': require('../../assets/pixel-arts/categories/deporte.png'),
-        'naturaleza': require('../../assets/pixel-arts/categories/naturaleza.png'),
-        'gastronomia': require('../../assets/pixel-arts/categories/gastronomia.png'),
-        'entretenimiento': require('../../assets/pixel-arts/categories/entretenimiento.png'),
-    };
 
     const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
     const [maxDistance, setMaxDistance] = useState(25);
@@ -283,24 +276,10 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
         <View style={styles.preferencesContainer}>
             <View style={styles.sectionContainer}>
                 <Text style={styles.sectionLabel}>INTERESES</Text>
-                <View style={styles.interestsContainer}>
-                    {INTEREST_OPTIONS.map((interest) => (
-                        <TouchableOpacity
-                            onPress={() => toggleInterest(interest)}>
-                            <PixelFrame 
-                                theme={useTheme()}
-                                background={selectedInterests.includes(interest)? true : false}>
-                                <View key={interest} style={styles.interestContainer}>
-                                    <Image 
-                                        source={INTEREST_IMAGES[interest.toLowerCase()]} 
-                                        style={styles.interestImage}
-                                    />
-                                    <Text style={styles.interestText}>{interest}</Text>
-                                </View>
-                            </PixelFrame>
-                        </TouchableOpacity>
-                    ))}
-                </View>
+                <CategoriesSelection
+                    selectedInterests={selectedInterests}
+                    onToggleInterest={toggleInterest}
+                />
             </View>
 
             <View style={styles.sectionContainer}>
@@ -324,7 +303,7 @@ const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onCl
 
             <View style={styles.pixelButton}>
                 <PixelButton
-                    theme={useTheme()}
+                    theme={theme}
                     text="GUARDAR CAMBIOS"
                     height={42}
                     onPress={savePreferences}
@@ -340,6 +319,7 @@ type AccountSettingsProps = {
 };
 
 const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
+    const theme = useTheme();
     const [name, setName] = useState('');
     const [birthDate, setBirthDate] = useState('');
     const [location, setLocation] = useState('');
@@ -458,7 +438,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
         <View style={styles.accountContainer}>
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Nombre</Text>
-                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                <PixelFrame theme={theme} background={true} style={styles.frame}>
                     <TextInput
                         style={styles.input}
                         value={name}
@@ -471,7 +451,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Fecha de nacimiento (opcional)</Text>
-                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                <PixelFrame theme={theme} background={true} style={styles.frame}>
                     <TextInput
                         style={styles.input}
                         value={birthDate}
@@ -484,7 +464,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Ubicación</Text>
-                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                <PixelFrame theme={theme} background={true} style={styles.frame}>
                     <TextInput
                         style={styles.input}
                         value={location}
@@ -497,7 +477,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Email</Text>
-                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                <PixelFrame theme={theme} background={true} style={styles.frame}>
                     <TextInput
                         style={styles.input}
                         value={email}
@@ -512,7 +492,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
 
             <View style={styles.fieldContainer}>
                 <Text style={styles.label}>Contraseña</Text>
-                <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                <PixelFrame theme={theme} background={true} style={styles.frame}>
                     <TouchableOpacity
                         style={styles.passwordButton}
                         onPress={() => setChangePasswordVisible(true)}
@@ -525,7 +505,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
 
             <View style={styles.pixelButton}>
                 <PixelButton
-                    theme={useTheme()}
+                    theme={theme}
                     text="GUARDAR CAMBIOS"
                     height={42}
                     onPress={handleSave}
@@ -559,6 +539,7 @@ type ChangePasswordModalProps = {
 };
 
 const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onClose }) => {
+    const theme = useTheme();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -625,7 +606,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                 <View style={styles.modalContent}>
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Contraseña actual</Text>
-                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                        <PixelFrame theme={theme} background={true} style={styles.frame}>
                             <TextInput
                                 style={styles.input}
                                 value={currentPassword}
@@ -640,7 +621,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Nueva contraseña</Text>
-                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                        <PixelFrame theme={theme} background={true} style={styles.frame}>
                             <TextInput
                             style={styles.input}
                             value={newPassword}
@@ -655,7 +636,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Confirmar nueva contraseña</Text>
-                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                        <PixelFrame theme={theme} background={true} style={styles.frame}>
                             <TextInput
                             style={styles.input}
                             value={confirmPassword}
@@ -670,7 +651,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
 
                     <View style={styles.pixelButton}>
                         <PixelButton
-                            theme={useTheme()}
+                            theme={theme}
                             text="GUARDAR CAMBIOS"
                             height={40}
                             onPress={handleChangePassword}
@@ -689,6 +670,7 @@ type DeleteAccountModalProps = {
 };
 
 const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClose, onSuccess }) => {
+    const theme = useTheme();
     const [password, setPassword] = useState('');
 
     const handleDeleteAccount = async () => {
@@ -759,7 +741,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClos
 
                     <View style={styles.fieldContainer}>
                         <Text style={styles.label}>Ingresa tu contraseña para confirmar</Text>
-                        <PixelFrame theme={useTheme()} background={true} style={styles.frame}>
+                        <PixelFrame theme={theme} background={true} style={styles.frame}>
                             <TextInput
                                 style={styles.input}
                                 value={password}
@@ -790,6 +772,7 @@ type NotificationSettingsProps = {
 };
 
 const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, onClose }) => {
+    const theme = useTheme();
     const [pushEnabled, setPushEnabled] = useState(false);
     const [reviewsEnabled, setReviewsEnabled] = useState(false);
     const [remindersEnabled, setRemindersEnabled] = useState(false);
@@ -925,7 +908,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         onValueChange: (value: boolean) => void;
         disabled?: boolean;
     }) => (
-        <PixelFrame theme={useTheme()} style={[styles.frame]}>
+        <PixelFrame theme={theme} style={[styles.frame]}>
             <View style={[styles.toggleContainer, ...(disabled ? [styles.toggleDisabled] : [])]}>
                 <Text style={[styles.toggleLabel, ...(disabled ? [styles.toggleLabelDisabled] : [])]}>
                     {label}

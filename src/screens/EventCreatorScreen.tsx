@@ -23,6 +23,7 @@ import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
 import * as Location from 'expo-location';
 import { LocationPickerModal } from '../shared/components/LocationPickerModal';
+import {CategoriesSelection} from '../shared/components/CategoriesSelection';
 
 interface Event {
   id: string;
@@ -272,6 +273,16 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
     onClose();
   };
 
+  const toggleCategories = (category: string) => {
+        setSelectedCategories(prev => {
+            if (prev.includes(category)) {
+                return prev.filter(i => i !== category);
+            } else {
+                return [...prev, category];
+            }
+        });
+    };
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <KeyboardAvoidingView 
@@ -337,26 +348,18 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
 
             <View style={{ marginTop: SPACING.md }}>
               <Text style={styles.inputLabel}>Categorías</Text>
-              <View style={styles.categoriesRow}>
-                {['Gastronomía','Deporte','Entretenimiento','Social','Naturaleza'].map((c) => {
-                  const active = selectedCategories.includes(c);
-                  return (
-                    <TouchableOpacity
-                      key={c}
-                      onPress={() => {
-                        setSelectedCategories((prev) => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
-                      }}
-                      style={[styles.categoryChip, active && styles.categoryChipActive]}
-                    >
-                      <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{c}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <CategoriesSelection
+                selectedInterests={selectedCategories}
+                onToggleInterest={toggleCategories}
+              />
+            </View>
 
-              {/* Selector de ubicación */}
-              <View style={{ marginTop: SPACING.lg }}>
-                <Text style={styles.inputLabel}>Ubicación</Text>
+            {/* Selector de ubicación */}
+            <View style={{ marginTop: SPACING.lg }}>
+              <Text style={styles.inputLabel}>Ubicación</Text>
+              <PixelFrame 
+                theme={useTheme()}
+                background={true}>
                 <TouchableOpacity
                   style={styles.locationButton}
                   onPress={() => setShowLocationPicker(true)}
@@ -367,7 +370,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
                       : 'Elegir ubicación en el mapa (opcional)'}
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </PixelFrame>
             </View>
 
             {/* Sección de Fechas */}
@@ -539,7 +542,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.md,
-    paddingBottom: SPACING.xl * 1.5,
+    paddingBottom: SPACING.md,
     backgroundColor: COLORS.mainBackground,
     borderTopWidth: 1,
     borderTopColor: COLORS.colorBackground,
@@ -596,7 +599,6 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.alert,
-    marginBottom: SPACING.md,
     marginTop: SPACING.sm,
     textAlign: 'right',
   },
@@ -675,13 +677,7 @@ const styles = StyleSheet.create({
     color: COLORS.mainBackground,
   },
   locationButton: {
-    marginTop: SPACING.sm,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: COLORS.colorBackground,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
+    padding: 10,
   },
   locationButtonText: {
     fontSize: FONT_SIZE.Regular3,
