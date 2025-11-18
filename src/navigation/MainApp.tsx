@@ -8,6 +8,7 @@ import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import { getCurrentUser } from '../services/user';
 
 import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
@@ -26,6 +27,23 @@ const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
   const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+  const [userName, setUserName] = React.useState<string>('Usuario');
+
+  React.useEffect(() => {
+    const loadUserName = async () => {
+      try {
+        const user = await getCurrentUser();
+        if (user?.name) {
+          const firstName = user.name.split(' ')[0];
+          setUserName(firstName);
+        }
+      } catch (error) {
+        console.error('Error loading user name:', error);
+      }
+    };
+    
+    loadUserName();
+  }, []);
   const { isPlaying, toggleMusic } = useMusic();
 
   const openExperiencesCatalog = React.useCallback(() => {
@@ -65,6 +83,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       case 'Profile':
         return (
           <ProfileScreen
+            username={userName}
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}

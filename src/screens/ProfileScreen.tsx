@@ -12,7 +12,7 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
-import { COLORS, FONT_FAMILY } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
@@ -184,6 +184,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
   // React.useEffect(() => { if (achievements) setAchievementsState(achievements); }, [achievements]);
 
+  const theme = useTheme();
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -225,7 +227,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {/* Guardadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -263,7 +265,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
               {hasMoreThan3(savedState) && !!onSeeAllSaved && (
               <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllSaved}
                   />
@@ -273,7 +275,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Realizadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -309,7 +311,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
             <View style={styles.centerRow}>
                 <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllCompleted}
                   />
@@ -319,7 +321,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Logros */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -331,7 +333,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             <View style={styles.badgesWrap}>
               {top3(achievements).map((a) => (
-                <PixelFrame theme={useTheme()} key={a.id} style={styles.badge}>
+                <PixelFrame theme={theme} key={a.id} style={styles.badge}>
                   <View style={styles.badgeInset}>
                     <Ionicons name={a.icon ?? 'star'} size={16} color={COLORS.mainText} />
                     <Text style={styles.badgeTitle} numberOfLines={1}>{a.title}</Text>
@@ -342,10 +344,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
-            {hasMoreThan3(achievements) && !!onSeeAllAchievements && (
+            {hasMoreThan3(achievements) && !!onOpenAchievements && (
             <View style={styles.centerRow}>
               <PixelButton
-                theme={useTheme()}
+                theme={theme}
                 text="Ver todos"
                 onPress={onOpenAchievements}
               />
@@ -385,10 +387,10 @@ const styles = StyleSheet.create({
   username: {
     flex: 1,
     marginLeft: 12,
+    paddingTop: SPACING.sm,
     color: COLORS.mainText,
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FONT_SIZE.Regular1,
     textTransform: 'uppercase',
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 4 },
@@ -397,7 +399,6 @@ const styles = StyleSheet.create({
 
   card: { 
     marginBottom: 20,
-    minHeight: 150,
   },
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
