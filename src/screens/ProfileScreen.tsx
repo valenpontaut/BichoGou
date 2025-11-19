@@ -160,11 +160,27 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             fetchCompletedExperiencesForUser(user.uid),
             fetchCompletedExperiencesMetaForUser(user.uid),
           ]);
-          const mapped = docs.map(it => {
-            const latest = pickLatestIso(meta[it.id]);
-            const when = latest ? timeAgoEs(new Date(latest)) : undefined;
-            return { id: it.id, title: it.title, when };
-          });
+        
+          const mapped = docs
+            .slice()
+            .sort((a, b) => {
+              const latestA = pickLatestIso(meta[a.id]);
+              const latestB = pickLatestIso(meta[b.id]);
+              const tA = latestA ? Date.parse(latestA) : 0;
+              const tB = latestB ? Date.parse(latestB) : 0;
+              return tB - tA;
+            })
+            .map(it => {
+              const latest = pickLatestIso(meta[it.id]);
+              const when = latest ? timeAgoEs(new Date(latest)) : undefined;
+              return {
+                id: it.id,
+                title: it.title,
+                imageUri: it.thumbnailUrl || it.photos?.[0],
+                when,
+              } as Experience;
+            });
+        
           setCompletedState(mapped);
         }
 
@@ -182,7 +198,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
-  // React.useEffect(() => { if (achievements) setAchievementsState(achievements); }, [achievements]);
 
   return (
     <View style={styles.container}>
@@ -300,7 +315,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 ) : (
                   <Text style={styles.empty}>
-                    ¡Aún no hay salidas! Revisa la lista de experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
+                    ¡Aún no hay salidas! Revisa la lista de experiencias disponibles 
+                    <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
                   </Text>
                 )
               } />
