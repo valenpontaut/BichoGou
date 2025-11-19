@@ -6,6 +6,7 @@ import { COLORS, SPACING, FONT_FAMILY, FONT_SIZE } from "../styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { getCurrentUser, updateUser, updateUserEmail, changePassword, deleteUserAccount } from "../services/user";
 import { auth } from "../lib/firebase";
+import { updateProfile } from 'firebase/auth';
 import { PixelButton, CategoriesSelection } from "../shared/components";
 import { useTheme } from "../features/pet/hooks/useTheme";
 import { PixelFrame } from "../styles/PixelFrame";
@@ -338,7 +339,6 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
             const authUser = auth.currentUser;
             
             if (user) {
-                setName(user.name || '');
                 setBirthDate(user.birthDate ? user.birthDate.toISOString().split('T')[0] : '');
                 setLocation(user.location || '');
             }
@@ -393,7 +393,6 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
         try {
             // Actualizar datos de Firestore
             const updateData: any = {
-                name,
                 location,
             };
             
@@ -402,6 +401,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
                 updateData.birthDate = new Date(birthDate);
             }
             
+            await updateProfile(authUser, { displayName: name });                   
             await updateUser(authUser.uid, updateData);
 
             // Actualizar email si cambió
