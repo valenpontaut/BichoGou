@@ -11,6 +11,7 @@ import {
 
 export interface User {
   pet?: Pet;
+  name: string;
   birthDate?: Date;
   location: string;
   notifications: {
