@@ -18,6 +18,8 @@ import {
 } from "../lib/firebase";
 import { v4 as uuidv4 } from 'uuid';
 import 'react-native-get-random-values'; // Necesario para uuid en React Native
+import { PetType } from "../features/pet/components/Pet";
+import { Image } from "react-native-svg";
 
 /**
  * Servicio de Reviews
@@ -73,10 +75,45 @@ export type Review = {
 };
 
 export type ReviewDoc = Review & { id: string };
+export type UserReview = 
+  ReviewDoc & { 
+    userName: string;
+    userPic?: Image; 
+  };
 
 // Helper para obtener la subcolección de reviews de una experiencia
 const getReviewsCollection = (experienceId: string) => {
   return collection(db, "experiences", experienceId, "reviews");
+};
+
+const PICS_URL = {
+    frog: require('../../assets/sapito/face.png'),
+    fox: require('../../assets/zorrito/face.png'),
+    bear: require('../../assets/osito/face.png'),
+};
+
+// Agrega info de usuario a las reviews
+const mapReviewsWithUserInfo = (reviews: ReviewDoc[]): Promise<UserReview[]> => {
+  return Promise.all(
+    reviews.map(async (review) => {
+      const userRef = doc(db, 'users', review.userId);
+      const userSnap = await getDoc(userRef);
+
+      let userData: any;
+      
+      if (userSnap.exists()) {
+        userData = userSnap.data();
+      };
+
+      const pic = userData?.pet?.type ? PICS_URL[userData.pet.type  as PetType] : undefined;
+      
+      return {
+        ...review,
+        userName: userData ? userData.name : 'Anonimo',
+        userPic: pic,
+      } as UserReview;
+    })
+  );
 };
 
 /**
@@ -142,7 +179,7 @@ const convertReviewUidsToUrls = async (
  * @param experienceId - ID de la experiencia
  * @returns Array de reviews con photos como URLs (listas para <Image>)
  */
-export const fetchReviews = async (experienceId: string): Promise<ReviewDoc[]> => {
+export const fetchReviews = async (experienceId: string): Promise<UserReview[]> => {
   const reviewsCollection = getReviewsCollection(experienceId);
   const snap = await getDocs(reviewsCollection);
   
@@ -151,7 +188,9 @@ export const fetchReviews = async (experienceId: string): Promise<ReviewDoc[]> =
     ...(d.data() as Review) 
   }));
   
-  return convertReviewUidsToUrls(experienceId, reviewsWithUids);
+  const reviewsWithUrls = await convertReviewUidsToUrls(experienceId, reviewsWithUids);
+
+  return mapReviewsWithUserInfo(reviewsWithUrls);
 };
 
 export const addReview = async (experienceId: string, review: Review): Promise<string> => {
@@ -229,7 +268,7 @@ export const deleteReview = async (experienceId: string, reviewId: string) => {
  * @param cb - Callback que recibe reviews con photos como URLs
  * @returns Función para cancelar la suscripción
  */
-export const subscribeReviews = (experienceId: string, cb: (rows: ReviewDoc[]) => void) => {
+export const subscribeReviews = (experienceId: string, cb: (rows: UserReview[]) => void) => {
   const reviewsCollection = getReviewsCollection(experienceId);
   
   return onSnapshot(reviewsCollection, async (snap) => {
@@ -239,9 +278,12 @@ export const subscribeReviews = (experienceId: string, cb: (rows: ReviewDoc[]) =
     }));
     
     const reviewsWithUrls = await convertReviewUidsToUrls(experienceId, reviewsWithUids);
-    cb(reviewsWithUrls);
+
+    mapReviewsWithUserInfo(reviewsWithUrls).then((finalReviews) => {
+      cb(finalReviews);
+    });
   });
-};
+}
 
 // Funciones para manejo de fotos en Storage
 /**

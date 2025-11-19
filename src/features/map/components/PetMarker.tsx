@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Image, StyleSheet, ImageSourcePropType } from 'react-native';
+import { View, Image, StyleSheet, ImageSourcePropType, Platform } from 'react-native';
 import { Marker } from 'react-native-maps';
 import { COLORS } from '../../../styles/theme';
 import { PetRecord } from '../../pet/context/PetContext';
@@ -37,13 +37,13 @@ export const PetMarker: React.FC<PetMarkerProps> = ({ pet, userLocation, petImag
 
 const styles = StyleSheet.create({
   container: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: Platform.OS === 'android' ? 32 : 50,
+    height: Platform.OS === 'android' ? 32 : 50,
+    borderRadius: Platform.OS === 'android' ? 16 : 25,
     backgroundColor: COLORS.mainBackground,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 3,
+    borderWidth: Platform.OS === 'android' ? 2 : 3,
     borderColor: COLORS.primary,
     shadowColor: '#000',
     shadowOffset: {
@@ -53,10 +53,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 3,
     elevation: 5,
+    padding: Platform.OS === 'android' ? 2 : 5,
+    overflow: 'hidden',
   },
   image: {
-    width: 40,
-    height: 40,
+    width: Platform.OS === 'android' ? 32 : 36,
+    height: Platform.OS === 'android' ? 32 : 36,
   },
 });
 

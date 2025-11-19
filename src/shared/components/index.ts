@@ -1,12 +1,11 @@
 export { ExperienceCard } from './ExperienceCard';
 export type { ExperienceCardProps } from './ExperienceCard';
-export { ExperienceMiniCard } from './ExperienceMiniCard';
-export type { ExperienceMiniCardProps } from './ExperienceMiniCard';
 export { StarRating } from './StarRating';
 export { PhotoPicker } from './PhotoPicker';
 export { ReviewCreator } from './ReviewCreator';
 export { LocationInfo } from './LocationInfo';
 export { ExperiencesList } from './ExperiencesList';
-export { LittleButton } from './LittleButton';
+export { LittlePixelButton } from './LittlePixelButton';
 export { CreateOptionMenu } from './CreateOptionMenu';
 export { PixelButton } from './PixelButton';
+export { CategoriesSelection } from './CategoriesSelection';

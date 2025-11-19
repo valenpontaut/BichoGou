@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   needSquare: {
     width: 64,
     height: 64,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 0,
     overflow: 'hidden',
     justifyContent: 'flex-end',
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 12,
     padding: SPACING.md,
     alignItems: 'center',
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   modalAdjustButton: {
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 8,
   },
   modalButtonsRow: {

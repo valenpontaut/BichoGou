@@ -31,8 +31,12 @@ import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib
 import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
-import { ReviewDoc, subscribeReviews } from "../../services/reviews";
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../styles/theme";
+import { UserReview, subscribeReviews } from "../../services/reviews";
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from "../../styles/theme";
+import { PixelButton } from "./PixelButton";
+import {PixelSegmentation } from "../../styles/PixelSegmentation";
+import { useTheme } from "../../features/pet/hooks/useTheme";
+import { PixelFrame } from "../../styles/PixelFrame";
 
 type Props = { id: string; onBack?: () => void; visible: boolean; };
 
@@ -189,7 +193,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   // Reviews
 
-  const [reviews, setReviews] = useState<ReviewDoc[]>([]);
+  const [reviews, setReviews] = useState<UserReview[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
   // Track saved state from Firestore. Use onAuthStateChanged so we update when
@@ -293,6 +297,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
     );
   }
 
+  const theme = THEME_COLORS[useTheme()];
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.container}>
@@ -358,7 +364,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               {/* Sección de Fechas */}
               <View style={styles.eventDateSection}>
                 <View style={styles.eventDateRow}>
-                  <Ionicons name="calendar-outline" size={18} color={COLORS.primary} />
+                  <Ionicons name="calendar-outline" size={18} color={theme.primary} />
                   {sameDate ? (
                     <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
                   ) : (
@@ -381,7 +387,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                 <View style={styles.eventTimeRow}>
                   <View style={styles.eventTimeItem}>
                     <View style={styles.eventTimeHeader}>
-                      <Ionicons name="play-circle-outline" size={18} color={COLORS.primary} />
+                      <Ionicons name="play-circle-outline" size={18} color={theme.primary} />
                       <Text style={styles.eventTimeLabel}>Hora de inicio</Text>
                     </View>
                     <Text style={styles.eventTimeText}>{eventStartInfo.time}</Text>
@@ -389,7 +395,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                   
                   <View style={styles.eventTimeItem}>
                     <View style={styles.eventTimeHeader}>
-                      <Ionicons name="stop-circle-outline" size={18} color={COLORS.primary} />
+                      <Ionicons name="stop-circle-outline" size={18} color={theme.primary} />
                       <Text style={styles.eventTimeLabel}>Hora de fin</Text>
                     </View>
                     <Text style={styles.eventTimeText}>{eventEndInfo.time}</Text>
@@ -428,10 +434,13 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             </>
           )}
 
-          <View style={{ marginTop: SPACING.md }}>
-            <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
-              <Text style={styles.primaryBtnText}>Añadir reseña</Text>
-            </TouchableOpacity>
+          <View style={{ alignItems: 'center',marginTop: SPACING.md }}>
+            <PixelButton 
+              theme={useTheme()}
+              onPress={() => setShowCreateReview(true)}
+              text='DEJAR RESEÑA'
+              height={40}
+            />
 
           <TouchableOpacity
             style={styles.saveRow}
@@ -463,26 +472,15 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
           </TouchableOpacity>
           
         </View>
-
+            
           {/* Segmented: Reseñas | Fotos */}
-          <View style={styles.segmented}>
-            <TouchableOpacity
-              style={[styles.segment, tab === "reviews" && styles.segmentActive]}
-              onPress={() => setTab("reviews")}
-            >
-              <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
-                Reseñas
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.segment, tab === "photos" && styles.segmentActive]}
-              onPress={() => setTab("photos")}
-            >
-              <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
-                Fotos
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <PixelSegmentation
+            theme={useTheme()}
+            tabs={["reviews", "photos"]}
+            labels={["Reseñas", "Fotos"]}
+            selected={tab}
+            onPress={setTab}
+          />
 
           {/* TODO: contenido de cada tab (placeholder por ahora) */}
           {tab === "reviews" ? (
@@ -524,32 +522,43 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
         {/* Footer fixed button */}
         <View style={styles.footerContainer} pointerEvents="box-none">
-          <TouchableOpacity
-            style={[styles.footerButton, completed && { opacity: 0.7 }]}
+          <PixelButton
+            theme={useTheme()}
+            text={completed ? 'COMPLETADA' : 'COMPLETAR'}
             onPress={() => setShowCompleteModal(true)}
             disabled={completed}
-          >
-            <Text style={styles.footerButtonText}>{completed ? 'Completada' : 'Completar Experiencia'}</Text>
-          </TouchableOpacity>
+            height={48}
+          />
         </View>
 
         <Modal visible={showCompleteModal} animationType="fade" transparent presentationStyle="overFullScreen">
           <View style={styles.modalBackdrop}>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', alignItems: 'center' }}>
               <View style={styles.completeModal}>
-                <Text style={{ fontFamily: FONT_FAMILY.highlightedText, fontSize: FONT_SIZE.Regular1, color: COLORS.mainText, marginBottom: SPACING.sm }}>Ingresá el código de finalización</Text>
-                <TextInput
-                  value={codeInput}
-                  onChangeText={setCodeInput}
-                  placeholder="Código (5 caracteres)"
-                  style={styles.codeInput}
-                  autoCapitalize="characters"
-                  maxLength={10}
-                />
-                <View style={{ flexDirection: 'row', gap: 12, marginTop: SPACING.md }}>
-                  <Button title="Cancelar" onPress={() => { setShowCompleteModal(false); setCodeInput(''); }} />
-                  <Button
-                    title={completing ? 'Verificando...' : 'Confirmar'}
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>Ingresá el código de finalización</Text>
+                  <TouchableOpacity
+                    onPress={() => { setShowCompleteModal(false); setCodeInput(''); }}
+                    style={styles.modalCloseBtn}
+                    hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
+                  >
+                    <Ionicons name="close" size={24} color={COLORS.mainText} />
+                  </TouchableOpacity>
+                </View>
+                <PixelFrame theme={useTheme()} background={true}>
+                  <TextInput
+                    value={codeInput}
+                    onChangeText={setCodeInput}
+                    placeholder="Código (5 caracteres)"
+                    style={styles.codeInput}
+                    autoCapitalize="characters"
+                    maxLength={10}
+                  />
+                </PixelFrame>
+                <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
+                  <PixelButton
+                    theme={useTheme()}
+                    text={completing ? 'VERIFICANDO...' : 'CONFIRMAR'}
                     onPress={async () => {
                       const user = auth.currentUser;
                       if (!user) {
@@ -584,6 +593,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                         Alert.alert('Error', 'No se pudo completar la experiencia. Intentá de nuevo.');
                       }
                     }}
+                    height={42}
+                    disabled={completing}
                   />
                 </View>
               </View>
@@ -609,7 +620,7 @@ const styles = StyleSheet.create({
   // HERO
   hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: COLORS.shadow },
   heroImage: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.secondaryBackground },
+  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.colorBackground },
 
   closeBtn: {
     position: "absolute",
@@ -698,7 +709,7 @@ const styles = StyleSheet.create({
   eventDateLabel: {
     fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
+    color: COLORS.text,
     minWidth: 50,
   },
   eventDateText: {
@@ -729,28 +740,22 @@ const styles = StyleSheet.create({
   },
   eventTimeLabel: {
     fontSize: FONT_SIZE.Regular3,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
   },
   eventTimeText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
+    color: COLORS.text,
     textAlign: 'center',
   },
-  primaryBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  primaryBtnText: { 
-    color: COLORS.mainBackground, 
-    fontSize: FONT_SIZE.Button2, 
-    fontFamily: FONT_FAMILY.highlightedText 
-  },
 
-  saveRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm, alignSelf: "center", marginTop: SPACING.md },
+  saveRow: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: SPACING.sm, 
+    alignSelf: "center", 
+    margin: SPACING.lg },
   saveText: { 
     fontSize: FONT_SIZE.Regular2, 
     fontFamily: FONT_FAMILY.regularText,
@@ -777,7 +782,7 @@ const styles = StyleSheet.create({
 
   sectionHeader: {
     fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
+    fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
     marginTop: SPACING.md,
     marginBottom: 6,
@@ -848,18 +853,6 @@ const styles = StyleSheet.create({
     right: SPACING.md,
     alignItems: 'center',
   },
-  footerButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingVertical: 10,
-    width: '100%',
-    alignItems: 'center',
-  },
-  footerButtonText: {
-    color: COLORS.mainBackground,
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
-  },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
@@ -868,23 +861,34 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   completeModal: {
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.mainBackground,
     padding: SPACING.md,
     borderRadius: 12,
     width: '90%',
     maxWidth: 420,
     alignItems: 'stretch',
   },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  modalCloseBtn: {
+    padding: 4,
+    marginRight: SPACING.sm,
+  },
+  modalTitle: {
+    flex: 1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    fontSize: FONT_SIZE.Regular1,
+    color: COLORS.mainText,
+  },
   codeInput: {
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 8,
     paddingHorizontal: SPACING.md,
     paddingVertical: 10,
-    backgroundColor: COLORS.writingBackground,
     color: COLORS.mainText,
   },
 });
 
 export default ExperienceDetails;
- 
+

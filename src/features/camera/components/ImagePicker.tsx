@@ -10,6 +10,8 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
+import { PixelFrame } from '../../../styles/PixelFrame';
+import { useTheme } from '../../../features/pet/hooks/useTheme';
 
 interface ImagePickerProps {
   onImageSelected: (uri: string) => void;
@@ -114,8 +116,12 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <PixelFrame
+          theme={useTheme()} 
+          background={true}
+        >
       {currentImage ? (
+        
         <View style={styles.imageContainer}>
           <Image 
             source={{ uri: currentImage }} 
@@ -144,7 +150,7 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
           <Text style={styles.placeholderText}>{placeholder}</Text>
         </TouchableOpacity>
       )}
-    </View>
+   </PixelFrame>
   );
 };
 
@@ -160,7 +166,6 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 200,
-    borderRadius: 10,
     resizeMode: 'cover',
   },
   overlay: {
@@ -184,13 +189,8 @@ const styles = StyleSheet.create({
   placeholder: {
     width: '100%',
     height: 200,
-    backgroundColor: COLORS.secondaryBackground,
-    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    borderStyle: 'dashed',
   },
   placeholderText: {
     color: COLORS.text,

@@ -9,6 +9,7 @@ type PixelButtonProps = {
     selected?: boolean;
     onPress?: () => void;
     height?: number;
+    disabled?: boolean;
 };
 
 const BUTTON_IMAGES = {
@@ -100,6 +101,7 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
     selected = false, 
     onPress,
     height = DEFAULT_HEIGHT,
+    disabled = false,
 }) => {
     const [pressed, setPressed] = useState(false);
     
@@ -109,7 +111,7 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
     const heightRatio = height / COMMON_CONFIG.defaultHeight;
     const desiredWidth = baseWidth * heightRatio;
     const desiredHeight = height;
-    const isPressed = selected || pressed;
+    const isPressed = selected || pressed || disabled;
     const buttonImage = selectBestImage(theme, desiredWidth, desiredHeight, isPressed);
     
     // Ajustar el fontSize y padding proporcionalmente con la altura
@@ -118,15 +120,15 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
     const adjustedPaddingHorizontal = COMMON_CONFIG.paddingHorizontal * heightRatio;
 
     const handlePress = () => {
-        if (!selected) {
+        if (!selected && !disabled) {
             setPressed(true);
-            setTimeout(() => setPressed(false), 150);
+            setTimeout(() => setPressed(false), 300);
+            onPress?.();
         }
-        onPress?.();
     };
 
     return (
-        <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
+        <TouchableOpacity onPress={handlePress} activeOpacity={0.8} disabled={disabled}>
             <ImageBackground
                 source={buttonImage}
                 style={[
@@ -136,6 +138,7 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
                         height: desiredHeight,
                         paddingVertical: adjustedPaddingVertical,
                         paddingHorizontal: adjustedPaddingHorizontal,
+                        opacity: disabled ? 0.7 : 1,
                     },
                 ]}
                 resizeMode="stretch"
