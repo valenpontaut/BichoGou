@@ -118,7 +118,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenAchievements,
   onOpenExperiencesCatalog,
 }) => {
-  const theme = useTheme();
   const hasLoadedRef = React.useRef(false);
   const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
   const [completedState, setCompletedState] = React.useState<Experience[]>(completed ?? []);

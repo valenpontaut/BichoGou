@@ -438,8 +438,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
           <Image
             source={
               showMap
-                ? require('../../assets/pixel-arts/littleButtons/map_icon.png')
-                : require('../../assets/pixel-arts/littleButtons/list_icon.png')
+                ? require('../../assets/pixel-arts/littleButtons/list_icon.png')
+                : require('../../assets/pixel-arts/littleButtons/map_icon.png')
             }
             style={styles.floatingButtonIcon}
           />
