@@ -8,9 +8,10 @@ import GridBackground from '../shared/components/gridBackgraound';
 type PetScreenProps = {
   onRequestPetCreation?: () => void;
   onOpenAchievements?: () => void;
+  onOpenSavedExperiences?: () => void;
 };
 
-export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation, onOpenAchievements }) => {
+export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation, onOpenAchievements, onOpenSavedExperiences }) => {
   const { pet } = usePet();
 
   const petType = pet?.type ?? null;
@@ -32,7 +33,7 @@ export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation, onOp
             </View>
           ) : (
             <View style={styles.petSection}>
-              <Pet type={petType} onOpenAchievements={onOpenAchievements} />
+              <Pet type={petType} onOpenAchievements={onOpenAchievements} onOpenSavedExperiences={onOpenSavedExperiences} />
             </View>
           )}
         </View>

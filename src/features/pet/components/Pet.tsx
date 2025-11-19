@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, Animated, PanResponder, Pressable } from 'react-native';
+import { View, Text, Animated, PanResponder, Pressable, Image } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
@@ -21,13 +21,14 @@ export type PetType = 'bear' | 'fox' | 'frog';
 type PetProps = {
   type?: PetType; // puede venir o no
   onOpenAchievements?: () => void;
+  onOpenSavedExperiences?: () => void;
 };
 
 // Respect RN dev flag so debug mode follows environment. DEBUG enables a local
 // editable copy of the pet state without persisting to Firestore.
 const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
-export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
+export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences = () => {} }: PetProps) => {
   const { pet } = usePet();
   const xpBubbleRef = useRef<XPBubbleHandle | null>(null);
   const [chestOpen, setChestOpen] = useState(false);
@@ -269,6 +270,9 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
             setModalVisible(false);
           }}
         />
+        {/* Floating action buttons (bottom-left and bottom-right) */}
+        <FloatingButton side="left" source={require('../../../../assets/pixel-arts/littleButtons/save.png')} onPress={() => onOpenSavedExperiences()} />
+        <FloatingButton side="right" source={require('../../../../assets/pixel-arts/littleButtons/cofre.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
         {/* Pet info (name, xp, level) - positioned at bottom between buttons */}
         <View style={styles.petInfoBottom}>
           <Text style={styles.name}>{displayName}</Text>
@@ -294,4 +298,4 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
 
 export default Pet;
 
- 
+

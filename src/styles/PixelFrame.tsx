@@ -1,30 +1,48 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
-import { getCurrentUser } from "../services/user";
 import { THEME_COLORS } from './theme';
 import { ThemeType } from '../features/pet/hooks/useTheme';
 
 interface PixelFrameProps {
-  theme: ThemeType
+  theme: ThemeType;
   background?: boolean;
   highlighted?: boolean;
   style?: ViewStyle | ViewStyle[];
   children?: React.ReactNode;
 }
 
-export const PixelFrame: React.FC<PixelFrameProps> = ({ theme , background = false, highlighted = false, style, children }) => {
+const OUTER_BORDER = 3;
+const INNER_BORDER = 3;
+
+export const PixelFrame: React.FC<PixelFrameProps> = ({
+  theme,
+  background = false,
+  highlighted = false,
+  style,
+  children,
+}) => {
   const colors = THEME_COLORS[theme];
 
   return (
-    <View style={[{
-      borderWidth: 3,
-      borderColor: highlighted? colors.highlights : colors.borderDark,
-      backgroundColor: background ? colors.colorBackground : 'transparent',
-    }, style]}>
-      <View style={{
-        borderWidth: 3,
-        borderColor: colors.borderLight,
-      }}>
+    <View
+      style={[
+        {
+          borderWidth: OUTER_BORDER,
+          borderColor: highlighted ? colors.highlights : colors.borderDark,
+        },
+        style,
+      ]}
+    >
+      <View
+        style={
+          {
+            borderWidth: INNER_BORDER,
+            borderColor: colors.borderLight,
+            padding: 8,
+            backgroundColor: background ? colors.colorBackground : 'transparent',
+          }
+      }
+      >
         {children}
       </View>
     </View>

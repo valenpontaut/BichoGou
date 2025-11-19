@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.boldText,
   },
   floatingIcon: {
-    width: 64,
-    height: 64,
+    width: 70,
+    height: 70,
     resizeMode: 'contain',
   },
   needClip: {
@@ -187,6 +187,11 @@ const styles = StyleSheet.create({
   modalButtonText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.boldText,
+  },
+  chestButtonIcon: {
+    width: 70,
+    height: 70,
+    resizeMode: 'contain',
   },
   petInfoBottom: {
     position: 'absolute',
