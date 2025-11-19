@@ -1,11 +1,12 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
+const { width: SCREEN_W } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.md,
+    paddingHorizontal: SPACING.xs,
+    paddingTop: SPACING.xs,
   },
   name: {
     fontSize: FONT_SIZE.Title1 * 1.25,
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
   levelBadgeContainer: { alignItems: 'center' },
   levelSubText: {
     fontSize: 12,
-    fontFamily: FONT_FAMILY.regularText,
+    fontFamily: FONT_FAMILY.titles,
     color: '#020202ff',
     marginTop: 6,
   },
@@ -78,13 +79,13 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   avatarSectionCentered: {
-    height: '60%',
+    height: '80%',
     justifyContent: 'center',
     alignItems: 'center',
   },
   floatingButton: {
     position: 'absolute',
-    bottom: SPACING.lg,
+    bottom: 0,
     padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -186,6 +187,230 @@ const styles = StyleSheet.create({
   modalButtonText: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.boldText,
+  },
+  petInfoBottom: {
+    position: 'absolute',
+    bottom: 30,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 70,
+  },
+  containerBubble: {
+    marginTop: 8,
+    marginLeft: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    maxWidth: 320,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textBubble: {
+    color: '#ffffffff',
+    fontSize: 10,
+    textAlign: 'center',
+    fontFamily: FONT_FAMILY.titles,
+  },
+    chestButtonWrapper: {
+    position: 'absolute',
+    left: 16,
+    bottom: 12,
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+  }, 
+    chestButtonImage: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
+  shopButtonWrapper: {
+    position: 'absolute',
+    right: 16,
+    bottom: 12,
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+  }, 
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)' },
+  modalCenter: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 },
+  crateOuter: {
+    borderWidth: 6,
+    borderColor: '#3d2b1a',
+    borderRadius: 12,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
+  },
+
+  card: {
+    width: Math.min(SCREEN_W - 36, 420),
+    backgroundColor: '#e6c89a',
+    paddingBottom: 8,
+  },
+
+  cardOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.06)',
+  },
+
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    alignItems: 'center',
+  },
+
+  title: {
+    fontSize: 20,
+    color: '#3d2b1a',
+    fontWeight: '700',
+    fontFamily: FONT_FAMILY.titles,
+  },
+
+  closeHit: { padding: 6 },
+  closeX: { fontSize: 16, color: '#3d2b1a', fontWeight: '700' },
+
+  body: {
+    paddingHorizontal: 12,
+    paddingTop: 6,
+  },
+
+  crateTitleWrap: {
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+
+  crateTitleBadge: {
+    backgroundColor: '#b07a49',
+    paddingHorizontal: 18,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#6a4426',
+  },
+
+  crateTitleText: {
+    color: '#fff7e6',
+    fontWeight: '700',
+    fontFamily: FONT_FAMILY.titles,
+  },
+
+  innerPanel: {
+    backgroundColor: '#f3dcb6',
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 2,
+    borderColor: '#9b7a52',
+  },
+
+  scroll: {
+    paddingBottom: 40,
+  },
+
+  item: {
+    flexDirection: 'row',
+    backgroundColor: '#f4e2c6',
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 14,
+    borderWidth: 2,
+    borderColor: '#9b7a52',
+  },
+
+  itemImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 8,
+    marginRight: 12,
+  },
+
+  itemInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  itemName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#4b2f1a',
+    fontFamily: FONT_FAMILY.titles,
+  },
+
+  itemLevel: {
+    fontSize: 13,
+    color: '#4b2f1a',
+    marginBottom: 8,
+  },
+
+  buyButton: {
+    backgroundColor: '#FFB800',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+  },
+
+  buyText: {
+    fontWeight: '700',
+    color: '#333',
+  },
+    tabsContainer: { flexDirection: 'row', alignItems: 'center'},
+
+  // tab styles (look like small wooden tabs)
+  tab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#cfae81',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginRight: 8,
+    borderWidth: 2,
+    borderColor: '#9b7a52',
+    minWidth: 78,
+    justifyContent: 'center',
+    fontFamily: FONT_FAMILY.titles,
+  },
+  tabActive: {
+    backgroundColor: '#f6d8a6',
+    borderColor: '#b88f5f',
+    transform: [{ translateY: -1 }], // lifted active tab (like a solapa)
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 6,
+  },
+  tabIcon: { width: 18, height: 18, marginRight: 6, resizeMode: 'contain' },
+  tabText: { color: '#4b2f1a', fontWeight: '600' ,     fontFamily: FONT_FAMILY.titles,},
+  tabTextActive: { color: '#3a230f', fontWeight: '800' },
+  tabsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  placeholder: { paddingVertical: 18, alignItems: 'center' },
+  placeholderTitle: { fontSize: 16, fontWeight: '700', color: '#4b2f1a', marginBottom: 6 },
+  placeholderText: { color: '#4b2f1a', textAlign: 'center', paddingHorizontal: 6 },
+  grid: {
+    backgroundColor: 'rgba(0,0,0,0.02)',
+    padding: 4,
+    borderRadius: 6,
+  },
+  innerContent: {
+    minHeight: 140,
+    maxHeight: 360,
   },
 });
 

@@ -1,11 +1,27 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Image as RNImage, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
-import { Image as ExpoImage } from 'expo-image'
+import { Image as ExpoImage, ImageBackground } from 'expo-image'
 import { PetState } from '../types/pet.types';
 import { computeMoodFromStats } from '../petEffects';
 import { spriteData, SpriteConfig } from '../types/pet-sprites';
 
 const { width } = Dimensions.get('window');
+const casaScreenWidth = width * 1;
+
+const CASA_IMAGE = require('../../../../assets/casita.png');
+const CASA_PET_RATIO = 0.65; 
+
+// porcentaje de la casa que ocupa la mascota
+// Resolver proporción del asset para mantener la relación
+const resolvedCasa = RNImage.resolveAssetSource(CASA_IMAGE);
+const casaAspect = resolvedCasa.width / resolvedCasa.height;
+const casaScreenHeight = casaScreenWidth / casaAspect;
+
+// Pet viewport dentro de la casa
+const petViewportWidth = casaScreenWidth * CASA_PET_RATIO;
+const petViewportHeight = casaScreenHeight * CASA_PET_RATIO;
+
+
 const PET_SIZE = width * 0.6;
 
 type PetVisualProps = {
@@ -92,20 +108,40 @@ const PetVisualComponent: React.FC<PetVisualProps> = ({ type, state }) => {
     overflow: 'hidden' as const,
   };
 
-  return (
-    <View style={[styles.container]}>
-      <View style={containerStyle}>
-        <ExpoImage
-          source={cfg.sheet}
-          // importante: style con width/height en px (píxeles de la imagen)
-          style={imageStyle}
-          contentFit="cover"
-          // cachePolicy, priority, etc. si necesitás
-        />
+return (
+  <View style={styles.container}>
+    <ImageBackground
+      source={CASA_IMAGE}
+      style={{
+        width: casaScreenWidth,
+        height: casaScreenHeight,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+      resizeMode="contain" // o "stretch" si querés forzar tamaño
+    >
+      {/* Aquí va el sprite dentro de un viewport */}
+      <View
+        style={{
+          width: petViewportWidth,
+          height: petViewportHeight,
+          justifyContent: 'center',
+          alignItems: 'center',
+          overflow: 'hidden',
+          borderRadius: 6,
+        }}
+      >
+        <View style={containerStyle}>
+          <ExpoImage
+            source={cfg.sheet}
+            style={imageStyle}
+            contentFit="cover"
+          />
+        </View>
       </View>
-    </View>
-  );
-}
+    </ImageBackground>
+  </View>
+);}
 
 const styles = StyleSheet.create({
   container: {
