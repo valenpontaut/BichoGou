@@ -19,7 +19,7 @@ export const PixelFrame: React.FC<PixelFrameProps> = ({ theme , background = fal
     <View style={[{
       borderWidth: 3,
       borderColor: highlighted? colors.highlights : colors.borderDark,
-      backgroundColor: background ? colors.secondaryBackground : 'transparent',
+      backgroundColor: background ? colors.colorBackground : 'transparent',
     }, style]}>
       <View style={{
         borderWidth: 3,

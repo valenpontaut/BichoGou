@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 12,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
   },
   removeButton: {
     position: 'absolute',
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 12,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderWidth: 2,
     borderColor: COLORS.primary + '40',
     borderStyle: 'dashed',

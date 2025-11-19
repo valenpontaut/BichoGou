@@ -125,9 +125,9 @@ export const MapScreen: React.FC = () => {
     if (!pet?.type) return null;
 
     const petImages: Record<string, ImageSourcePropType> = {
-      bear: require('../../assets/osito/default_1.png'),
-      fox: require('../../assets/zorrito/default_1.png'),
-      frog: require('../../assets/sapito/default_1.png'),
+      bear: require('../../assets/osito/face.png'),
+      fox: require('../../assets/zorrito/face.png'),
+      frog: require('../../assets/sapito/face.png'),
     };
 
     return petImages[pet.type] ?? null;
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     margin: SPACING.md,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,

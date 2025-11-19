@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Pet } from '../features/pet';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { usePet } from '../features/pet/context/PetContext';
-import { useState } from 'react';
 import GridBackground from '../shared/components/gridBackgraound';
 
 type PetScreenProps = {
@@ -70,7 +69,7 @@ const styles = StyleSheet.create({
     borderRadius: SPACING.lg,
     overflow: 'hidden',
   },
-    selectorRow: {
+  selectorRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: SPACING.lg,

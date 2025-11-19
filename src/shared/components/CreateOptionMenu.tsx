@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { PixelFrame } from '../../styles/PixelFrame';
+import { useTheme } from '../../features/pet/hooks/useTheme';
 
 interface CreateOptionMenuProps {
   visible: boolean;
@@ -44,44 +46,49 @@ export const CreateOptionMenu: React.FC<CreateOptionMenuProps> = ({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback onPress={() => {}}>
             <View style={styles.menuContainer}>
-              <Text style={styles.menuTitle}>¿Qué deseas crear?</Text>
-              
               <TouchableOpacity
-                style={styles.menuOption}
-                onPress={handleSelectExperience}
-                activeOpacity={0.7}
-              >
-                <View style={styles.menuOptionContent}>
-                  <Ionicons name="sparkles" size={24} color={COLORS.primary} />
-                  <View style={styles.menuOptionTextContainer}>
-                    <Text style={styles.menuOptionTitle}>Experiencia</Text>
-                    <Text style={styles.menuOptionSubtitle}>Comparte un momento especial</Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.menuOption}
-                onPress={handleSelectEvent}
-                activeOpacity={0.7}
-              >
-                <View style={styles.menuOptionContent}>
-                  <Ionicons name="calendar" size={24} color={COLORS.primary} />
-                  <View style={styles.menuOptionTextContainer}>
-                    <Text style={styles.menuOptionTitle}>Actividad</Text>
-                    <Text style={styles.menuOptionSubtitle}>Crea un evento con fecha</Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={COLORS.text} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.cancelButton}
+                style={styles.closeButton}
                 onPress={onClose}
                 activeOpacity={0.7}
               >
-                <Text style={styles.cancelText}>Cancelar</Text>
+                <Ionicons name="close" size={24} color={COLORS.text} />
+              </TouchableOpacity>
+              <Text style={styles.menuTitle}>¿Qué deseas crear?</Text>
+              
+              <TouchableOpacity
+                onPress={handleSelectExperience}
+                activeOpacity={0.7}
+              >
+                <PixelFrame
+                  theme={useTheme()} 
+                  style={styles.frame}
+                  background={true}>
+                    <View style={styles.menuOptionContent}>
+                      <Ionicons name="sparkles" size={24} color={COLORS.text} />
+                      <View style={styles.menuOptionTextContainer}>
+                        <Text style={styles.menuOptionTitle}>Experiencia</Text>
+                        <Text style={styles.menuOptionSubtitle}>Comparte un momento especial</Text>
+                      </View>
+                    </View>
+                </PixelFrame>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={handleSelectEvent}
+                activeOpacity={0.7}
+              >
+                <PixelFrame
+                  theme={useTheme()} 
+                  style={styles.frame}
+                  background={true}>
+                  <View style={styles.menuOptionContent}>
+                    <Ionicons name="calendar" size={24} color={COLORS.text} />
+                    <View style={styles.menuOptionTextContainer}>
+                      <Text style={styles.menuOptionTitle}>Actividad</Text>
+                      <Text style={styles.menuOptionSubtitle}>Crea un evento con fecha</Text>
+                    </View>
+                  </View>
+                </PixelFrame>
               </TouchableOpacity>
             </View>
           </TouchableWithoutFeedback>
@@ -116,23 +123,22 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
     marginBottom: SPACING.lg,
-    textAlign: 'center',
+    textAlign: 'left',
   },
-  menuOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: SPACING.md,
-    backgroundColor: COLORS.secondaryBackground,
-    borderRadius: 12,
+  closeButton: {
+    position: 'absolute',
+    top: SPACING.md,
+    right: SPACING.md,
+    zIndex: 1,
+    padding: SPACING.xs,
+  },
+  frame: {
     marginBottom: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   menuOptionContent: {
+    padding: SPACING.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
   },
   menuOptionTextContainer: {
     marginLeft: SPACING.md,
@@ -146,16 +152,6 @@ const styles = StyleSheet.create({
   },
   menuOptionSubtitle: {
     fontSize: FONT_SIZE.Regular3,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-  },
-  cancelButton: {
-    padding: SPACING.md,
-    alignItems: 'center',
-    marginTop: SPACING.sm,
-  },
-  cancelText: {
-    fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
   },

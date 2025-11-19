@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { PetScreen } from '../screens/PetScreen';
@@ -10,6 +10,8 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
+import { useMusic } from '../contexts/MusicContext';
+import { Image } from 'react-native';
 
 export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile';
 
@@ -18,9 +20,28 @@ interface MainAppProps {
   onRequestPetCreation?: () => void;
 }
 
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
   const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+  const [userName, setUserName] = React.useState<string>('Usuario');
+
+  React.useEffect(() => {
+    const loadUserName = async () => {
+      try {
+        if (auth.currentUser) {
+          const firstName = auth.currentUser.displayName?.split(' ')[0];
+          setUserName(firstName || 'Usuario');
+        }
+      } catch (error) {
+        console.error('Error loading user name:', error);
+      }
+    };
+    
+    loadUserName();
+  }, []);
+  const { isPlaying, toggleMusic } = useMusic();
 
   const openExperiencesCatalog = React.useCallback(() => {
     setCurrentScreen('Experiences');
@@ -57,6 +78,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       case 'Profile':
         return (
           <ProfileScreen
+            username={userName}
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}
@@ -77,6 +99,22 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       <View style={styles.content}>
         {renderScreen()}
       </View>
+
+      {/* Botón flotante de música - siempre visible */}
+      <TouchableOpacity
+        style={styles.musicButton}
+        onPress={toggleMusic}
+        activeOpacity={0.75}
+      >
+        <Image
+          source={
+            isPlaying
+              ? require('../../assets/buttons/music.png')
+              : require('../../assets/buttons/music-off.png')
+          }
+          style={styles.musicButtonIcon}
+        />
+      </TouchableOpacity>
 
       {/* Navegación personalizada */}
       {showBottomNav && (
@@ -102,26 +140,6 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
                 ellipsizeMode="clip"
               >
                 Experiencias
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.navButton, currentScreen === 'Map' && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Map')}
-            >
-              <Ionicons
-                name={currentScreen === 'Map' ? 'map' : 'map-outline'}
-                size={24}
-                color={currentScreen === 'Map' ? COLORS.primary : COLORS.greyText}
-              />
-              <Text
-                style={[styles.navText, currentScreen === 'Map' && styles.navTextActive]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                ellipsizeMode="clip"
-              >
-                Mapa
               </Text>
             </TouchableOpacity>
 
@@ -259,5 +277,20 @@ const styles = StyleSheet.create({
     bottom: -6,
     right: SPACING.md + 8,
     left: undefined,
+  },
+  musicButton: {
+    position: 'absolute',
+    top: SCREEN_HEIGHT * 0.25, // Al inicio de la segunda franja (25% de la altura de la pantalla)
+    right: SPACING.md,
+    padding: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    zIndex: 10,
+  },
+  musicButtonIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
   },
 });

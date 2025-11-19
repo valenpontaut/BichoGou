@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { use, useState } from 'react';
 import {
   View,
   Text,
@@ -9,11 +9,19 @@ import {
   Alert,
   Modal,
   Image,
+  ActivityIndicator,
 } from 'react-native';
+import * as Location from 'expo-location';
+import { Ionicons } from '@expo/vector-icons';
 import { ImagePickerComponent, CameraView } from '../features/camera/components';
+import { LocationPickerModal } from '../shared/components/LocationPickerModal';
 import { auth } from '../lib/firebase';
+import { PixelButton } from '../shared/components/PixelButton';
 import { addExperience } from '../services/experiences';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { useTheme } from '../features/pet/hooks/useTheme';
+import { CategoriesSelection } from '../shared';
 
 interface Post {
   id: string;
@@ -39,6 +47,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
   const [imageUri, setImageUri] = useState<string>('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [showCamera, setShowCamera] = useState(false);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; long: number } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const handleImageSelected = (uri: string) => {
     console.log('PostCreator - Image selected:', uri);
@@ -50,7 +61,16 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     setImageUri(uri);
   };
 
-  const handleCreatePost = () => {
+  const handleLocationPicked = (coords: { lat: number; long: number }) => {
+    setSelectedLocation(coords);
+    setShowLocationPicker(false);
+  };
+
+  const handleCreatePost = async () => {
+    if (isSubmitting) {
+      // Evitar toques múltiples mientras ya se está enviando
+      return;
+    }
     if (!title.trim()) {
       Alert.alert('Error', 'Por favor ingresa un título para la publicación');
       return;
@@ -80,31 +100,40 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
       return;
     }
 
-    // Intentar crear la experiencia en Firestore y esperar el resultado
-    (async () => {
-      try {
-        const { id: docRef, completionCode } = await addExperience({
+    try {
+      setIsSubmitting(true);
+      const { id: docRef, completionCode } = await addExperience(
+        {
           title: newPost.title,
           description: newPost.description,
           categories: selectedCategories,
           date: newPost.timestamp.toISOString(),
           userId: user.uid,
           reviewsCount: 0,
-        }, newPost.imageUri);
-        console.log('PostCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
-        onPostCreated(newPost);
+          // Guardamos ubicación solo si la pudimos obtener
+          ...(selectedLocation
+            ? {
+                location: selectedLocation,
+              }
+            : {}),
+        },
+        newPost.imageUri
+      );
+      console.log('PostCreator - addExperience returned id=', docRef, 'completionCode=', completionCode);
+      onPostCreated(newPost);
 
-        // Limpiar formulario
-        setTitle('');
-        setDescription('');
-  setSelectedCategories([]);
-        setImageUri('');
-        onClose();
-      } catch (err: any) {
-        console.error('PostCreator - error creating post:', err);
-        Alert.alert('Error', 'No se pudo crear la publicación. Intenta de nuevo.');
-      }
-    })();
+      // Limpiar formulario
+      setTitle('');
+      setDescription('');
+      setSelectedCategories([]);
+      setImageUri('');
+      setSelectedLocation(null);
+      onClose();
+    } catch (err: any) {
+      console.error('PostCreator - error creating post:', err);
+      Alert.alert('Error', 'No se pudo crear la publicación. Intenta de nuevo.');
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = () => {
@@ -114,11 +143,24 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     onClose();
   };
 
+  const toggleCategories = (category: string) => {
+        setSelectedCategories(prev => {
+            if (prev.includes(category)) {
+                return prev.filter(i => i !== category);
+            } else {
+                return [...prev, category];
+            }
+        });
+    };
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>CREAR EXPERIENCIA</Text>
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            <Ionicons name="close" size={24} color={COLORS.mainText} />
+          </TouchableOpacity>
         </View>
 
         <ScrollView style={styles.content}>
@@ -134,52 +176,67 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
           <View style={styles.form}>
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Título</Text>
-              <TextInput
-                style={styles.titleInput}
-                value={title}
-                onChangeText={setTitle}
-                maxLength={100}
-                placeholderTextColor={COLORS.text}
-              />
+              <PixelFrame 
+              theme={useTheme()}
+              background={true}>
+                <TextInput
+                  style={styles.titleInput}
+                  value={title}
+                  onChangeText={setTitle}
+                  maxLength={100}
+                  placeholderTextColor={COLORS.text}
+                />
+              </PixelFrame>
             </View>
 
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Descripción</Text>
-              <TextInput
-                style={styles.descriptionInput}
-                value={description}
-                onChangeText={setDescription}
-                multiline
-                numberOfLines={4}
-                maxLength={500}
-                textAlignVertical="top"
-                placeholderTextColor={COLORS.text}
-              />
+              <PixelFrame 
+              theme={useTheme()}
+              background={true}>
+                <TextInput
+                  style={styles.descriptionInput}
+                  value={description}
+                  onChangeText={setDescription}
+                  multiline
+                  numberOfLines={4}
+                  maxLength={500}
+                  textAlignVertical="top"
+                  placeholderTextColor={COLORS.text}
+                />
+              </PixelFrame>
             </View>
-
-              <View style={{ marginTop: SPACING.md }}>
-                <Text style={styles.inputLabel}>Categorías</Text>
-                <View style={styles.categoriesRow}>
-                  {['Gastronomía','Deporte','Entretenimiento','Social','Naturaleza'].map((c) => {
-                    const active = selectedCategories.includes(c);
-                    return (
-                      <TouchableOpacity
-                        key={c}
-                        onPress={() => {
-                          setSelectedCategories((prev) => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
-                        }}
-                        style={[styles.categoryChip, active && styles.categoryChipActive]}
-                      >
-                        <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{c}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
             <Text style={styles.characterCount}>
               {description.length}/500 caracteres
             </Text>
+
+            <View style={{ marginTop: SPACING.md }}>
+              <Text style={styles.inputLabel}>Categorías</Text>
+              <CategoriesSelection
+                selectedInterests={selectedCategories}
+                onToggleInterest={toggleCategories}
+              />
+            </View>
+
+            {/* Selector de ubicación */}
+            <View style={{ marginTop: SPACING.lg }}>
+              <Text style={styles.inputLabel}>Ubicación</Text>
+              <PixelFrame 
+                theme={useTheme()}
+                background={true}>
+                <TouchableOpacity
+                  style={styles.locationButton}
+                  onPress={() => setShowLocationPicker(true)}
+                >
+                  <Text style={styles.locationButtonText}>
+                    {selectedLocation
+                      ? 'Ubicación seleccionada'
+                      : 'Elegir ubicación en el mapa (opcional)'}
+                  </Text>
+                </TouchableOpacity>
+              </PixelFrame>
+            </View>
+            <View style={{ height: SPACING.xl }} />
           </View>
         </ScrollView>
 
@@ -195,32 +252,26 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
           />
         </Modal>
 
-        {(!title.trim() || !imageUri) && (
-          <Text style={styles.warningText}>
-            Debe completar foto y título para publicar
-          </Text>
-        )}
+        {/* Picker de ubicación en mapa */}
+        <LocationPickerModal
+          visible={showLocationPicker}
+          onCancel={() => setShowLocationPicker(false)}
+          onConfirm={handleLocationPicked}
+        />
 
         <View style={styles.footer}>
-          <TouchableOpacity onPress={handleClose} style={styles.cancelButton}>
-            <Text style={styles.cancelText}>Cancelar</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
+          <PixelButton
+            theme={useTheme()}
+            text={isSubmitting ? "Publicando..." : "PUBLICAR"}
             onPress={handleCreatePost}
-            style={[
-              styles.publishButton,
-              (!title.trim() || !imageUri) && styles.publishButtonDisabled
-            ]}
-            disabled={!title.trim() || !imageUri}
-          >
-            <Text style={[
-              styles.publishText,
-              (!title.trim() || !imageUri) && styles.publishTextDisabled
-            ]}>
-              Publicar
+            disabled={((!title.trim() || !imageUri) || isSubmitting)}
+            height={40}
+          />
+          {(!title.trim() || !imageUri) && (
+            <Text style={styles.warningText}>
+              Debe completar foto y título para publicar
             </Text>
-          </TouchableOpacity>
+          )}
         </View>
       </View>
     </Modal>
@@ -236,50 +287,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.xl,
     backgroundColor: COLORS.mainBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.secondaryBackground,
+  },
+  closeButton: {
+    position: 'absolute',
+    right: SPACING.md,
+    top: '100%',
+    padding: SPACING.xs,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
   },
-  cancelButton: {
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-  },
-  cancelText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
-  },
   title: {
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.titles,
     color: COLORS.mainText,
-  },
-  publishButton: {
-    backgroundColor: COLORS.mainBackground,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: 8,
-  },
-  publishButtonDisabled: {
-    backgroundColor: COLORS.mainBackground,
-  },
-  publishText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.primary,
-  },
-  publishTextDisabled: {
-    color: COLORS.greyText,
   },
   content: {
     flex: 1,
@@ -299,32 +327,24 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   warningText: {
-    fontSize: FONT_SIZE.Regular2,
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.alert,
-    marginBottom: SPACING.md,
-    marginRight: 8,
-    textAlign: 'right',
+    marginTop: SPACING.sm,
+    marginLeft: 8,
+    textAlign: 'left',
   },
   titleInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   descriptionInput: {
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
     padding: SPACING.md,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
     minHeight: 120,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     color: COLORS.mainText,
   },
   characterCount: {
@@ -334,30 +354,12 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginTop: SPACING.sm,
   },
-  categoriesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-    marginTop: SPACING.sm,
+  locationButton: {
+    padding: 10,
   },
-  categoryChip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    backgroundColor: COLORS.secondaryBackground,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  categoryChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  categoryText: {
+  locationButtonText: {
     fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
-  },
-  categoryTextActive: {
-    color: COLORS.mainBackground,
   },
 });

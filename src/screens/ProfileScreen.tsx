@@ -12,7 +12,7 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
-import { COLORS, FONT_FAMILY } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
@@ -158,6 +158,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             fetchCompletedExperiencesForUser(user.uid),
             fetchCompletedExperiencesMetaForUser(user.uid),
           ]);
+          //console.log('Completed experiences meta:', meta);
+          //console.log('Completed experiences docs:', docs);
           const mapped = docs.map(it => {
             const latest = pickLatestIso(meta[it.id]);
             const when = latest ? timeAgoEs(new Date(latest)) : undefined;
@@ -181,6 +183,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
   // React.useEffect(() => { if (achievements) setAchievementsState(achievements); }, [achievements]);
+
+  const theme = useTheme();
 
   return (
     <View style={styles.container}>
@@ -223,7 +227,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {/* Guardadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -261,7 +265,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
               {hasMoreThan3(savedState) && !!onSeeAllSaved && (
               <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllSaved}
                   />
@@ -271,7 +275,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Realizadas */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -307,7 +311,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {hasMoreThan3(completedState) && !!onSeeAllCompleted && (
             <View style={styles.centerRow}>
                 <PixelButton
-                  theme={useTheme()}
+                  theme={theme}
                   text="VER TODAS"
                   onPress={onSeeAllCompleted}
                   />
@@ -317,7 +321,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         {/* Logros */}
-        <PixelFrame theme={useTheme()} style={styles.card}>
+        <PixelFrame theme={theme} style={styles.card}>
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -329,7 +333,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             <View style={styles.badgesWrap}>
               {top3(achievements).map((a) => (
-                <PixelFrame theme={useTheme()} key={a.id} style={styles.badge}>
+                <PixelFrame theme={theme} key={a.id} style={styles.badge}>
                   <View style={styles.badgeInset}>
                     <Ionicons name={a.icon ?? 'star'} size={16} color={COLORS.mainText} />
                     <Text style={styles.badgeTitle} numberOfLines={1}>{a.title}</Text>
@@ -340,13 +344,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {achievements.length === 0 && <Text style={styles.empty}>Empezá a sumar logros! Comenzá a explorar las experiencias disponibles <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text></Text>}
             </View>
 
+            {hasMoreThan3(achievements) && !!onOpenAchievements && (
             <View style={styles.centerRow}>
               <PixelButton
-                theme={useTheme()}
+                theme={theme}
                 text="Ver todos"
                 onPress={onOpenAchievements}
               />
             </View>
+            )}
           </View>
         </PixelFrame>
       </ScrollView>
@@ -381,17 +387,19 @@ const styles = StyleSheet.create({
   username: {
     flex: 1,
     marginLeft: 12,
+    paddingTop: SPACING.sm,
     color: COLORS.mainText,
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FONT_SIZE.Regular1,
     textTransform: 'uppercase',
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 4 },
 
   scroll: { padding: 16, paddingBottom: 110 },
 
-  card: { marginBottom: 14 },
+  card: { 
+    marginBottom: 20,
+  },
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
@@ -400,7 +408,9 @@ const styles = StyleSheet.create({
   seeAll: { flexDirection: 'row', alignItems: 'center' },
   seeAllText: { color: COLORS.mainText, fontWeight: '800' },
 
-  centerRow: { alignItems: 'center', marginTop: 8 },
+  centerRow: { 
+    alignItems: 'center', 
+    paddingBottom: 6 },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },

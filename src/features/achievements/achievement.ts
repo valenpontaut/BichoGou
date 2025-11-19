@@ -7,7 +7,7 @@ export type ExpConfig = {
 };
 
 export type AchievementType = 'do exp' | 'review' | 'publish exp';
-export type Category = 'Social' | 'Entretenimiento' | 'Gastronomía' | 'Deporte' | 'Naturaleza';
+export type Category = 'Social' | 'Entretenimiento' | 'Gastronomia' | 'Deporte' | 'Naturaleza';
 export type Tier = 1 | 2 | 3;
 
 export type AchievementData = {
@@ -18,19 +18,19 @@ export type AchievementData = {
 
 export const spriteData: AchievementData = {
   'do exp': {
-    'Gastronomía': [
+    'Gastronomia': [
       {
         id: 1,
         name: 'Degustador/a Local',
         xp: 90,
-        quantity: 2,
+        quantity: 1,
         image: '../../../../assets/achievements/gastro-bronce.png',
       },
       {
         id: 2,
         name: 'Gourmet Nómada',
         xp: 180,
-        quantity: 10,
+        quantity: 2,
         image: '../../../../assets/achievements/gastro-bronce.png',
       },
     ],
@@ -39,7 +39,7 @@ export const spriteData: AchievementData = {
         id: 3,
         name: 'Cazador/a de Shows',
         xp: 120,
-        quantity: 2,
+        quantity: 1,
         image: '../../../../assets/achievements/entre-bronce.png',
       },
       {
@@ -55,7 +55,7 @@ export const spriteData: AchievementData = {
         id: 5,
         name: 'Sociable',
         xp: 70,
-        quantity: 3,
+        quantity: 1,
         image: '../../../../assets/achievements/social-bronce.png',
       },
     ],
@@ -64,7 +64,7 @@ export const spriteData: AchievementData = {
         id: 6,        
         name: 'Deportista Amateur',
         xp: 100,
-        quantity: 3,
+        quantity: 1,
         image: '../../../../assets/achievements/depo-gold.png',
       },
       {

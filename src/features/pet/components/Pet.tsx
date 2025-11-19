@@ -75,9 +75,12 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
   const [modalValue, setModalValue] = useState<number>(0);
 
   const displayName = pet?.name ?? 'BichoGou';
-  const displayLevel = pet?.level ?? 1;
   const displayXp = typeof pet?.xp === 'number' ? pet.xp : 0;
   const XP_PER_LEVEL = 20; // ahora 20 XP por nivel para pruebas
+  
+  // Calcular nivel dinámicamente desde XP (no depender del campo level)
+  const displayLevel = Math.floor(displayXp / XP_PER_LEVEL) + 1;
+  
   const xpIntoLevel = displayXp % XP_PER_LEVEL;
   const xpToNext = XP_PER_LEVEL - xpIntoLevel;
 
