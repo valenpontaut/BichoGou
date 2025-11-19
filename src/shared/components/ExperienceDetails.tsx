@@ -71,6 +71,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const flatRef = useRef<FlatList<string>>(null);
   const indexRef = useRef(0);
   const [visibleIndex, setVisibleIndex] = useState(0);
+  const theme2 = useTheme();
 
   useEffect(() => {
     let cancelled = false;
@@ -297,7 +298,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
     );
   }
 
-  const theme = THEME_COLORS[useTheme()];
+  const theme = THEME_COLORS[theme2];
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
@@ -436,7 +437,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
           <View style={{ alignItems: 'center',marginTop: SPACING.md }}>
             <PixelButton 
-              theme={useTheme()}
+              theme={theme2}
               onPress={() => setShowCreateReview(true)}
               text='DEJAR RESEÑA'
               height={40}
@@ -475,7 +476,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             
           {/* Segmented: Reseñas | Fotos */}
           <PixelSegmentation
-            theme={useTheme()}
+            theme={theme2}
             tabs={["reviews", "photos"]}
             labels={["Reseñas", "Fotos"]}
             selected={tab}
@@ -523,7 +524,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         {/* Footer fixed button */}
         <View style={styles.footerContainer} pointerEvents="box-none">
           <PixelButton
-            theme={useTheme()}
+            theme={theme2}
             text={completed ? 'COMPLETADA' : 'COMPLETAR'}
             onPress={() => setShowCompleteModal(true)}
             disabled={completed}
@@ -545,7 +546,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                     <Ionicons name="close" size={24} color={COLORS.mainText} />
                   </TouchableOpacity>
                 </View>
-                <PixelFrame theme={useTheme()} background={true}>
+                <PixelFrame theme={theme2} background={true}>
                   <TextInput
                     value={codeInput}
                     onChangeText={setCodeInput}
@@ -557,7 +558,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                 </PixelFrame>
                 <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
                   <PixelButton
-                    theme={useTheme()}
+                    theme={theme2}
                     text={completing ? 'VERIFICANDO...' : 'CONFIRMAR'}
                     onPress={async () => {
                       const user = auth.currentUser;
