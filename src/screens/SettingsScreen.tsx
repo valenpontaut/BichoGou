@@ -393,15 +393,15 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
         try {
             // Actualizar datos de Firestore
             const updateData: any = {
-                name,
                 location,
             };
             
             // Solo incluir birthDate si tiene valor
             if (birthDate) {
                 updateData.birthDate = new Date(birthDate);
+                updateData.name = name;
             }
-            
+                  
             await updateUser(authUser.uid, updateData);
 
             // Actualizar email si cambió
