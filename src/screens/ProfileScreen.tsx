@@ -160,8 +160,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             fetchCompletedExperiencesForUser(user.uid),
             fetchCompletedExperiencesMetaForUser(user.uid),
           ]);
-          console.log('Completed experiences meta:', meta);
-          console.log('Completed experiences docs:', docs);
           const mapped = docs.map(it => {
             const latest = pickLatestIso(meta[it.id]);
             const when = latest ? timeAgoEs(new Date(latest)) : undefined;

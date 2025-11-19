@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, Animated, PanResponder } from 'react-native';
+import { View, Text, Animated, PanResponder, Image } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
@@ -238,8 +238,8 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
           }}
         />
         {/* Floating action buttons (bottom-left and bottom-right) */}
-        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
-        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => onOpenSavedExperiences()} />
+        <FloatingButton side="left" source={require('../../../../assets/pixel-arts/littleButtons/save.png')} onPress={() => onOpenSavedExperiences()} />
+        <FloatingButton side="right" source={require('../../../../assets/pixel-arts/littleButtons/cofre.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
       </View>
     </Animated.View>
   );

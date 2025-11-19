@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
@@ -24,6 +23,19 @@ interface MainAppProps {
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+const experiencesIcons = {
+  active: require('../../assets/pixel-arts/nav/experiences-bold.png'),
+  inactive: require('../../assets/pixel-arts/nav/experiences.png'),
+};
+const petIcons = {
+  active: require('../../assets/pixel-arts/nav/paw-bold.png'),
+  inactive: require('../../assets/pixel-arts/nav/paw.png'),
+};
+const profileIcons = {
+  active: require('../../assets/pixel-arts/nav/perfil-bold.png'),
+  inactive: require('../../assets/pixel-arts/nav/perfil.png'),
+};
+
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
   const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
@@ -39,7 +51,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     setSelectedExperienceId(id);
     setDetailsBackScreen(backTo ?? currentScreen);
     setCurrentScreen('ExperienceDetails');
-  }, []);
+  }, [currentScreen]);
 
   const handleLogout = React.useCallback(async () => {
     try {
@@ -104,6 +116,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       </View>
 
       {/* Botón flotante de música - siempre visible */}
+      {currentScreen === 'Pet' && (
       <TouchableOpacity
         style={styles.musicButton}
         onPress={toggleMusic}
@@ -112,13 +125,13 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
         <Image
           source={
             isPlaying
-              ? require('../../assets/buttons/music.png')
-              : require('../../assets/buttons/music-off.png')
+              ? require('../../assets/pixel-arts/littleButtons/music.png')
+              : require('../../assets/pixel-arts/littleButtons/musicnt.png')
           }
           style={styles.musicButtonIcon}
         />
       </TouchableOpacity>
-
+      )}
       {/* Navegación personalizada */}
       {showBottomNav && (
         <View style={styles.navigationWrapper}>
@@ -130,11 +143,14 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
               style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
               onPress={() => setCurrentScreen('Experiences')}
             >
-              <Ionicons
-                name={currentScreen === 'Experiences' ? 'sparkles' : 'sparkles-outline'}
-                size={24}
-                color={currentScreen === 'Experiences' ? COLORS.primary : COLORS.greyText}
-              />
+              <Image
+                  source={
+                    currentScreen === 'Experiences'
+                      ? experiencesIcons.active
+                      : experiencesIcons.inactive
+                  }
+                  style={styles.navIcon}
+                />
               <Text
                 style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}
                 numberOfLines={1}
@@ -150,11 +166,10 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
               style={[styles.navButton, currentScreen === 'Pet' && styles.navButtonActive]}
               onPress={() => setCurrentScreen('Pet')}
             >
-              <Ionicons
-                name={currentScreen === 'Pet' ? 'paw' : 'paw-outline'}
-                size={24}
-                color={currentScreen === 'Pet' ? COLORS.primary : COLORS.greyText}
-              />
+              <Image
+                  source={currentScreen === 'Pet' ? petIcons.active : petIcons.inactive}
+                  style={styles.navIcon}
+                />
               <Text
                 style={[styles.navText, currentScreen === 'Pet' && styles.navTextActive]}
                 numberOfLines={1}
@@ -170,11 +185,14 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
               style={[styles.navButton, currentScreen === 'Profile' && styles.navButtonActive]}
               onPress={() => setCurrentScreen('Profile')}
             >
-              <Ionicons 
-                name={currentScreen === 'Profile' ? 'person' : 'person-outline'} 
-                size={24} 
-                color={currentScreen === 'Profile' ? '#007AFF' : '#999'} 
-              />
+              <Image
+                  source={
+                    currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences'
+                      ? profileIcons.active
+                      : profileIcons.inactive
+                  }
+                  style={styles.navIcon}
+                />
               <Text style={[styles.navText, currentScreen === 'Profile' && styles.navTextActive]}>
                 Perfil
               </Text>
@@ -294,6 +312,11 @@ const styles = StyleSheet.create({
   musicButtonIcon: {
     width: 64,
     height: 64,
+    resizeMode: 'contain',
+  },
+  navIcon: {
+    width: 35,
+    height: 35,
     resizeMode: 'contain',
   },
 });

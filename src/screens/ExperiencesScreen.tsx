@@ -272,24 +272,32 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
         </View>
 
         <View style={styles.floatingButton}>
-          <LittlePixelButton 
-            theme={useTheme()}
-            type="add"
+          <TouchableOpacity
             onPress={handleAddButton}
-          />
+            activeOpacity={0.8}
+          >
+            <Image
+              source={require('../../assets/pixel-arts/littleButtons/add.png')}
+              style={styles.floatingButtonIcon}
+            />
+          </TouchableOpacity>
         </View>
-
-        <TouchableOpacity 
-          style={styles.mapButton}
+        <View style={styles.floatingButtonRight}>
+        
+        <TouchableOpacity
           onPress={() => setShowMap(!showMap)}
           activeOpacity={0.8}
         >
-          <Ionicons 
-            name={showMap ? 'list' : 'map'} 
-            size={28} 
-            color={COLORS.primary} 
+          <Image
+            source={
+              showMap
+                ? require('../../assets/pixel-arts/littleButtons/map_icon.png')
+                : require('../../assets/pixel-arts/littleButtons/list_icon.png')
+            }
+            style={styles.floatingButtonIcon}
           />
         </TouchableOpacity>
+        </View>
 
         <CreateOptionMenu
           visible={showCreateMenu}
@@ -348,30 +356,38 @@ const styles = StyleSheet.create({
     zIndex: 0,
     pointerEvents: 'none',
   },
-  floatingButton: {
-    position: 'absolute',
-    bottom: SPACING.md,
-    left: SPACING.md,
-    zIndex: 10,
-  },
-  mapButton: {
-    position: 'absolute',
-    bottom: SPACING.md,
-    right: SPACING.md,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: COLORS.mainBackground,
+  loadingContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 3,
-    borderColor: '#8b5a2b',
-    shadowColor: '#3b2412',
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+  },
+  loadingText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+    marginTop: SPACING.sm,
+  },
+  loadingGif: {
+    width: 70,
+    height: 70,
+    resizeMode: 'contain',
+  },
+  floatingButton: {
+    position: 'absolute',
+    bottom: 24,
+    left: 24,
     zIndex: 10,
+  },
+  floatingButtonRight: {
+    position: 'absolute',
+    bottom: 24,
+    right: 24,
+    zIndex: 10,
+  },
+  floatingButtonIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
   },
   mapContainer: {
     flex: 1,
@@ -391,21 +407,5 @@ const styles = StyleSheet.create({
   map: {
     width: '100%',
     height: '100%',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-    marginTop: SPACING.sm,
-  },
-  loadingGif: {
-    width: 70,
-    height: 70,
-    resizeMode: 'contain',
   },
 });
