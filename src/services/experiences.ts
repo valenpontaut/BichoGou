@@ -566,7 +566,7 @@ export const completeExperienceWithCode = async (
       console.warn('[completeExperienceWithCode] failed to apply experience effects to pet (non-fatal)', e);
       const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
       const newHappiness = Math.min(100, currentHappiness + 5);
-      updatedPet = { ...petData, happiness: newHappiness, updatedAt: nowIso };
+      updatedPet = { ...petData, happiness: newHappiness,  xp: newUserXp,  updatedAt: nowIso };
       
       try {
         const petToWrite = { ...updatedPet } as any;
