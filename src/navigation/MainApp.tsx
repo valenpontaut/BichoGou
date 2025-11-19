@@ -182,7 +182,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             </TouchableOpacity>
 
             <TouchableOpacity 
-              style={[styles.navButton, currentScreen === 'Profile' && styles.navButtonActive]}
+              style={[styles.navButton, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences') && styles.navButtonActive]}
               onPress={() => setCurrentScreen('Profile')}
             >
               <Image
@@ -193,7 +193,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
                   }
                   style={styles.navIcon}
                 />
-              <Text style={[styles.navText, currentScreen === 'Profile' && styles.navTextActive]}>
+              <Text style={[styles.navText, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences') && styles.navTextActive]}>
                 Perfil
               </Text>
             </TouchableOpacity>
