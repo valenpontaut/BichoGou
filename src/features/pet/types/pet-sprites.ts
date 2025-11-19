@@ -74,11 +74,11 @@ export const spriteData: Record<'bear' | 'fox' | 'frog', Record<PetMood, SpriteC
     },
     sad: {
       sheet: require('../../../../assets/osito/sad.png'),
-      frames: 21,
+      frames: 13,
       frameRate: 6,
       frameWidth: 32,
       frameHeight: 32,
-      cols: 21,
+      cols: 13,
       rows: 1,
       scale: 8,
       loop: true,
