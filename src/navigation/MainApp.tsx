@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions } from 'react-native';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { CompletedExperiencesScreen } from '../screens/CompletedExperiencesScreen';
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
@@ -14,7 +15,7 @@ import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 import { useMusic } from '../contexts/MusicContext';
 import { Image } from 'react-native';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile' | 'SavedExperiences';
+export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile' | 'SavedExperiences' | 'CompletedExperiences';
 
 interface MainAppProps {
   onLogout?: () => void;
@@ -92,12 +93,20 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onOpenExperience={openExperienceDetail}
             onSeeAllSaved={() => setCurrentScreen('SavedExperiences')}
             onOpenAchievements={() => setCurrentScreen('Achievements')}
+            onSeeAllCompleted={() => setCurrentScreen('CompletedExperiences')}
           />
         )
       case 'SavedExperiences':
         return (
           <SavedExperiencesScreen
             onOpenExperience={(id) => openExperienceDetail(id, 'SavedExperiences')}
+            onOpenExperiencesCatalog={openExperiencesCatalog}
+          />
+        );
+      case 'CompletedExperiences':
+        return (
+          <CompletedExperiencesScreen 
+            onOpenExperience={(id) => openExperienceDetail(id, 'CompletedExperiences')}
             onOpenExperiencesCatalog={openExperiencesCatalog}
           />
         );
@@ -182,18 +191,18 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             </TouchableOpacity>
 
             <TouchableOpacity 
-              style={[styles.navButton, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences') && styles.navButtonActive]}
+              style={[styles.navButton, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences') && styles.navButtonActive]}
               onPress={() => setCurrentScreen('Profile')}
             >
               <Image
                   source={
-                    currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences'
+                    currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences'
                       ? profileIcons.active
                       : profileIcons.inactive
                   }
                   style={styles.navIcon}
                 />
-              <Text style={[styles.navText, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences') && styles.navTextActive]}>
+              <Text style={[styles.navText, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences') && styles.navTextActive]}>
                 Perfil
               </Text>
             </TouchableOpacity>

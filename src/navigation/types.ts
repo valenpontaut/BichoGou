@@ -5,4 +5,5 @@ export type RootStackParamList = {
   Experiences: undefined;
   ExperienceDetails: { id: string };
   SavedExperiencesScreen: undefined;
+  CompletedExperiences: undefined;
 };

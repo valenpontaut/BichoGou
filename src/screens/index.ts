@@ -1,4 +1,5 @@
 export { ProfileScreen } from './ProfileScreen';
+export { CompletedExperiencesScreen } from './CompletedExperiencesScreen';
 export { PetScreen } from './PetScreen';
 export { LoginScreen } from './LoginScreen';
 export { ExperiencesScreen } from './ExperiencesScreen';
