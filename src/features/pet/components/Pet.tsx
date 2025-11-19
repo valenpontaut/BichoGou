@@ -13,9 +13,9 @@ import { usePetState } from '../hooks/usePetState';
 import { PetState, INITIAL_STATE } from '../types/pet.types';
 import XPBubble, { XPBubbleHandle } from './XpBubble';
 import ChestModal from './ChestModal';
-// dentro del componente Pet:
 import { Image } from 'expo-image';
 import AchievementsPanel from '../../achievements/AchievementPanel';
+import { ShopModal } from '../../shop/ShopModal';
 export type PetType = 'bear' | 'fox' | 'frog';
 
 type PetProps = {
@@ -30,8 +30,8 @@ const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
   const { pet } = usePet();
   const xpBubbleRef = useRef<XPBubbleHandle | null>(null);
-    // Modal de cofre (estado local)
   const [chestOpen, setChestOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
 
   // Determine the visual type to show (prop fallback to context)
   const petType = pet?.type ?? (type as PetType);
@@ -271,20 +271,19 @@ export const Pet = ({ type = 'bear', onOpenAchievements }: PetProps) => {
           <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.levelSubText}>XP: {displayXp}</Text>
         </View>
-{/*        <FloatingButton side="left" source={require('../../../../assets/buttons/medal.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
-        <FloatingButton side="right" source={require('../../../../assets/buttons/bookmark.png')} onPress={() => { /* right FAB action */}
-{/* Cofre flotante (reemplaza los floating buttons) */}
       <Pressable onPress={handleOpenChest} style={styles.chestButtonWrapper}>
         <Image source={require('../../../../assets/buttons/cofre-button.png')} style={styles.chestButtonImage} />
       </Pressable>
-
-      {/* Usar ChestModal separado */}
       <ChestModal
         visible={chestOpen}
         onClose={handleCloseChest}
         AchievementsComponent={AchievementsPanel}
         backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
       />
+      <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
+        <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
+      </Pressable>
+      <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} />
       </View>
     </Animated.View>
   );
