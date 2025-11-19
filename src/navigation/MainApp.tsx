@@ -8,7 +8,6 @@ import { MapScreen } from '../screens/MapScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
-import { getCurrentUser } from '../services/user';
 
 import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
@@ -32,10 +31,9 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
   React.useEffect(() => {
     const loadUserName = async () => {
       try {
-        const user = await getCurrentUser();
-        if (user?.name) {
-          const firstName = user.name.split(' ')[0];
-          setUserName(firstName);
+        if (auth.currentUser) {
+          const firstName = auth.currentUser.displayName?.split(' ')[0];
+          setUserName(firstName || 'Usuario');
         }
       } catch (error) {
         console.error('Error loading user name:', error);

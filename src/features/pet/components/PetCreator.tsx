@@ -96,7 +96,9 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
 
       {/* 2. CAMPO DE NOMBRE */}
       <Text style={styles.label}>2. Dale un Nombre:</Text>
-      <PixelFrame theme={selectedAppearance as ThemeType}>
+      <PixelFrame 
+        theme={selectedAppearance as ThemeType} 
+        background={true}>
         <TextInput
           style={styles.input}
           placeholder="Ej: Bicho, Chispa, Osito"
