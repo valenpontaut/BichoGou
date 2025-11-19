@@ -194,32 +194,46 @@ export const addExperience = async (experience: ExperienceCore & ExperienceDetai
   } as Experience);
 
   // Grant publish achievement tier 1 to the experience owner (first publish)
-  // Grant 120 XP for the first publish achievement.
+  // Grant 120 XP only for the first publish achievement.
   try {
     const ownerId = experience.userId;
     if (ownerId) {
       const userRef = doc(db, 'users', ownerId);
       try {
         const userSnap = await getDoc(userRef);
-        const currentXp = userSnap.exists() 
-          ? (typeof (userSnap.data() as any).xp === 'number' 
-            ? (userSnap.data() as any).xp 
-            : 0)
-          : 0;
-        const xpAward = 120; // XP for publish-1 achievement
-        const newXp = currentXp + xpAward;
+        const userData: any = userSnap.exists() ? userSnap.data() : {};
+        const currentAchievements: string[] = Array.isArray(userData.achievements) 
+          ? userData.achievements 
+          : [];
+        
+        // Only award XP if this is the first time getting publish-1
+        const alreadyHasPublish1 = currentAchievements.includes('publish-1');
+        
+        if (!alreadyHasPublish1) {
+          // User is getting publish-1 for the first time, award 120 XP
+          const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
+          const xpAward = 120; // XP for publish-1 achievement
+          const newXp = currentXp + xpAward;
 
-        if (!userSnap.exists()) {
-          await setDoc(userRef, { achievements: ['publish-1'], xp: newXp }, { merge: true });
-          console.log('[addExperience] created user doc and set achievements with publish-1 (+120 XP) for', ownerId);
-        } else {
-          const userData: any = userSnap.data();
-          if (!Array.isArray(userData.achievements)) {
-            await updateDoc(userRef, { achievements: ['publish-1'], xp: newXp });
-            console.log('[addExperience] initialized achievements field with publish-1 (+120 XP) for', ownerId);
+          if (!userSnap.exists()) {
+            await setDoc(userRef, { achievements: ['publish-1'], xp: newXp }, { merge: true });
+            console.log('[addExperience] created user doc and set achievements with publish-1 (+120 XP) for', ownerId);
           } else {
-            await updateDoc(userRef, { achievements: arrayUnion('publish-1'), xp: newXp });
-            console.log('[addExperience] granted publish-1 achievement (arrayUnion) and +120 XP to', ownerId);
+            if (!Array.isArray(userData.achievements)) {
+              // Field missing or wrong type: set it explicitly
+              await updateDoc(userRef, { achievements: ['publish-1'], xp: newXp });
+              console.log('[addExperience] initialized achievements field with publish-1 (+120 XP) for', ownerId);
+            } else {
+              // Normal case: add id idempotently
+              await updateDoc(userRef, { achievements: arrayUnion('publish-1'), xp: newXp });
+              console.log('[addExperience] granted publish-1 achievement (arrayUnion) and +120 XP to', ownerId);
+            }
+          }
+        } else {
+          // Already has publish-1, just add the achievement array if it doesn't exist
+          if (!Array.isArray(userData.achievements)) {
+            await updateDoc(userRef, { achievements: ['publish-1'] });
+            console.log('[addExperience] ensured achievements field exists for', ownerId);
           }
         }
       } catch (e) {
@@ -420,6 +434,11 @@ export type CompletionResult = {
   updatedPet?: any | null;
 };
 
+/*
+ - Completa experiencia con codigo -> puede implicar + XP 
+ - Completa logro si se consiguio -> puede implicar + XP 
+ - Updatea la mascota con nuevo Xp 
+*/ 
 export const completeExperienceWithCode = async (
   userId: string,
   experienceId: string,
@@ -460,85 +479,107 @@ export const completeExperienceWithCode = async (
   const computeLevelFromXp = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
   const newLevel = computeLevelFromXp(newUserXp);
 
-  // Prepare pet update if present: apply decay + category effects
-  let updatedPet: any | null = null;
-  const petData: any = userData.pet ?? null;
-  if (petData) {
-    try {
-      const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
-      const { updatedPet: petAfter } = applyExperienceEffectsToPet(petData, categoriesList, new Date().toISOString());
-      petAfter.xp = newUserXp;
-      updatedPet = petAfter;
-    } catch (e) {
-      console.warn('[completeExperienceWithCode] failed to apply experience effects to pet, falling back to small happiness bump', e);
-      const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
-      const newHappiness = Math.min(100, currentHappiness + 5);
-      updatedPet = { ...petData, happiness: newHappiness, xp: newUserXp, updatedAt: new Date().toISOString() };
-    }
-  }
-
-  // Persist user's completedExperiences, xp and pet updates.
-  // Store an object with id and timestamp inside completedExperiences so we keep id + time together.
-  const nowIso = new Date().toISOString();
   // Preserve the experience categories at the moment of completion so we can
   // query/display them later without fetching the original experience.
   const categoriesList: string[] = Array.isArray(data.categories) ? data.categories : [];
+  const nowIso = new Date().toISOString();
   const completedEntry = { id: experienceId, at: nowIso, categories: categoriesList };
+  
+  // STEP 1: Persist experience completion and initial XP (without pet yet)
+  try {
+    const patch: Record<string, any> = {
+      completedExperiences: arrayUnion(completedEntry),
+      xp: newUserXp,
+    };
+    await updateDoc(userRef, patch);
+  } catch (e) {
     try {
-      // Persist completedExperiences and root xp. Do not duplicate xp inside pet (avoid redundancy).
-      const patch: Record<string, any> = {
-        completedExperiences: arrayUnion(completedEntry),
+      const base: any = {
+        completedExperiences: [completedEntry],
         xp: newUserXp,
       };
-      if (updatedPet) {
-        // Write back only the pet object but favor the canonical `stats` shape.
-        // Avoid writing nested xp inside pet to prevent duplicate XP fields.
-        const petToWrite = { ...(userData.pet ?? {}), ...(updatedPet as any) } as any;
-        if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
-        // Ensure we persist the derived level based on total user XP
-        try { petToWrite.level = typeof newLevel === 'number' ? newLevel : petToWrite.level; } catch (e) {}
-        patch['pet'] = petToWrite;
-      }
-      await updateDoc(userRef, patch);
-    } catch (e) {
-      try {
-        const base: any = {
-          completedExperiences: [completedEntry],
-          xp: newUserXp,
-        };
-        if (updatedPet) {
-          const petToWrite = { ...(userData.pet ?? {}), ...(updatedPet as any) } as any;
-          if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
-          try { petToWrite.level = typeof newLevel === 'number' ? newLevel : petToWrite.level; } catch (e) {}
-          base.pet = petToWrite;
-        }
-        await setDoc(userRef, base, { merge: true });
-      } catch (err) {
-        console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
-        throw err;
-      }
+      await setDoc(userRef, base, { merge: true });
+    } catch (err) {
+      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
+      throw err;
     }
+  }
 
   // Also add the user id to the experience's completedBy array (optional helpful trace)
   try {
     await updateDoc(expRef, { completedBy: arrayUnion(userId) });
   } catch (e) {
-    // If experience update fails for some reason, continue - the main truth is in users/{uid}
     console.warn('[completeExperienceWithCode] failed to update experience.completedBy (non-fatal)', e);
   }
-  // Check and unlock achievements based on completed experiences
+
+  // STEP 2: Check and unlock achievements based on completed experiences
+  let achievementXpGained = 0;
+  let unlockedAchievements: string[] = [];
   try {
-    const achievementXpGained = await checkAndUnlockAchievements(userId).catch(e => {
+    const result = await checkAndUnlockAchievements(userId, true).catch(e => {
       console.warn('[completeExperienceWithCode] achievement check failed (non-fatal)', e);
-      return 0;
+      return undefined;
     });
-    if (typeof achievementXpGained === 'number' && achievementXpGained > 0) {
-      newUserXp = achievementXpGained;
+    
+    if (result && typeof result === 'object') {
+      achievementXpGained = result.totalXpGained ?? 0;
+      unlockedAchievements = result.newAchievements ?? [];
+      
+      // If there are new achievements, update XP and achievements in DB
+      if (achievementXpGained > 0) {
+        newUserXp += achievementXpGained;        
+        try {
+          await updateDoc(userRef, {
+            achievements: unlockedAchievements,
+            xp: newUserXp
+          });
+        } catch (e) {
+          console.warn('[completeExperienceWithCode] failed to update achievements after unlock (non-fatal)', e);
+        }
+      }
     }
   } catch (e) {
     console.warn('[completeExperienceWithCode] failed to check achievements (non-fatal)', e);
   }
-  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, newUserXp });
+
+  // STEP 3: Prepare and persist pet update if present (after XP is finalized)
+  console.log('[completeExperienceWithCode] Step 3: updating pet with final XP');
+  
+  // Recalculate level with final XP (may have increased from achievements in Step 2)
+  const finalLevel = computeLevelFromXp(newUserXp);
+  
+  let updatedPet: any | null = null;
+  const petData: any = userData.pet ?? null;
+  if (petData) {
+    try {
+      const { updatedPet: petAfter } = applyExperienceEffectsToPet(petData, categoriesList, nowIso);
+      updatedPet = petAfter;
+      
+      // Write pet with final XP value and recalculated level
+      const petToWrite = { ...updatedPet } as any;
+      if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
+      petToWrite.level = typeof finalLevel === 'number' ? finalLevel : petToWrite.level;
+      
+      await updateDoc(userRef, { pet: petToWrite });
+      console.log('[completeExperienceWithCode] successfully updated pet', { finalLevel, totalXp: newUserXp });
+    } catch (e) {
+      console.warn('[completeExperienceWithCode] failed to apply experience effects to pet (non-fatal)', e);
+      const currentHappiness = typeof petData.happiness === 'number' ? petData.happiness : 0;
+      const newHappiness = Math.min(100, currentHappiness + 5);
+      updatedPet = { ...petData, happiness: newHappiness, updatedAt: nowIso };
+      
+      try {
+        const petToWrite = { ...updatedPet } as any;
+        if (typeof petToWrite.xp !== 'undefined') delete petToWrite.xp;
+        petToWrite.level = typeof finalLevel === 'number' ? finalLevel : petToWrite.level;
+        await updateDoc(userRef, { pet: petToWrite });
+      } catch (err) {
+        console.warn('[completeExperienceWithCode] failed to persist fallback pet update (non-fatal)', err);
+      }
+    }
+  }
+
+  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, achievementXpGained, totalXp: newUserXp });
   return { success: true, awardedXp, newUserXp, updatedPet };
 };
 
@@ -547,8 +588,11 @@ export const completeExperienceWithCode = async (
  * Verifies 'do exp' achievements by checking if user has enough completed
  * experiences in each category to unlock each achievement medal.
  * When an achievement is unlocked, adds its XP to the user's total XP.
+ * 
+ * @param userId - User ID to check achievements for
+ * @returns Object with newAchievements array and totalXpGained number
  */
-export const checkAndUnlockAchievements = async (userId: string): Promise<number | void> => {
+export const checkAndUnlockAchievements = async (userId: string, skipPersist: boolean = false): Promise<{ newAchievements: string[]; totalXpGained: number } | void> => {
   try {
     // Import spriteData with achievements data
     const { spriteData } = await import('../features/achievements/achievement');
@@ -557,7 +601,6 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<number
     const userSnap = await getDoc(userRef);
     
     if (!userSnap.exists()) {
-      console.warn('[checkAndUnlockAchievements] user not found', userId);
       return;
     }
     
@@ -574,9 +617,8 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<number
       ? userData.achievements
       : [];
     
-    if (!Array.isArray(userData.achievements)) {
+    if (!Array.isArray(userData.achievements) && !skipPersist) {
       await updateDoc(userRef, { achievements: [] });
-      console.log('[checkAndUnlockAchievements] created achievements field for', userId);
     }
     
     const newAchievements = [...currentAchievements];
@@ -599,10 +641,16 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<number
       // Check each achievement in this category
       achievementsInCategory.forEach((achievement: any, index: number) => {
         const achievementId = `doexp-${category}-${index}`;
+        
+        // Skip if user already has this achievement
+        if (currentAchievements.includes(achievementId)) {
+          return;
+        }
+        
         const requiredQuantity = achievement.quantity;
         
         // If user has enough experiences and hasn't unlocked this yet
-        if (countInCategory >= requiredQuantity && !newAchievements.includes(achievementId)) {
+        if (countInCategory >= requiredQuantity) {
           newAchievements.push(achievementId);
           hasChanges = true;
           const achievementXp = typeof achievement.xp === 'number' ? achievement.xp : 0;
@@ -612,8 +660,8 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<number
       });
     }
     
-    // Persist if there are changes
-    if (hasChanges) {
+    // Only persist if there are changes AND not being called from completeExperienceWithCode (skipPersist=false)
+    if (hasChanges && !skipPersist) {
       const currentUserXp = typeof userData.xp === 'number' ? userData.xp : 0;
       const newUserXp = currentUserXp + totalXpGained;
       await updateDoc(userRef, { 
@@ -621,8 +669,9 @@ export const checkAndUnlockAchievements = async (userId: string): Promise<number
         xp: newUserXp 
       });
       console.log('[checkAndUnlockAchievements] updated achievements and xp for', userId, { totalXpGained, newUserXp });
-      return totalXpGained;
     }
+      
+    return { newAchievements, totalXpGained };
   } catch (e) {
     console.error('[checkAndUnlockAchievements] error', e);
   }
