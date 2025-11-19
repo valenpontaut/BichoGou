@@ -8,3 +8,4 @@ export { ExperiencesList } from './ExperiencesList';
 export { LittlePixelButton } from './LittlePixelButton';
 export { CreateOptionMenu } from './CreateOptionMenu';
 export { PixelButton } from './PixelButton';
+export { CategoriesSelection } from './CategoriesSelection';

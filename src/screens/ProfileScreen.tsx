@@ -12,7 +12,7 @@ import {
 import { auth } from '../lib/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import { Settings } from './SettingsScreen';
-import { COLORS, FONT_FAMILY } from '../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
@@ -198,6 +198,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
+
+  const theme = useTheme();
 
   return (
     <View style={styles.container}>

@@ -40,6 +40,22 @@ const profileIcons = {
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
   const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+  const [userName, setUserName] = React.useState<string>('Usuario');
+
+  React.useEffect(() => {
+    const loadUserName = async () => {
+      try {
+        if (auth.currentUser) {
+          const firstName = auth.currentUser.displayName?.split(' ')[0];
+          setUserName(firstName || 'Usuario');
+        }
+      } catch (error) {
+        console.error('Error loading user name:', error);
+      }
+    };
+    
+    loadUserName();
+  }, []);
   const { isPlaying, toggleMusic } = useMusic();
 
   const openExperiencesCatalog = React.useCallback(() => {
@@ -88,6 +104,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
       case 'Profile':
         return (
           <ProfileScreen
+            username={userName}
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}
