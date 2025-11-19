@@ -417,6 +417,21 @@ const styles = StyleSheet.create({
     minHeight: 140,
     maxHeight: 360,
   },
+  savedButton: {
+    position: 'absolute',
+    top: 80,
+    left: SPACING.md * 3,
+    padding: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    zIndex: 10,
+  },
+  savedButtonIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
 });
 
 export default styles;

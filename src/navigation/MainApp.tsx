@@ -324,8 +324,8 @@ const styles = StyleSheet.create({
   },
   musicButton: {
     position: 'absolute',
-    top: SCREEN_HEIGHT * 0.25, // Al inicio de la segunda franja (25% de la altura de la pantalla)
-    right: SPACING.md,
+    top: 128, // Al inicio de la segunda franja (25% de la altura de la pantalla)
+    left: SPACING.md,
     padding: 0,
     alignItems: 'center',
     justifyContent: 'center',

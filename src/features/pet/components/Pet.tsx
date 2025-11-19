@@ -1,6 +1,6 @@
 // src/features/pet/components/Pet.tsx
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, Animated, PanResponder, Pressable, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Animated, PanResponder, Pressable, Image } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
@@ -13,7 +13,6 @@ import { usePetState } from '../hooks/usePetState';
 import { PetState, INITIAL_STATE } from '../types/pet.types';
 import XPBubble, { XPBubbleHandle } from './XpBubble';
 import ChestModal from './ChestModal';
-import { Image } from 'expo-image';
 import AchievementsPanel from '../../achievements/AchievementPanel';
 import { ShopModal } from '../../shop/ShopModal';
 export type PetType = 'bear' | 'fox' | 'frog';
@@ -28,7 +27,7 @@ type PetProps = {
 // editable copy of the pet state without persisting to Firestore.
 const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
 
-export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences = () => {} }: PetProps) => {
+export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences = () => { } }: PetProps) => {
   const { pet } = usePet();
   const xpBubbleRef = useRef<XPBubbleHandle | null>(null);
   const [chestOpen, setChestOpen] = useState(false);
@@ -78,10 +77,10 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
   const displayName = pet?.name ?? 'BichoGou';
   const displayXp = typeof pet?.xp === 'number' ? pet.xp : 0;
   const XP_PER_LEVEL = 20; // ahora 20 XP por nivel para pruebas
-  
+
   // Calcular nivel dinámicamente desde XP (no depender del campo level)
   const displayLevel = Math.floor(displayXp / XP_PER_LEVEL) + 1;
-  
+
   const xpIntoLevel = displayXp % XP_PER_LEVEL;
   const xpToNext = XP_PER_LEVEL - xpIntoLevel;
 
@@ -181,10 +180,10 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
       },
     })
   ).current
-  
-  
-    // Handlers para el cofre/modal
-  const handleOpenChest = () => { setChestOpen(true); try { Haptics.selectionAsync(); } catch {} };
+
+
+  // Handlers para el cofre/modal
+  const handleOpenChest = () => { setChestOpen(true); try { Haptics.selectionAsync(); } catch { } };
   const handleCloseChest = () => setChestOpen(false);
 
   const handleOpenAchievements = () => {
@@ -206,9 +205,9 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
       <View style={styles.container}>
         {/* Needs on the left, level badge on the right */}
         <View style={styles.topRowNeedsLevel}>
-          <LevelBadge 
-            level={displayLevel} 
-            onPress={() => xpBubbleRef.current?.show()} 
+          <LevelBadge
+            level={displayLevel}
+            onPress={() => xpBubbleRef.current?.show()}
           />
 
           <XPBubble
@@ -271,26 +270,35 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
           }}
         />
         {/* Floating action buttons (bottom-left and bottom-right) */}
-        <FloatingButton side="left" source={require('../../../../assets/pixel-arts/littleButtons/save.png')} onPress={() => onOpenSavedExperiences()} />
-        <FloatingButton side="right" source={require('../../../../assets/pixel-arts/littleButtons/cofre.png')} onPress={() => { if (typeof onOpenAchievements === 'function') { onOpenAchievements(); } }} />
+        <TouchableOpacity
+          style={styles.savedButton}
+          onPress={() => onOpenSavedExperiences()}
+          activeOpacity={0.75}
+        >
+          <Image
+            source={require('../../../../assets/pixel-arts/littleButtons/save.png')}
+            style={styles.savedButtonIcon}
+          />
+        </TouchableOpacity>
+
         {/* Pet info (name, xp, level) - positioned at bottom between buttons */}
         <View style={styles.petInfoBottom}>
           <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.levelSubText}>XP: {displayXp}</Text>
         </View>
-      <Pressable onPress={handleOpenChest} style={styles.chestButtonWrapper}>
-        <Image source={require('../../../../assets/buttons/cofre-button.png')} style={styles.chestButtonImage} />
-      </Pressable>
-      <ChestModal
-        visible={chestOpen}
-        onClose={handleCloseChest}
-        AchievementsComponent={AchievementsPanel}
-        backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
-      />
-      <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
-        <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
-      </Pressable>
-      <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} />
+        <Pressable onPress={handleOpenChest} style={styles.chestButtonWrapper}>
+          <Image source={require('../../../../assets/buttons/cofre-button.png')} style={styles.chestButtonImage} />
+        </Pressable>
+        <ChestModal
+          visible={chestOpen}
+          onClose={handleCloseChest}
+          AchievementsComponent={AchievementsPanel}
+          backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
+        />
+        <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
+          <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
+        </Pressable>
+        <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} />
       </View>
     </Animated.View>
   );
