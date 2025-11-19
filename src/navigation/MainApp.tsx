@@ -5,6 +5,7 @@ import { CompletedExperiencesScreen } from '../screens/CompletedExperiencesScree
 import { PetScreen } from '../screens/PetScreen';
 import { ExperiencesScreen } from '../screens/ExperiencesScreen';
 import { MapScreen } from '../screens/MapScreen';
+import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { SavedExperiencesScreen } from '../screens/SavedExperiencesScreen';
 import { signOut } from 'firebase/auth';
@@ -124,6 +125,8 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onOpenExperiencesCatalog={openExperiencesCatalog}
           />
         );
+      case 'Achievements':
+        return <AchievementsScreen />;
       default:
         return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
     }
