@@ -1,31 +1,27 @@
+import { onAuthStateChanged } from 'firebase/auth';
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, Image, ActivityIndicator } from 'react-native';
-import GridBackground from '../shared/components/gridBackgraound';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
-import { spriteData } from '../features/achievements/achievement';
-import { auth, db, doc, getDoc, onAuthStateChanged } from '../lib/firebase';
+import { View, Text, StyleSheet, FlatList, RefreshControl, Image, ActivityIndicator, ScrollView } from 'react-native';
+import { spriteData } from './achievement';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { auth, db, doc, getDoc } from '../../lib/firebase';
 
-const imgGastroBronce = require('../../assets/achievements/gastro-bronce.png');
-const imgEntreBronce = require('../../assets/achievements/entre-bronce.png');
-const imgEntreBronce2 = require('../../assets/achievements/entre-bronce2.png');
-const imgSocialBronce = require('../../assets/achievements/social-bronce.png');
-const imgDeporteGold = require('../../assets/achievements/depo-gold.png');
-const imgNaturalezaBronce = require('../../assets/achievements/naturaleza-bronce.png');
-const defaultImage = require('../../assets/achievements/entre-bronce2.png');
+const imgGastroBronce = require('../../../assets/achievements/gastro-bronce.png');
+const imgEntreBronce = require('../../../assets/achievements/entre-bronce.png');
+const imgEntreBronce2 = require('../../../assets/achievements/entre-bronce2.png');
+const imgSocialBronce = require('../../../assets/achievements/social-bronce.png');
+const imgDeporteGold = require('../../../assets/achievements/depo-gold.png');
+const imgNaturalezaBronce = require('../../../assets/achievements/naturaleza-bronce.png');
+const defaultImage = require('../../../assets/achievements/entre-bronce2.png');
 
-
-// Simplified image mapping: prefer category when provided, fallback to heuristics
 const mapImage = (imgPath?: string, category?: string) => {
   if (category) {
     const c = category.toLowerCase();
-    if (c.includes('gastronom')) return imgGastroBronce; // matches Gastronomía / Gastronomia
+    if (c.includes('gastronom')) return imgGastroBronce;
     if (c.includes('entretenim') || c.includes('entre')) return imgEntreBronce;
     if (c.includes('social')) return imgEntreBronce2;
     if (c.includes('deport')) return imgDeporteGold;
     if (c.includes('naturaleza')) return imgNaturalezaBronce;
   }
-
-  // Fallback: keep existing heuristics based on image path/name
   if (!imgPath) return defaultImage;
   const p = imgPath.toLowerCase();
   if (p.includes('critico') || p.includes('critico-copado')) return imgSocialBronce;
@@ -41,12 +37,15 @@ type CardItem = {
   unlocked: boolean;
 };
 
-export const AchievementsScreen: React.FC = () => {
+type Props = {
+  compact?: boolean; // si true reduce paddings/top para modal
+};
+
+const AchievementsPanel: React.FC<Props> = ({ compact = true }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
 
-  // Fetch user achievements on mount
   useEffect(() => {
     let mounted = true;
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
@@ -57,20 +56,17 @@ export const AchievementsScreen: React.FC = () => {
         }
         return;
       }
-
       try {
         const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
         if (mounted) {
           const userData: any = userSnap.exists() ? userSnap.data() : {};
-          const achievements: string[] = Array.isArray(userData.achievements)
-            ? userData.achievements
-            : [];
+          const achievements: string[] = Array.isArray(userData.achievements) ? userData.achievements : [];
           setUnlockedAchievements(achievements);
           setLoading(false);
         }
       } catch (e) {
-        console.error('[AchievementsScreen] error fetching user achievements', e);
+        console.error('[AchievementsPanel] error fetching user achievements', e);
         if (mounted) {
           setUnlockedAchievements([]);
           setLoading(false);
@@ -88,16 +84,15 @@ export const AchievementsScreen: React.FC = () => {
     const out: CardItem[] = [];
 
     // do exp - categories
-    const doExp = spriteData['do exp'];
+    const doExp = (spriteData as any)['do exp'] as any;
     Object.keys(doExp).forEach((category) => {
       const arr = (doExp as any)[category] as any[];
-      arr.forEach((a, i) => {
+      arr.forEach((a: any, i: number) => {
         const id = `doexp-${category}-${i}`;
         out.push({
           id,
           title: a.name,
           description: `${category} · x${a.quantity} · ${a.xp} XP`,
-          // Prefer category-based mapping for clarity
           imageUri: mapImage(a.image, category),
           unlocked: unlockedAchievements.includes(id),
         });
@@ -105,7 +100,7 @@ export const AchievementsScreen: React.FC = () => {
     });
 
     // review achievements
-    const reviews = spriteData['review'] as any;
+    const reviews = (spriteData as any)['review'] as any;
     Object.keys(reviews).forEach((tier) => {
       const a = (reviews as any)[tier];
       const id = `review-${tier}`;
@@ -119,7 +114,7 @@ export const AchievementsScreen: React.FC = () => {
     });
 
     // publish achievements
-    const publishes = spriteData['publish exp'] as any;
+    const publishes = (spriteData as any)['publish exp'] as any;
     Object.keys(publishes).forEach((tier) => {
       const a = (publishes as any)[tier];
       const id = `publish-${tier}`;
@@ -144,47 +139,37 @@ export const AchievementsScreen: React.FC = () => {
         const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
         const userData: any = userSnap.exists() ? userSnap.data() : {};
-        const achievements: string[] = Array.isArray(userData.achievements)
-          ? userData.achievements
-          : [];
+        const achievements: string[] = Array.isArray(userData.achievements) ? userData.achievements : [];
         setUnlockedAchievements(achievements);
       } catch (e) {
-        console.error('[AchievementsScreen] refresh failed', e);
+        console.error('[AchievementsPanel] refresh failed', e);
       }
-    } 
+    }
     setRefreshing(false);
   };
 
   const renderAchievementCard = ({ item }: { item: CardItem }) => {
     const opacity = item.unlocked ? 1 : 0.4;
-    
+
     return (
-      <View style={[styles.card, { opacity }]}>
-        <View style={styles.cardContainer}>
-          {/* Imagen a la izquierda */}
-          <View style={styles.imageContainer}>
+      <View style={[localStyles.card, { opacity }]}>
+        <View style={localStyles.cardContainer}>
+          <View style={localStyles.imageContainer}>
             {item.imageUri ? (
-              <Image
-                source={item.imageUri}
-                style={styles.image}
-                resizeMode="contain"
-              />
+              <Image source={item.imageUri} style={localStyles.image} resizeMode="contain" />
             ) : (
-              <View style={styles.placeholderImage} />
+              <View style={localStyles.placeholderImage} />
             )}
           </View>
 
-          {/* Contenido a la derecha */}
-          <View style={styles.content}>
-            <Text style={styles.title} numberOfLines={2}>
+          <View style={localStyles.content}>
+            <Text style={localStyles.title} numberOfLines={2}>
               {item.title}
             </Text>
-            <Text style={styles.description} numberOfLines={2}>
+            <Text style={localStyles.description} numberOfLines={2}>
               {item.description}
             </Text>
-            {!item.unlocked && (
-              <Text style={styles.lockedLabel}>No desbloqueado</Text>
-            )}
+            {!item.unlocked && <Text style={localStyles.lockedLabel}>No desbloqueado</Text>}
           </View>
         </View>
       </View>
@@ -192,64 +177,35 @@ export const AchievementsScreen: React.FC = () => {
   };
 
   const renderEmptyComponent = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>No hay achievements aún</Text>
+    <View style={localStyles.emptyContainer}>
+      <Text style={localStyles.emptyText}>No hay achievements aún</Text>
     </View>
   );
 
   if (loading) {
     return (
-      <GridBackground>
-        <View style={styles.container}>
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
-          </View>
-        </View>
-      </GridBackground>
+      <View style={[localStyles.loadingContainer, compact ? { paddingVertical: 20 } : {}]}>
+        <ActivityIndicator size="small" color={COLORS.primary} />
+      </View>
     );
   }
 
   return (
-    <GridBackground>
-      <View style={styles.container}>
-        <View style={styles.header} />
-        <FlatList
-          data={items}
-          renderItem={renderAchievementCard}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
-          ListEmptyComponent={renderEmptyComponent}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={handleRefresh}
-              tintColor={COLORS.primary}
-            />
-          }
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
-    </GridBackground>
+    <View style={compact ? { paddingVertical: SPACING.sm } : { flex: 1 }}>
+      <FlatList
+        data={items}
+        renderItem={renderAchievementCard}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={compact ? { paddingBottom: 12 } : { padding: SPACING.md, paddingBottom: 100 }}
+        ListEmptyComponent={renderEmptyComponent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: SPACING.sm,
-    paddingTop: 40,
-    paddingBottom: SPACING.sm,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    paddingStart: SPACING.md,
-    alignItems: 'center',
-  },
-  listContent: {
-    padding: SPACING.md,
-    paddingBottom: 100,
-  },
+const localStyles = StyleSheet.create({
   card: {
     marginBottom: SPACING.md,
     backgroundColor: 'transparent',
@@ -257,10 +213,10 @@ const styles = StyleSheet.create({
   cardContainer: {
     position: 'relative',
     flexDirection: 'row',
-    height: 120,
+    height: 100,
   },
   imageContainer: {
-    width: 100,
+    width: 88,
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
@@ -306,7 +262,7 @@ const styles = StyleSheet.create({
   emptyContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: SPACING.xl,
+    paddingVertical: SPACING.lg,
   },
   emptyText: {
     fontSize: FONT_SIZE.Regular3,
@@ -316,10 +272,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
+    paddingVertical: SPACING.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
-export default AchievementsScreen;
+export default AchievementsPanel;
