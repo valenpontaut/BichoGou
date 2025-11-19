@@ -67,8 +67,8 @@ const ChestModal: React.FC<Props> = ({
 
   const SavedPlaceholder = () => (
     <ScrollView contentContainerStyle={styles.placeholder}>
-      <Text style={styles.crateTitleText}>Guardados</Text>
-      <Text style={styles.placeholderText}>Items guardados aparecerán aquí.</Text>
+      <Text style={styles.crateTitleText}>Inventario</Text>
+      <Text style={styles.placeholderText}>Items ganados aparecerán aquí.</Text>
     </ScrollView>
   );
 
@@ -79,10 +79,8 @@ const ChestModal: React.FC<Props> = ({
       <Pressable style={styles.backdrop} onPress={onClose} />
 
       <View style={styles.modalCenter}>
-        {/* outer crate border shadow */}
         <View style={styles.crateOuter}>
           <View style={[styles.card, cardStyle]}>
-            {/* TOP: tabs bar placed visually as "pestañas" above content */}
             <View style={styles.topRow}>
               <Text style={styles.title}>Cofre</Text>
               <Pressable onPress={onClose} style={styles.closeHit}>
@@ -92,18 +90,14 @@ const ChestModal: React.FC<Props> = ({
             <View style={styles.tabsRow}>
               <View style={styles.tabsContainer}>
                 <Tab id="achievements" title="Logros" icon={medalIcon} active={activeTab === 'achievements'} />
-                <Tab id="saved" title="Guardados" icon={bookmarkIcon} active={activeTab === 'saved'} />
+                <Tab id="saved" title="Inventario" icon={bookmarkIcon} active={activeTab === 'saved'} />
               </View>
             </View>
 
-            {/* body: emulate crate grid background + inner content area */}
             <View style={styles.body}>
 
-              {/* grid / inner content card */}
               <View style={styles.innerPanel}>
-                {/* optional decorative grid background: create cells by background color + border */}
                 <View style={styles.grid}>
-                  {/* Instead of rendering a full inventory grid here, we embed user's component inside a scrollable area */}
                   <View style={styles.innerContent}>
                     <ActiveInner />
                   </View>
