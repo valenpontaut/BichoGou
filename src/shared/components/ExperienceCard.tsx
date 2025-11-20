@@ -14,7 +14,6 @@ export interface ExperienceCardProps {
   timestamp?: Date;
   userId?: string;
   onPress?: (id: string) => void;
-  backgroundColor?: string;
   highlight?: string;
 }
 
@@ -26,7 +25,6 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   timestamp,
   userId,
   onPress,
-  backgroundColor,
   highlight,
 }) => {
   const formatDate = (date: Date) => {

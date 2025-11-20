@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Platform, Dimensions } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -225,6 +225,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [sortBy, setSortBy] = useState<'recent' | 'topRated'>('recent');
   const [dropdownTop, setDropdownTop] = useState<number | null>(null);
+  const [dropdownBottom, setDropdownBottom] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // derive all categories available from experiences
@@ -393,19 +394,30 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             {showCategoryDropdown && (
               <>
                 <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={() => setShowCategoryDropdown(false)} />
-                <View style={[styles.dropdownAbsolute, { top: dropdownTop ?? 80, borderColor: THEME.borderLight, backgroundColor: THEME.mainBackground }] }>
-                  <Text style={[styles.dropdownTitle, { color: THEME.colorText, borderColor: THEME.borderLight }]}>Filtrar categorías</Text>
-                  <View style={{padding: SPACING.md,}}>
-                    <CategoriesSelection
-                      selectedInterests={selectedCategories}
-                      onToggleInterest={(cat: string) =>
-                        setSelectedCategories(prev =>
-                          prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat]
-                        )
-                      }
-                    />
-                  </View>
-                </View>
+                {(() => {
+                  const { height: winH } = Dimensions.get('window');
+                  const space = dropdownBottom != null
+                    ? dropdownBottom - 24
+                    : dropdownTop != null
+                      ? Math.max(120, winH - dropdownTop - 24)
+                      : 300;
+                  const maxH = Math.min(space, 520);
+                  return (
+                    <View style={[styles.dropdownAbsolute, (dropdownBottom != null ? { bottom: dropdownBottom } : { top: dropdownTop ?? 80 }), { borderColor: THEME.borderLight, backgroundColor: THEME.mainBackground, maxHeight: maxH }] }>
+                      <Text style={[styles.dropdownTitle, { color: THEME.colorText, borderColor: THEME.borderLight }]}>Filtrar categorías</Text>
+                      <ScrollView contentContainerStyle={{ padding: SPACING.md }}>
+                        <CategoriesSelection
+                          selectedInterests={selectedCategories}
+                          onToggleInterest={(cat: string) =>
+                            setSelectedCategories(prev =>
+                              prev.includes(cat) ? prev.filter(x => x !== cat) : [...prev, cat]
+                            )
+                          }
+                        />
+                      </ScrollView>
+                    </View>
+                  );
+                })()}
               </>
             )}
 
@@ -554,22 +566,6 @@ const styles = StyleSheet.create({
   map: {
     width: '100%',
     height: '100%',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.text,
-    marginTop: SPACING.sm,
-  },
-  loadingGif: {
-    width: 70,
-    height: 70,
-    resizeMode: 'contain',
   },
   //////////////////////////////////////////////
   categoryIconBtn: {
