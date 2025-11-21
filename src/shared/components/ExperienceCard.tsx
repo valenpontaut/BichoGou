@@ -15,6 +15,7 @@ export interface ExperienceCardProps {
   userId?: string;
   onPress?: (id: string) => void;
   highlight?: string;
+  completed?: boolean;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -26,6 +27,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   userId,
   onPress,
   highlight,
+  completed,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -47,7 +49,10 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
       <TouchableOpacity 
         onPress={() => onPress?.(id)}
         activeOpacity={0.7}
-        style={styles.touchable}
+        style={[
+          styles.touchable,
+          completed ? styles.completedBackground : undefined,
+        ]}
       >
         <View style={styles.cardContainer}>
           {/* Imagen a la izquierda */}
@@ -171,5 +176,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     marginLeft: 2,
+  },
+  completedBackground: {
+    backgroundColor: COLORS.completedBackground,
   },
 });

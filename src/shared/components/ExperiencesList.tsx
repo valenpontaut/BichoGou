@@ -53,20 +53,20 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
       try {
         const snap = await getDoc(doc(db, 'users', uid));
         if (!mounted) return;
-  const data: any = snap.exists() ? snap.data() : {};
-  const raw: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
-  const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setCompletedIds(new Set(completedArr));
+        const data: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
       } catch (e) {
         console.warn('No se pudo leer completedExperiences', e);
       }
 
       unsubSnapshot = onSnapshot(doc(db, 'users', uid), (snap) => {
         if (!mounted) return;
-  const d: any = snap.exists() ? snap.data() : {};
-  const raw: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
-  const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setCompletedIds(new Set(completedArr));
+        const d: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
       });
     });
 
@@ -90,13 +90,13 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
         />
       );
     }
-    const bg = completedIds.has(item.id) ? COLORS.completedBackground : undefined;
+    const isCompleted = completedIds.has(item.id);
 
     return (
       <ExperienceCard
         {...item}
         onPress={onCardPress}
-        backgroundColor={bg}
+        completed={isCompleted}
         highlight={highlight}
       />
     );

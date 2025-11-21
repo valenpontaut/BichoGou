@@ -14,7 +14,7 @@ export const THEME_COLORS = {
     alert: '#dd3327ff',
     shadow: '#00000033',
     lightShadow: '#DD53274D',
-    completedBackground: '#E6F7E6',
+    completedBackground: '#accbacff',
   },
   frog: {
     mainBackground: '#f5e9d3ff',
