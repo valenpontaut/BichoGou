@@ -37,6 +37,19 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   description: experience.description,
   imageUri: experience.thumbnailUrl ? experience.thumbnailUrl : require('../../images/cafecito-patio.jpeg'),
   userId: experience.userId,
+  // compute startsToday from experience.type.dateRange[0] or experience.startTime/date
+  startsToday: (() => {
+    try {
+      const maybeDate = (experience as any)?.type?.dateRange?.[0] ?? experience.startTime ?? experience.date;
+      if (!maybeDate) return false;
+      const d = new Date(maybeDate);
+      if (Number.isNaN(d.getTime())) return false;
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    } catch (e) {
+      return false;
+    }
+  })(),
 });
 
 interface Post {

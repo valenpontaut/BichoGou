@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../../styles/theme';
 import { PixelFrame } from '../../styles/PixelFrame';
 import { useTheme } from '../../features/pet/hooks/useTheme';
 
@@ -16,6 +16,7 @@ export interface ExperienceCardProps {
   onPress?: (id: string) => void;
   highlight?: string;
   completed?: boolean;
+  startsToday?: boolean;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -28,6 +29,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   onPress,
   highlight,
   completed,
+  startsToday,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -46,6 +48,11 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 
   return (
     <PixelFrame theme={useTheme()} style={styles.frame}>
+      {startsToday && (
+        <View style={styles.todayPill}>
+          <Text style={styles.todayPillText}>HOY</Text>
+        </View>
+      )}
       <TouchableOpacity 
         onPress={() => onPress?.(id)}
         activeOpacity={0.7}
@@ -179,5 +186,20 @@ const styles = StyleSheet.create({
   },
   completedBackground: {
     backgroundColor: COLORS.completedBackground,
+  },
+  todayPill: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: THEME_COLORS.default.alert,
+    borderRadius: 12,
+    zIndex: 6,
+  },
+  todayPillText: {
+    color: COLORS.mainBackground,
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.boldText,
   },
 });

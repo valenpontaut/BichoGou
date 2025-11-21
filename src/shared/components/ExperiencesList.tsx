@@ -92,11 +92,31 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
     }
     const isCompleted = completedIds.has(item.id);
 
+    // Chequea que la experiencia empiece hoy
+    const providedStartsToday = (item as any).startsToday;
+    const computeStartsToday = () => {
+      const maybeType: any = (item as any).type;
+      const dateRange: string[] | undefined = maybeType && maybeType.dateRange ? maybeType.dateRange : (item as any).dateRange;
+      const startIso = Array.isArray(dateRange) && dateRange.length > 0 ? dateRange[0] : undefined;
+      if (!startIso) return false;
+      try {
+        const d = new Date(startIso);
+        if (Number.isNaN(d.getTime())) return false;
+        const now = new Date();
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const startsToday = typeof providedStartsToday === 'boolean' ? providedStartsToday : computeStartsToday();
+
     return (
       <ExperienceCard
         {...item}
         onPress={onCardPress}
         completed={isCompleted}
+        startsToday={startsToday}
         highlight={highlight}
       />
     );
