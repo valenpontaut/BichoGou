@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../../styles/theme';
 import { PixelFrame } from '../../styles/PixelFrame';
 import { useTheme } from '../../features/pet/hooks/useTheme';
 
@@ -14,8 +14,9 @@ export interface ExperienceCardProps {
   timestamp?: Date;
   userId?: string;
   onPress?: (id: string) => void;
-  backgroundColor?: string;
   highlight?: string;
+  completed?: boolean;
+  startsToday?: boolean;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -26,8 +27,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   timestamp,
   userId,
   onPress,
-  backgroundColor,
   highlight,
+  completed,
+  startsToday,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -46,10 +48,18 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
 
   return (
     <PixelFrame theme={useTheme()} style={styles.frame}>
+      {startsToday && (
+        <View style={styles.todayPill}>
+          <Text style={styles.todayPillText}>HOY</Text>
+        </View>
+      )}
       <TouchableOpacity 
         onPress={() => onPress?.(id)}
         activeOpacity={0.7}
-        style={styles.touchable}
+        style={[
+          styles.touchable,
+          completed ? styles.completedBackground : undefined,
+        ]}
       >
         <View style={styles.cardContainer}>
           {/* Imagen a la izquierda */}
@@ -173,5 +183,23 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     marginLeft: 2,
+  },
+  completedBackground: {
+    backgroundColor: COLORS.completedBackground,
+  },
+  todayPill: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: THEME_COLORS.default.alert,
+    borderRadius: 12,
+    zIndex: 6,
+  },
+  todayPillText: {
+    color: COLORS.mainBackground,
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.boldText,
   },
 });

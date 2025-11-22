@@ -53,20 +53,20 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
       try {
         const snap = await getDoc(doc(db, 'users', uid));
         if (!mounted) return;
-  const data: any = snap.exists() ? snap.data() : {};
-  const raw: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
-  const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setCompletedIds(new Set(completedArr));
+        const data: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
       } catch (e) {
         console.warn('No se pudo leer completedExperiences', e);
       }
 
       unsubSnapshot = onSnapshot(doc(db, 'users', uid), (snap) => {
         if (!mounted) return;
-  const d: any = snap.exists() ? snap.data() : {};
-  const raw: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
-  const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setCompletedIds(new Set(completedArr));
+        const d: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
       });
     });
 
@@ -90,13 +90,33 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
         />
       );
     }
-    const bg = completedIds.has(item.id) ? COLORS.completedBackground : undefined;
+    const isCompleted = completedIds.has(item.id);
+
+    // Chequea que la experiencia empiece hoy
+    const providedStartsToday = (item as any).startsToday;
+    const computeStartsToday = () => {
+      const maybeType: any = (item as any).type;
+      const dateRange: string[] | undefined = maybeType && maybeType.dateRange ? maybeType.dateRange : (item as any).dateRange;
+      const startIso = Array.isArray(dateRange) && dateRange.length > 0 ? dateRange[0] : undefined;
+      if (!startIso) return false;
+      try {
+        const d = new Date(startIso);
+        if (Number.isNaN(d.getTime())) return false;
+        const now = new Date();
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const startsToday = typeof providedStartsToday === 'boolean' ? providedStartsToday : computeStartsToday();
 
     return (
       <ExperienceCard
         {...item}
         onPress={onCardPress}
-        backgroundColor={bg}
+        completed={isCompleted}
+        startsToday={startsToday}
         highlight={highlight}
       />
     );
