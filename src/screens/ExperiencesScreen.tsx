@@ -15,6 +15,7 @@ import SearchBar from '../shared/components/SearchBar';
 import { useExperiences } from '../hooks/useExperiences';
 import { useAuth } from '../hooks/useAuth';
 import SavedReminderBanner from '../shared/components/SavedReminderBanner';
+import SavedReminderModal from '../shared/components/SavedReminderModal';
 import { fetchSavedExperiencesForUser } from '../services/experiences';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { usePet } from '../features/pet/context/PetContext';
@@ -29,6 +30,9 @@ import {
   zoomToUser,
 } from './MapScreen.helpers';
 import { CategoriesSelection } from '../shared/components/CategoriesSelection';
+
+// Module-level flag: remains for the app session so modal is shown only once per launch
+let hasShownSavedModal = false;
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -73,6 +77,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const [refreshing, setRefreshing] = useState(false);
   const user = useAuth();
   const [savedItems, setSavedItems] = useState<ExperienceDoc[]>([]);
+  const [showSavedModal, setShowSavedModal] = useState(false);
+  const savedModalShownRef = useRef(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [showEventCreator, setShowEventCreator] = useState(false);
@@ -321,6 +327,14 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     return () => { cancelled = true; };
   }, [user, experiences]);
 
+  useEffect(() => {
+    if (savedItems.length > 0 && !hasShownSavedModal) {
+      console.log('[SavedReminder] showing modal from savedItems effect');
+      hasShownSavedModal = true;
+      setShowSavedModal(true);
+    }
+  }, [savedItems]);
+
 
 
   const totalLocations = experiencesWithLocation.length;
@@ -472,6 +486,21 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
                 refreshing={refreshing}
                 onRefresh={handleRefresh}
                 highlight={query}
+            />
+            
+            <SavedReminderModal
+              visible={showSavedModal}
+              items={savedItems}
+              loading={false}
+              onOpen={(id: string) => {
+                setShowSavedModal(false);
+                handleViewDetails(id);
+              }}
+              onClose={() => setShowSavedModal(false)}
+              onSeeAllSaved={() => {
+                // fallback: just close modal; navigation to a saved-items screen could be added here
+                setShowSavedModal(false);
+              }}
             />
             </View>
         )}
