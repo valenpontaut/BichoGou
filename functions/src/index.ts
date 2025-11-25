@@ -89,7 +89,7 @@ export const notifyNewReview = functions.firestore
     
     // Verificar si el usuario tiene notificaciones habilitadas
     const notifications = owner.notifications || {};
-    if (!notifications.enabled || !notifications.reviews) {
+    if (!notifications.reviews) {
       console.log(`Usuario ${ownerId} tiene notificaciones de reviews deshabilitadas`);
       return null;
     }

@@ -16,7 +16,7 @@ import { useMusic } from '../contexts/MusicContext';
 import { Image } from 'react-native';
 
 import { useEffect, useState } from 'react';
-import { getCurrentUser } from '../services';
+import { getCurrentUser, UserPreferences } from '../services';
 import { PreferencesModal, RecommendationModal } from '../shared/components/RecommendationPopUps';
 import { ExperienceDoc, fetchAnyRecommendation } from '../services/experiences';
 
@@ -58,10 +58,15 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     const fetchRecommendation = async () => {
       const user = await getCurrentUser();
       if (user) {
-        if (!user.preferences || !user.preferences.interests?.length) {
+        const needPreferences = user.preferences? user.preferences.interests ? user.preferences.interests.length > 0 ? false : true : true : true;
+        if (needPreferences) {
           setShowPreferencesModal(true);
-        } else {
-          const recommendation = await fetchAnyRecommendation(user.preferences);
+          return;
+        }; 
+
+        const enabled = user.notifications ? user.notifications.inAppRecommendations == false ? false : true : true; 
+        if (enabled) {
+          const recommendation = await fetchAnyRecommendation(user.preferences as UserPreferences);
           if (recommendation) {
             setRecommendedExperience(recommendation);
             setShowRecommendationModal(true);
