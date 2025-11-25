@@ -777,6 +777,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
     const [reviewsEnabled, setReviewsEnabled] = useState(false);
     const [remindersEnabled, setRemindersEnabled] = useState(false);
     const [petNeedsEnabled, setPetNeedsEnabled] = useState(false);
+    const [recommendationsEnabled, setRecommendationsEnabled] = useState(false);
     const [loading, setLoading] = useState(true);
     const [petName, setPetName] = useState('');
     const [hasChanges, setHasChanges] = useState(false);
@@ -785,6 +786,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         reviewsEnabled: false,
         remindersEnabled: false,
         petNeedsEnabled: false,
+        recommendationsEnabled: false,
     });
     
     const animValue = useRef(new Animated.Value(0)).current;
@@ -795,12 +797,6 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         }
     }, [visible]);
 
-    useEffect(() => {
-        // Guardar cambios cuando se cierra el modal
-        if (!visible && hasChanges) {
-            saveNotificationSettings();
-        }
-    }, [visible, hasChanges]);
 
     useEffect(() => {
         if (pushEnabled) {
@@ -823,13 +819,13 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
     useEffect(() => {
         // Detectar si hubo cambios
         const changed = 
-            pushEnabled !== initialValues.pushEnabled ||
             reviewsEnabled !== initialValues.reviewsEnabled ||
             remindersEnabled !== initialValues.remindersEnabled ||
-            petNeedsEnabled !== initialValues.petNeedsEnabled;
+            petNeedsEnabled !== initialValues.petNeedsEnabled ||
+            recommendationsEnabled !== initialValues.recommendationsEnabled;
         
         setHasChanges(changed);
-    }, [pushEnabled, reviewsEnabled, remindersEnabled, petNeedsEnabled, initialValues]);
+    }, [pushEnabled, reviewsEnabled, remindersEnabled, petNeedsEnabled, recommendationsEnabled, initialValues]);
 
     const loadUserData = async () => {
         try {
@@ -842,19 +838,23 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
                     reviews: false,
                     reminders: false,
                     petNecesities: false,
+                    inAppRecommendations: false,
                 };
 
-                setPushEnabled(notifications.enabled);
+                const pushEnabled = notifications.reviews || notifications.reminders || notifications.petNecesities;
+
+                setPushEnabled(pushEnabled);
                 setReviewsEnabled(notifications.reviews);
                 setRemindersEnabled(notifications.reminders);
                 setPetNeedsEnabled(notifications.petNecesities);
-
+                setRecommendationsEnabled(notifications.inAppRecommendations);
                 // Guardar valores iniciales
                 setInitialValues({
-                    pushEnabled: notifications.enabled,
+                    pushEnabled: pushEnabled,
                     reviewsEnabled: notifications.reviews,
                     remindersEnabled: notifications.reminders,
                     petNeedsEnabled: notifications.petNecesities,
+                    recommendationsEnabled: notifications.inAppRecommendations,
                 });
 
                 // Cargar nombre de la mascota
@@ -876,21 +876,31 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
         try {
             await updateUser(authUser.uid, {
                 notifications: {
-                    enabled: pushEnabled,
                     reviews: reviewsEnabled,
                     reminders: remindersEnabled,
                     petNecesities: petNeedsEnabled,
+                    inAppRecommendations: recommendationsEnabled,
                 },
             });
+            setInitialValues({
+                pushEnabled,
+                reviewsEnabled,
+                remindersEnabled,
+                petNeedsEnabled,
+                recommendationsEnabled,
+            });
+            setHasChanges(false);
+            Alert.alert('Éxito', 'Notificaciones guardadas correctamente');
         } catch (error) {
             console.error('Error al guardar notificaciones:', error);
+            Alert.alert('Error', 'No se pudieron guardar las notificaciones');
         }
     };
 
     const handlePushToggle = (value: boolean) => {
         setPushEnabled(value);
         if (!value) {
-            // Si se desactivan las notificaciones push, desactivar todas
+            // Si se desactivan las notificaciones push se desactivan todas
             setReviewsEnabled(false);
             setRemindersEnabled(false);
             setPetNeedsEnabled(false);
@@ -948,46 +958,64 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, on
 
     return (
         <View style={styles.notificationContainer}>
-            <View style={styles.notificationSection}>
+            <NotificationToggle
+                label="Recomendaciones Diarias"
+                value={recommendationsEnabled}
+                onValueChange={setRecommendationsEnabled}
+            />
+
+            <View style={styles.divider} />
+            
+            <View style={{minHeight: 200}}>
                 <NotificationToggle
                     label="Notificaciones Push"
                     value={pushEnabled}
                     onValueChange={handlePushToggle}
                 />
+
+                <Animated.View 
+                    style={[
+                        styles.dropdownContainer,
+                        {
+                            opacity,
+                            transform: [{ translateY }, { scaleY }],
+                        }
+                    ]}
+                >
+                    <View>
+                        <NotificationToggle
+                            label="Nuevas reviews"
+                            value={reviewsEnabled}
+                            onValueChange={setReviewsEnabled}
+                        />
+                        
+                        <NotificationToggle
+                            label="Recordatorios"
+                            value={remindersEnabled}
+                            onValueChange={setRemindersEnabled}
+                        />
+                        
+                        <NotificationToggle
+                            label={`Necesidades de ${petName || 'tu mascota'}`}
+                            value={petNeedsEnabled}
+                            onValueChange={setPetNeedsEnabled}
+                        />
+                    </View>
+                </Animated.View>
             </View>
 
-            <Animated.View 
-                style={[
-                    styles.dropdownContainer,
-                    {
-                        opacity,
-                        transform: [{ translateY }, { scaleY }],
-                    }
-                ]}
-            >
-                <View style={styles.divider} />
-                
-                <View style={styles.notificationSection}>
-                    <NotificationToggle
-                        label="Nuevas reviews"
-                        value={reviewsEnabled}
-                        onValueChange={setReviewsEnabled}
-                    />
-                    
-                    <NotificationToggle
-                        label="Recordatorios"
-                        value={remindersEnabled}
-                        onValueChange={setRemindersEnabled}
-                    />
-                    
-                    <NotificationToggle
-                        label={`Necesidades de ${petName || 'tu mascota'}`}
-                        value={petNeedsEnabled}
-                        onValueChange={setPetNeedsEnabled}
-                    />
-                </View>
-            </Animated.View>
+            
+            <View style={styles.notificationsPixelButton}>
+                <PixelButton
+                    theme={theme}
+                    text="GUARDAR CAMBIOS"
+                    height={42}
+                    onPress={saveNotificationSettings}
+                    disabled={!hasChanges}
+                />
+            </View>
         </View>
+
     );
 };
 
@@ -1081,6 +1109,10 @@ const styles = StyleSheet.create({
     pixelButton: {
         alignItems: 'center',
     },
+    notificationsPixelButton: {
+        alignItems: 'center',
+        marginTop: SPACING.lg * 4,
+    },
     saveButton: {
         padding: SPACING.md,
         alignItems: 'center',
@@ -1124,9 +1156,6 @@ const styles = StyleSheet.create({
     },
     notificationContainer: {
     },
-    notificationSection: {
-        gap: SPACING.md,
-    },
     sectionTitle: {
         fontSize: FONT_SIZE.Regular3,
         fontFamily: FONT_FAMILY.regularText,
@@ -1140,7 +1169,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingLeft: SPACING.sm,
+        paddingLeft: SPACING.xs,
     },
     toggleDisabled: {
         opacity: 0.5,
@@ -1160,6 +1189,7 @@ const styles = StyleSheet.create({
     },
     dropdownContainer: {
         overflow: 'hidden',
+        margin: SPACING.sm,
     },
     preferencesContainer: {
     },

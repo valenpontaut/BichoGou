@@ -23,6 +23,7 @@ import {
   documentId
 } from "../lib/firebase";
 import { applyExperienceEffectsToPet } from "../features/pet/petEffects";
+import { UserPreferences } from "./user";
 
 export type ExperienceCore = {
   title: string;
@@ -676,3 +677,25 @@ export const checkAndUnlockAchievements = async (userId: string, skipPersist: bo
     console.error('[checkAndUnlockAchievements] error', e);
   }
 };
+
+// Recomendaciones diarias de experiencias
+function randomIndex(max: number) {
+  return Math.floor(Math.random() * (max + 1));
+}
+
+export const fetchAnyRecommendation = async (preferences: UserPreferences): Promise<ExperienceDoc | null> => {
+
+  if(preferences.interests?.length === 0 && preferences.maxDistance === 0) {
+    return null;
+  }
+
+  const qRef = query(experiencesCollection, where("categories", "array-contains-any", preferences.interests));
+  var snap = await getDocs(qRef);
+  if (snap.docs.length === 0) return null;
+  
+  const selected = snap.docs[randomIndex(snap.docs.length - 1)];
+  return {
+    id: selected.id,
+    ...(selected.data() as Experience)
+  }
+}

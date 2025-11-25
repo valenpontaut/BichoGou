@@ -15,6 +15,11 @@ import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
 import { useMusic } from '../contexts/MusicContext';
 import { Image } from 'react-native';
 
+import { useEffect, useState } from 'react';
+import { getCurrentUser, UserPreferences } from '../services';
+import { PreferencesModal, RecommendationModal } from '../shared/components/RecommendationPopUps';
+import { ExperienceDoc, fetchAnyRecommendation } from '../services/experiences';
+
 export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile' | 'SavedExperiences' | 'CompletedExperiences';
 
 interface MainAppProps {
@@ -39,7 +44,57 @@ const profileIcons = {
 
 export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
   const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
+  
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+  const [showSettings, setShowSettings] = React.useState(false);
+  
+  const [showRecommendationModal, setShowRecommendationModal] = useState(false);
+  const [recommendedExperience, setRecommendedExperience] = useState<ExperienceDoc | null>(null);
+  const [openRecommendedExperience, setOpenRecommendedExperience] = useState(false);
   const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
+  
+
+  useEffect(() => {
+    const fetchRecommendation = async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        const needPreferences = user.preferences.interests.length > 0 &&  user.preferences.maxDistance > 0 ? false : true;
+        if (needPreferences) {
+          setShowPreferencesModal(true);
+          return;
+        }; 
+
+        if (user.notifications.inAppRecommendations) {
+          const recommendation = await fetchAnyRecommendation(user.preferences as UserPreferences);
+          if (recommendation) {
+            setRecommendedExperience(recommendation);
+            setShowRecommendationModal(true);
+          }
+        }
+      }
+    };
+    fetchRecommendation();
+  }, []);
+
+  const [openSettings, setOpenSettings] = useState(false);
+  
+  // Abrir settings del popup al iniciar
+  React.useEffect(() => {
+    if (openSettings) {
+      setCurrentScreen('Profile');
+      setShowSettings(true);
+      setOpenSettings(false);
+    }
+  }, [openSettings]);
+
+  // Abrir detalle de experiencia recomendada del pop up al iniciar
+  React.useEffect(() => {
+    if (openRecommendedExperience && recommendedExperience) {
+      openExperienceDetail(recommendedExperience.id, 'Experiences');
+      setOpenRecommendedExperience(false);
+    }
+  }, [openRecommendedExperience, recommendedExperience]);
+
   const [userName, setUserName] = React.useState<string>('Usuario');
 
   React.useEffect(() => {
@@ -109,6 +164,8 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onSeeAllSaved={() => setCurrentScreen('SavedExperiences')}
             onOpenAchievements={() => setCurrentScreen('Achievements')}
             onSeeAllCompleted={() => setCurrentScreen('CompletedExperiences')}
+            showSettings={showSettings}
+            onCloseSettings={() => setShowSettings(false)}
           />
         )
       case 'SavedExperiences':
@@ -132,13 +189,31 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     }
   };
 
-  const showBottomNav = currentScreen !== 'ExperienceDetails';
+  const showBottomNav = currentScreen !== 'ExperienceDetails';  
 
   return (
     <View style={styles.container}>
       {/* Contenido principal */}
       <View style={styles.content}>
         {renderScreen()}
+        
+        <PreferencesModal
+          visible={showPreferencesModal}
+          onClose={() => setShowPreferencesModal(false)}
+          onAccept={() => {
+            setShowPreferencesModal(false);
+            setOpenSettings(true);
+          }}
+        />
+        <RecommendationModal
+          visible={showRecommendationModal}
+          experience={recommendedExperience}
+          onClose={() => setShowRecommendationModal(false)}
+          onAccept={() => {
+            setShowRecommendationModal(false);
+            setOpenRecommendedExperience(true);
+          }}
+        />
       </View>
 
       {/* Botón flotante de música - siempre visible */}

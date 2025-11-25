@@ -8,22 +8,23 @@ import {
   deleteUser,
 } from "firebase/auth";
 
+export interface UserPreferences {
+  interests: string[];
+  maxDistance: number;
+}
 
 export interface User {
   pet?: Pet;
   name: string;
   birthDate?: Date;
-  location: string;
+  location?: string;
   notifications: {
-        enabled: boolean;
         reviews: boolean;
         reminders: boolean;
         petNecesities: boolean;
+        inAppRecommendations: boolean;
     };
-  preferences?: {
-        interests: string[];
-        maxDistance: number;
-    };
+  preferences: UserPreferences;
 }
 
 export type UserDocument = User & { id: string };
@@ -62,6 +63,18 @@ export const getUserById = async (userId: string): Promise<UserDocument | null> 
  * @param userData - Los datos del usuario a guardar
  */
 export const createUser = async (userId: string, userData: User): Promise<void> => {
+  userData.preferences = {
+    interests: [],
+    maxDistance: 0,
+  };
+
+  userData.notifications = {
+    reviews: true,
+    reminders: true,
+    petNecesities: true,
+    inAppRecommendations: true,
+  };
+
   try {
     const userDocRef = doc(db, "users", userId);
     await setDoc(userDocRef, userData);
@@ -79,16 +92,6 @@ export const createUser = async (userId: string, userData: User): Promise<void> 
 export const updateUser = async (userId: string, userData: Partial<User>): Promise<void> => {
   try {
     const dataToUpdate = { ...userData };
-    
-    // Si se está desactivando las notificaciones, desactivar todos los tipos también
-    if (dataToUpdate.notifications && dataToUpdate.notifications.enabled === false) {
-      dataToUpdate.notifications = {
-        enabled: false,
-        reviews: false,
-        reminders: false,
-        petNecesities: false,
-      };
-    }
     
     const userDocRef = doc(db, "users", userId);
     await updateDoc(userDocRef, dataToUpdate);
