@@ -58,14 +58,13 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     const fetchRecommendation = async () => {
       const user = await getCurrentUser();
       if (user) {
-        const needPreferences = user.preferences? user.preferences.interests ? user.preferences.interests.length > 0 ? false : true : true : true;
+        const needPreferences = user.preferences.interests.length > 0 &&  user.preferences.maxDistance > 0 ? false : true;
         if (needPreferences) {
           setShowPreferencesModal(true);
           return;
         }; 
 
-        const enabled = user.notifications ? user.notifications.inAppRecommendations == false ? false : true : true; 
-        if (enabled) {
+        if (user.notifications.inAppRecommendations) {
           const recommendation = await fetchAnyRecommendation(user.preferences as UserPreferences);
           if (recommendation) {
             setRecommendedExperience(recommendation);
