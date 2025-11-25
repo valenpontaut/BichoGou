@@ -63,6 +63,8 @@ interface ProfileScreenProps {
   onSeeAllCompleted?: () => void;
   onOpenAchievements?: () => void;
   onOpenExperiencesCatalog?: () => void;
+  showSettings?: boolean;
+  onCloseSettings?: () => void;
 }
 
 const ExperienceThumbRow: React.FC<{
@@ -117,6 +119,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSeeAllCompleted,
   onOpenAchievements,
   onOpenExperiencesCatalog,
+  showSettings,
+  onCloseSettings,
 }) => {
   const hasLoadedRef = React.useRef(false);
   const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
@@ -125,8 +129,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [loading, setLoading] = React.useState(false);
 
   const top3 = <T,>(arr: T[]) => arr.slice(0, 3);
-  const [showSettings, setShowSettings] = React.useState(false);
-  const onOpenSettings = () => setShowSettings(true);
+  const [settingsVisible, setSettingsVisible] = React.useState(false);
+  const onOpenSettings = () => setSettingsVisible(true);
+
+  // Abrir modal de settings automáticamente si showSettings es true
+  React.useEffect(() => {
+    if (showSettings) {
+      setSettingsVisible(true);
+    }
+  }, [showSettings]);
   const hasMoreThan3 = (arr?: any[]) => (Array.isArray(arr) ? arr.length > 3 : false);
 
   React.useEffect(() => {
@@ -338,8 +349,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       </ScrollView>
       <Settings
-        onBack={() => setShowSettings(false)}
-        visible={showSettings}
+        onBack={() => {
+          setSettingsVisible(false);
+          onCloseSettings?.();
+        }}
+        visible={settingsVisible}
         onLogout={onLogout}
       />
     </View>

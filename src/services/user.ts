@@ -8,6 +8,10 @@ import {
   deleteUser,
 } from "firebase/auth";
 
+export interface UserPreferences {
+  interests: string[];
+  maxDistance: number;
+}
 
 export interface User {
   pet?: Pet;
@@ -20,10 +24,7 @@ export interface User {
         reminders: boolean;
         petNecesities: boolean;
     };
-  preferences?: {
-        interests: string[];
-        maxDistance: number;
-    };
+  preferences?: UserPreferences;
 }
 
 export type UserDocument = User & { id: string };
