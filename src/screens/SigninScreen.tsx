@@ -120,7 +120,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           </View>
 
           {/* Form */}
-          <View style={styles.form}>
+          <View>
 
             {/* Email Input */}
             <View style={styles.inputContainer}>
