@@ -609,6 +609,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
           newUserXp={congratsData?.newUserXp}
           pet={congratsData?.updatedPet}
           experienceTitle={row?.title}
+          awardedCoins={congratsData?.awardedCoins}
         />
       </View>
     </Modal>

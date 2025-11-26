@@ -389,16 +389,24 @@ const styles = StyleSheet.create({
   tabActive: {
     backgroundColor: '#f6d8a6',
     borderColor: '#b88f5f',
-    transform: [{ translateY: -1 }], // lifted active tab (like a solapa)
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
+    fontFamily: FONT_FAMILY.titles,
     elevation: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginRight: 8,
+    borderWidth: 2,
+    minWidth: 78,
+    justifyContent: 'center',
   },
   tabIcon: { width: 18, height: 18, marginRight: 6, resizeMode: 'contain' },
-  tabText: { color: '#4b2f1a', fontWeight: '600' ,     fontFamily: FONT_FAMILY.titles,},
-  tabTextActive: { color: '#3a230f', fontWeight: '800' },
+  tabText: { color: '#4b2f1a', fontWeight: '600', fontFamily: FONT_FAMILY.titles },
+  // Active tab keeps same font; only color changes
+  tabTextActive: { color: '#3a230f', fontWeight: '600', fontFamily: FONT_FAMILY.titles },
   tabsRow: {
     flexDirection: 'row',
     justifyContent: 'center',

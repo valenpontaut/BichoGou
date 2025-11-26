@@ -433,6 +433,7 @@ export type CompletionResult = {
   awardedXp?: number;
   newUserXp?: number;
   updatedPet?: any | null;
+  awardedCoins?: number;
 };
 
 /*
@@ -469,11 +470,18 @@ export const completeExperienceWithCode = async (
     ? (data as any).xpOnComplete
     : (typeof (data as any).pointsOnComplete === 'number' ? (data as any).pointsOnComplete : 10);
 
-  // Read current user doc to fetch XP and pet
+  // Determine coins to award (random between 1-5, or custom value if defined)
+  const awardedCoins = typeof (data as any).coinsOnComplete === 'number'
+    ? (data as any).coinsOnComplete
+    : Math.floor(Math.random() * 5) + 1; // Random integer between 1 and 5
+
+  // Read current user doc to fetch XP, coins and pet
   const userSnap = await getDoc(userRef);
   const userData: any = userSnap.exists() ? userSnap.data() : {};
   const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
+  const currentCoins = typeof userData.coins === 'number' ? userData.coins : 0;
   let newUserXp = currentXp + awardedXp;
+  let newUserCoins = currentCoins + awardedCoins;
 
   // Linear XP -> Level conversion: 100 XP por nivel (nivel 1 = 0..99 XP)
   const XP_PER_LEVEL = 20;
@@ -486,11 +494,12 @@ export const completeExperienceWithCode = async (
   const nowIso = new Date().toISOString();
   const completedEntry = { id: experienceId, at: nowIso, categories: categoriesList };
   
-  // STEP 1: Persist experience completion and initial XP (without pet yet)
+  // STEP 1: Persist experience completion, XP and coins (without pet yet)
   try {
     const patch: Record<string, any> = {
       completedExperiences: arrayUnion(completedEntry),
       xp: newUserXp,
+      coins: newUserCoins,
     };
     await updateDoc(userRef, patch);
   } catch (e) {
@@ -498,10 +507,11 @@ export const completeExperienceWithCode = async (
       const base: any = {
         completedExperiences: [completedEntry],
         xp: newUserXp,
+        coins: newUserCoins,
       };
       await setDoc(userRef, base, { merge: true });
     } catch (err) {
-      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp for user', userId, err);
+      console.error('[completeExperienceWithCode] failed to persist completedExperiences/xp/coins for user', userId, err);
       throw err;
     }
   }
@@ -580,8 +590,8 @@ export const completeExperienceWithCode = async (
     }
   }
 
-  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, achievementXpGained, totalXp: newUserXp });
-  return { success: true, awardedXp, newUserXp, updatedPet };
+  console.log('[completeExperienceWithCode] success', { userId, experienceId, awardedXp, awardedCoins, achievementXpGained, totalXp: newUserXp, totalCoins: newUserCoins });
+  return { success: true, awardedXp, newUserXp, updatedPet, awardedCoins };
 };
 
 /**

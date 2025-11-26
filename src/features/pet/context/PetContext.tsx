@@ -12,6 +12,7 @@ export type PetRecord = {
   
   level?: number;
   xp?: number;
+  coins?: number;
   
   // Flattened stat fields (values are 0..100). Older records may still
   // contain the deprecated `stats` object (hambre/energia/diversion) — we
@@ -95,11 +96,20 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 if (typeof userData.xp === 'number' && typeof normalized.xp !== 'number') {
                   normalized.xp = userData.xp;
                 }
+                if (typeof userData.coins === 'number' && typeof normalized.coins !== 'number') {
+                  normalized.coins = userData.coins;
+                }
                 setPetState(normalized);
                 await AsyncStorage.setItem(localKey, JSON.stringify(normalized));
-              } else if (typeof userData.xp === 'number') {
-                // no pet object but xp exists; ensure UI reflects xp if we have a pet in state
-                setPetState((prev) => prev ? ({ ...prev, xp: userData.xp }) : prev);
+              } else {
+                // no pet object but xp/coins exist; ensure UI reflects them if we have a pet in state
+                setPetState((prev) => {
+                  if (!prev) return prev;
+                  const updated = { ...prev };
+                  if (typeof userData.xp === 'number') updated.xp = userData.xp;
+                  if (typeof userData.coins === 'number') updated.coins = userData.coins;
+                  return updated;
+                });
               }
             }
           } catch (e) {
@@ -160,17 +170,20 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   }, 60 * 1000);
                 }
                 if (typeof d.xp === 'number') petForUI.xp = d.xp;
+                if (typeof d.coins === 'number') petForUI.coins = d.coins;
 
                 setPetState(petForUI);
                 try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petForUI)); } catch {}
                 return;
               }
 
-              // If no pet object but xp changed, merge xp into existing pet state
-              if (typeof d.xp === 'number') {
+              // If no pet object but xp/coins changed, merge into existing pet state
+              if (typeof d.xp === 'number' || typeof d.coins === 'number') {
                 setPetState((prev) => {
                   if (!prev) return prev;
-                  const next = { ...prev, xp: d.xp } as PetRecord;
+                  const next = { ...prev } as PetRecord;
+                  if (typeof d.xp === 'number') next.xp = d.xp;
+                  if (typeof d.coins === 'number') next.coins = d.coins;
                   (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
                   return next;
                 });

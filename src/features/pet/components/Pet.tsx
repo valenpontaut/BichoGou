@@ -298,7 +298,7 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
         <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
           <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
         </Pressable>
-        <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} />
+        <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} userCoins={pet?.coins ?? 0} />
       </View>
     </Animated.View>
   );

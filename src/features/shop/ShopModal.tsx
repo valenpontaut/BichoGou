@@ -19,6 +19,7 @@ const { width: SCREEN_W } = Dimensions.get('window');
 type ShopModalProps = {
   visible: boolean;
   onClose: () => void;
+  userCoins?: number;
 };
 
 
@@ -44,7 +45,9 @@ const mapShopImage = (path?: string) => {
 };
 
 
-export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose }) => {
+const COIN_IMAGE = require('../../../assets/stats/coin.png');
+
+export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoins = 0 }) => {
   const frames = shopData.frames;
 
   return (
@@ -65,6 +68,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose }) => {
 
             <View style={styles.topRow}>
               <Text style={styles.title}>Tienda</Text>
+
+              {/* User coins display */}
+              <View style={localStyles.coinsContainer}>
+                <Image source={COIN_IMAGE} style={localStyles.coinIcon} resizeMode="contain" />
+                <Text style={localStyles.coinsText}>{userCoins}</Text>
+              </View>
 
               <Pressable onPress={onClose} style={styles.closeHit}>
                 <Text style={styles.closeX}>✕</Text>
@@ -100,3 +109,28 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose }) => {
     </Modal>
   );
 };
+
+const localStyles = StyleSheet.create({
+  coinsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    borderRadius: 16,
+    gap: 6,
+  },
+  coinIcon: {
+    width: 20,
+    height: 20,
+  },
+  coinsText: {
+    fontSize: 18,
+    fontFamily: FONT_FAMILY.boldText,
+    color: '#fdc33b',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 3,
+  },
+});
