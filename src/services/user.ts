@@ -34,7 +34,7 @@ export interface User {
 
 export type UserDocument = User & { id: string };
 
-export const HOST_LEVEL_REQUIRED = 1;
+export const HOST_LEVEL_REQUIRED = 15;
 
 /**
  * Obtiene la información de un usuario desde Firestore según su ID
