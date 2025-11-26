@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot } from '../../../lib/firebase';
+import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot, updateDoc, arrayUnion } from '../../../lib/firebase';
 import { applyDecayToStats } from '../petEffects';
 
 export type PetType = 'bear' | 'fox' | 'frog';
@@ -12,6 +12,8 @@ export type PetRecord = {
   
   level?: number;
   xp?: number;
+  coins?: number;
+  equippedFrame?: number;
   
   // Flattened stat fields (values are 0..100). Older records may still
   // contain the deprecated `stats` object (hambre/energia/diversion) — we
@@ -89,17 +91,44 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const userDoc = await getDoc(doc(db, 'users', uid));
             if (userDoc.exists()) {
               const userData = userDoc.data() as any;
+              // Ensure every user has the default frame (id 0) unlocked and equipped if none is set.
+              try {
+                const ownedItems: number[] = Array.isArray(userData.ownedShopItems) ? userData.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof userData.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  await updateDoc(doc(db, 'users', uid), updates);
+                }
+              } catch (e) {
+                // non-fatal: if update fails, continue; user will be corrected on next sign-in or action
+                console.warn('Failed to ensure default frame for user', uid, e);
+              }
               const data = userData.pet as PetRecord | undefined;
               if (data) {
                 const normalized = normalizePet(data);
                 if (typeof userData.xp === 'number' && typeof normalized.xp !== 'number') {
                   normalized.xp = userData.xp;
                 }
+                if (typeof userData.coins === 'number' && typeof normalized.coins !== 'number') {
+                  normalized.coins = userData.coins;
+                }
+                if (typeof userData.equippedFrame === 'number' && typeof normalized.equippedFrame !== 'number') {
+                  normalized.equippedFrame = userData.equippedFrame;
+                }
                 setPetState(normalized);
                 await AsyncStorage.setItem(localKey, JSON.stringify(normalized));
-              } else if (typeof userData.xp === 'number') {
-                // no pet object but xp exists; ensure UI reflects xp if we have a pet in state
-                setPetState((prev) => prev ? ({ ...prev, xp: userData.xp }) : prev);
+              } else {
+                // no pet object but xp/coins exist; ensure UI reflects them if we have a pet in state
+                setPetState((prev) => {
+                  if (!prev) return prev;
+                  const updated = { ...prev };
+                  if (typeof userData.xp === 'number') updated.xp = userData.xp;
+                  if (typeof userData.coins === 'number') updated.coins = userData.coins;
+                  return updated;
+                });
               }
             }
           } catch (e) {
@@ -111,6 +140,21 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             userSnapUnsub = onSnapshot(doc(db, 'users', uid), async (snap) => {
               if (!snap.exists()) return;
               const d: any = snap.data();
+              // Ensure default frame unlocked/equipped on snapshot as well (covers older users)
+              try {
+                const ownedItems: number[] = Array.isArray(d.ownedShopItems) ? d.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof d.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  // Fire-and-forget; snapshot will reflect the change shortly
+                  updateDoc(doc(db, 'users', uid), updates).catch(() => {});
+                }
+              } catch (e) {
+                // non fatal
+              }
               const localKeyInner = `bichogou_pet_${uid}`;
               // If Firestore has a pet object, prefer it. But apply client-side decay for display
               if (d.pet) {
@@ -160,17 +204,22 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   }, 60 * 1000);
                 }
                 if (typeof d.xp === 'number') petForUI.xp = d.xp;
+                if (typeof d.coins === 'number') petForUI.coins = d.coins;
+                if (typeof d.equippedFrame === 'number') petForUI.equippedFrame = d.equippedFrame;
 
                 setPetState(petForUI);
                 try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petForUI)); } catch {}
                 return;
               }
 
-              // If no pet object but xp changed, merge xp into existing pet state
-              if (typeof d.xp === 'number') {
+              // If no pet object but xp/coins changed, merge into existing pet state
+              if (typeof d.xp === 'number' || typeof d.coins === 'number' || typeof d.equippedFrame === 'number') {
                 setPetState((prev) => {
                   if (!prev) return prev;
-                  const next = { ...prev, xp: d.xp } as PetRecord;
+                  const next = { ...prev } as PetRecord;
+                  if (typeof d.xp === 'number') next.xp = d.xp;
+                  if (typeof d.coins === 'number') next.coins = d.coins;
+                  if (typeof d.equippedFrame === 'number') next.equippedFrame = d.equippedFrame;
                   (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
                   return next;
                 });

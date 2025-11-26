@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Image as RNImage, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
 import { Image as ExpoImage, ImageBackground } from 'expo-image'
+import { usePet } from '../context/PetContext';
+import { mapShopImageById } from '../../shop/shop';
 import { PetState } from '../types/pet.types';
 import { computeMoodFromStats } from '../petEffects';
 import { spriteData, SpriteConfig } from '../types/pet-sprites';
@@ -8,18 +10,7 @@ import { spriteData, SpriteConfig } from '../types/pet-sprites';
 const { width } = Dimensions.get('window');
 const casaScreenWidth = width * 1;
 
-const CASA_IMAGE = require('../../../../assets/casita.png');
 const CASA_PET_RATIO = 0.65; 
-
-// porcentaje de la casa que ocupa la mascota
-// Resolver proporción del asset para mantener la relación
-const resolvedCasa = RNImage.resolveAssetSource(CASA_IMAGE);
-const casaAspect = resolvedCasa.width / resolvedCasa.height;
-const casaScreenHeight = casaScreenWidth / casaAspect;
-
-// Pet viewport dentro de la casa
-const petViewportWidth = casaScreenWidth * CASA_PET_RATIO;
-const petViewportHeight = casaScreenHeight * CASA_PET_RATIO;
 
 
 const PET_SIZE = width * 0.6;
@@ -32,6 +23,12 @@ type PetVisualProps = {
 const displayScale = 8;
 
 const PetVisualComponent: React.FC<PetVisualProps> = ({ type, state }) => {
+  const { pet } = usePet();
+  // determine casa image based on equipped frame (fallback to first frame)
+  const casaImage = useMemo(() => {
+    const fallbackId = undefined;
+    return mapShopImageById(pet?.equippedFrame ?? fallbackId);
+  }, [pet?.equippedFrame]);
   const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state?: PetState): SpriteConfig => {
     const mood = state ? computeMoodFromStats(state) : 'neutral';
     if (spriteData[t] && (spriteData[t] as any)[mood]) return (spriteData[t] as any)[mood] as SpriteConfig;
@@ -108,13 +105,27 @@ const PetVisualComponent: React.FC<PetVisualProps> = ({ type, state }) => {
     overflow: 'hidden' as const,
   };
 
+  // compute casa layout based on selected casa image
+  const { casaScreenHeight, petViewportWidth, petViewportHeight } = useMemo(() => {
+    try {
+      const resolvedCasa = RNImage.resolveAssetSource(casaImage);
+      const casaAspect = resolvedCasa.width / resolvedCasa.height || 1;
+      const casaScreenHeight = casaScreenWidth / casaAspect;
+      const petViewportWidth = casaScreenWidth * CASA_PET_RATIO;
+      const petViewportHeight = casaScreenHeight * CASA_PET_RATIO;
+      return { casaScreenHeight, petViewportWidth, petViewportHeight };
+    } catch (e) {
+      return { casaScreenHeight: casaScreenWidth * 0.6, petViewportWidth: casaScreenWidth * CASA_PET_RATIO, petViewportHeight: casaScreenWidth * 0.6 * CASA_PET_RATIO };
+    }
+  }, [casaImage]);
+
 return (
   <View style={styles.container}>
     <ImageBackground
-      source={CASA_IMAGE}
+        source={casaImage}
       style={{
         width: casaScreenWidth,
-        height: casaScreenHeight,
+          height: casaScreenHeight,
         justifyContent: 'center',
         alignItems: 'center',
       }}

@@ -6,7 +6,6 @@ import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
 import StatEditorModal from './StatEditorModal';
 import LevelBadge from './LevelBadge';
-import FloatingButton from './FloatingButton';
 import styles from './Pet.styles';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';
@@ -293,12 +292,20 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
           visible={chestOpen}
           onClose={handleCloseChest}
           AchievementsComponent={AchievementsPanel}
-          backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
+          backgroundImage={undefined}
         />
         <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
           <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
         </Pressable>
-        <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} />
+        <ShopModal 
+          visible={shopOpen} 
+          onClose={() => setShopOpen(false)} 
+          userCoins={pet?.coins ?? 0}
+          onPurchaseSuccess={() => {
+            // The PetContext will automatically sync the new coins value from Firestore
+            console.log('Purchase completed, coins will sync automatically');
+          }}
+        />
       </View>
     </Animated.View>
   );
