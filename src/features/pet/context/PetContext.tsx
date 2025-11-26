@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot } from '../../../lib/firebase';
+import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot, updateDoc, arrayUnion } from '../../../lib/firebase';
 import { applyDecayToStats } from '../petEffects';
 
 export type PetType = 'bear' | 'fox' | 'frog';
@@ -91,6 +91,21 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const userDoc = await getDoc(doc(db, 'users', uid));
             if (userDoc.exists()) {
               const userData = userDoc.data() as any;
+              // Ensure every user has the default frame (id 0) unlocked and equipped if none is set.
+              try {
+                const ownedItems: number[] = Array.isArray(userData.ownedShopItems) ? userData.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof userData.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  await updateDoc(doc(db, 'users', uid), updates);
+                }
+              } catch (e) {
+                // non-fatal: if update fails, continue; user will be corrected on next sign-in or action
+                console.warn('Failed to ensure default frame for user', uid, e);
+              }
               const data = userData.pet as PetRecord | undefined;
               if (data) {
                 const normalized = normalizePet(data);
@@ -125,6 +140,21 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             userSnapUnsub = onSnapshot(doc(db, 'users', uid), async (snap) => {
               if (!snap.exists()) return;
               const d: any = snap.data();
+              // Ensure default frame unlocked/equipped on snapshot as well (covers older users)
+              try {
+                const ownedItems: number[] = Array.isArray(d.ownedShopItems) ? d.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof d.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  // Fire-and-forget; snapshot will reflect the change shortly
+                  updateDoc(doc(db, 'users', uid), updates).catch(() => {});
+                }
+              } catch (e) {
+                // non fatal
+              }
               const localKeyInner = `bichogou_pet_${uid}`;
               // If Firestore has a pet object, prefer it. But apply client-side decay for display
               if (d.pet) {

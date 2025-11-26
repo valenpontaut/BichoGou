@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { shopData } from './shop';
-import { FONT_FAMILY } from '../../styles/theme';
+import { FONT_FAMILY, COLORS } from '../../styles/theme';
 import styles from '../pet/components/Pet.styles';
 import { purchaseShopItem, fetchOwnedShopItems } from '../../services/shop';
 import { auth } from '../../lib/firebase';
@@ -35,7 +35,7 @@ const imgFrameLimon = require('../../../assets/shop/limon.png');
 const imgFrameTv = require('../../../assets/shop/tv.png');
 
 // fallback por si una imagen no existe
-const imgDefault = require('../../../assets/shop/basic.png');
+const imgDefault = require('../../../assets/shop/default.png');
 
 const mapShopImage = (path?: string) => {
   if (!path) return imgDefault;
@@ -56,9 +56,22 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
   const [ownedItems, setOwnedItems] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [purchasing, setPurchasing] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'casas' | 'ropa' | 'items'>('casas');
   
-  const frames = shopData.frames;
-  
+  // Exclude the default frame (id 0) from the shop listing — it's granted to all users
+  const frames = shopData.frames.filter(f => f.id !== 0);
+  const MODAL_INNER_HEIGHT = Math.min(520, Math.max(420, Math.round(SCREEN_W * 0.8)));
+
+  const Tab = ({ id, title }: { id: 'casas' | 'ropa' | 'items'; title: string }) => (
+    <Pressable
+      onPress={() => setActiveTab(id)}
+      style={[styles.tab, activeTab === id ? styles.tabActive : undefined]}
+      android_ripple={{ color: 'rgba(0,0,0,0.06)' }}
+    >
+      <Text style={[styles.tabText, activeTab === id ? styles.tabTextActive : undefined]}>{title}</Text>
+    </Pressable>
+  );
+
   // Load owned items when modal opens
   useEffect(() => {
     if (visible) {
@@ -118,8 +131,53 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
     }
   };
   
-  // Filter out owned items
-  const availableFrames = frames.filter(item => !ownedItems.includes(item.id));
+  const renderFrameItem = (item: typeof frames[number]) => {
+    const canAfford = userCoins >= item.price;
+    const isPurchasing = purchasing === item.id;
+    const owned = ownedItems.includes(item.id);
+
+    return (
+      <View key={item.id} style={styles.item}>
+        <Image
+          source={mapShopImage(item.image)}
+          style={styles.itemImage}
+          resizeMode="contain"
+        />
+        <View style={styles.itemInfo}>
+          <Text style={[styles.itemName, { color: COLORS.mainText }]}>{item.name}</Text>
+          <View style={localStyles.priceRow}>
+            <Image source={COIN_IMAGE} style={localStyles.priceCoinIcon} resizeMode="contain" />
+            <Text style={[styles.itemLevel, !canAfford && localStyles.insufficientText, { color: COLORS.mainText }]}>
+              {item.price}
+            </Text>
+          </View>
+        </View>
+        {owned ? (
+          <View style={localStyles.unlockedOverlay}>
+            <Text style={localStyles.unlockedOverlayText}>DESBLOQUEADO</Text>
+          </View>
+        ) : (
+          <Pressable 
+            style={[
+              localStyles.buyButton,
+              !canAfford && localStyles.buyButtonDisabled,
+              isPurchasing && localStyles.buyButtonPurchasing
+            ]}
+            onPress={() => handlePurchase(item.id, item.price)}
+            disabled={!canAfford || isPurchasing}
+          >
+            {isPurchasing ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text style={localStyles.buyButtonText}>
+                {canAfford ? 'Comprar' : 'Sin monedas'}
+              </Text>
+            )}
+          </Pressable>
+        )}
+      </View>
+    );
+  };
 
   return (
     <Modal
@@ -152,58 +210,43 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
             </View>
 
             <View style={styles.body}>
-              <View style={styles.innerPanel}>
+              <View style={styles.tabsRow}>
+                <View style={styles.tabsContainer}>
+                  <Tab id="casas" title="Casas" />
+                  <Tab id="ropa" title="Ropa" />
+                  <Tab id="items" title="Ítems" />
+                </View>
+              </View>
+
+              <View style={[styles.innerPanel, { height: MODAL_INNER_HEIGHT }]}>
                 {loading ? (
                   <View style={localStyles.loadingContainer}>
                     <ActivityIndicator size="large" color="#fdc33b" />
                   </View>
                 ) : (
-                  <ScrollView contentContainerStyle={styles.scroll}>
-                    {availableFrames.length === 0 ? (
-                      <View style={localStyles.emptyContainer}>
-                        <Text style={localStyles.emptyText}>¡Ya tienes todos los items!</Text>
-                      </View>
-                    ) : (
-                      availableFrames.map((item) => {
-                        const canAfford = userCoins >= item.price;
-                        const isPurchasing = purchasing === item.id;
-                        
-                        return (
-                          <View key={item.id} style={styles.item}>
-                            <Image
-                              source={mapShopImage(item.image)}
-                              style={styles.itemImage}
-                              resizeMode="contain"
-                            />
-                            <View style={styles.itemInfo}>
-                              <Text style={styles.itemName}>{item.name}</Text>
-                              <View style={localStyles.priceRow}>
-                                <Image source={COIN_IMAGE} style={localStyles.priceCoinIcon} resizeMode="contain" />
-                                <Text style={[styles.itemLevel, !canAfford && localStyles.insufficientText]}>
-                                  {item.price}
-                                </Text>
-                              </View>
-                            </View>
-                            <Pressable 
-                              style={[
-                                localStyles.buyButton,
-                                !canAfford && localStyles.buyButtonDisabled,
-                                isPurchasing && localStyles.buyButtonPurchasing
-                              ]}
-                              onPress={() => handlePurchase(item.id, item.price)}
-                              disabled={!canAfford || isPurchasing}
-                            >
-                              {isPurchasing ? (
-                                <ActivityIndicator size="small" color="#fff" />
-                              ) : (
-                                <Text style={localStyles.buyButtonText}>
-                                  {canAfford ? 'Comprar' : 'Sin monedas'}
-                                </Text>
-                              )}
-                            </Pressable>
+                  <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll}>
+                    {activeTab === 'casas' && (
+                      <>
+                        {frames.length === 0 ? (
+                          <View style={localStyles.emptyContainer}>
+                            <Text style={[localStyles.emptyText, { color: COLORS.mainText }]}>No hay casas disponibles.</Text>
                           </View>
-                        );
-                      })
+                        ) : (
+                          frames.map((item) => renderFrameItem(item))
+                        )}
+                      </>
+                    )}
+
+                    {activeTab === 'ropa' && (
+                      <View style={localStyles.placeholderSection}>
+                        <Text style={[localStyles.placeholderText, { color: COLORS.mainText }]}>Próximamente</Text>
+                      </View>
+                    )}
+
+                    {activeTab === 'items' && (
+                      <View style={localStyles.placeholderSection}>
+                        <Text style={[localStyles.placeholderText, { color: COLORS.mainText }]}>Próximamente</Text>
+                      </View>
                     )}
                   </ScrollView>
                 )}
@@ -228,7 +271,12 @@ const localStyles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.15)',
     borderRadius: 16,
     gap: 6,
+    alignSelf: 'center',
+    marginLeft: 8,
+    marginRight: 8,
+    zIndex: 1,
   },
+  
   coinIcon: {
     width: 20,
     height: 20,
@@ -236,7 +284,7 @@ const localStyles = StyleSheet.create({
   coinsText: {
     fontSize: 18,
     fontFamily: FONT_FAMILY.boldText,
-    color: '#fdc33b',
+    color: COLORS.mainText,
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
@@ -256,7 +304,7 @@ const localStyles = StyleSheet.create({
   emptyText: {
     fontFamily: FONT_FAMILY.regularText,
     fontSize: 16,
-    color: '#fff',
+    color: COLORS.mainText,
     textAlign: 'center',
   },
   priceRow: {
@@ -290,7 +338,54 @@ const localStyles = StyleSheet.create({
   buyButtonText: {
     fontFamily: FONT_FAMILY.regularText,
     fontSize: 12,
-    color: '#fff',
+    color: COLORS.mainText,
     textAlign: 'center',
+  },
+  unlockedContainer: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 100,
+  },
+  unlockedText: {
+    fontFamily: FONT_FAMILY.boldText,
+    fontSize: 12,
+    color: COLORS.mainText,
+  },
+  sectionHeader: {
+    marginTop: 12,
+    marginBottom: 8,
+    paddingHorizontal: 6,
+  },
+  sectionTitle: {
+    fontFamily: FONT_FAMILY.boldText,
+    fontSize: 16,
+    color: COLORS.mainText,
+  },
+  placeholderSection: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  placeholderText: {
+    fontFamily: FONT_FAMILY.regularText,
+    fontSize: 14,
+    color: COLORS.mainText,
+  },
+  unlockedOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  unlockedOverlayText: {
+    fontFamily: FONT_FAMILY.boldText,
+    fontSize: 18,
+    color: '#fff',
+    letterSpacing: 1,
   },
 });

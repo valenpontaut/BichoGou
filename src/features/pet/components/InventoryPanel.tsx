@@ -13,13 +13,13 @@ import { fetchOwnedShopItems, equipShopItem } from '../../../services/shop';
 import { usePet } from '../context/PetContext';
 import { shopData } from '../../shop/shop';
 import { auth } from '../../../lib/firebase';
-import { FONT_FAMILY } from '../../../styles/theme';
+import { FONT_FAMILY, COLORS } from '../../../styles/theme';
 
 // Map shop images
 const imgFrameBasic = require('../../../../assets/shop/basic.png');
 const imgFrameLimon = require('../../../../assets/shop/limon.png');
 const imgFrameTv = require('../../../../assets/shop/tv.png');
-const imgDefault = require('../../../../assets/shop/basic.png');
+const imgDefault = require('../../../../assets/shop/default.png');
 
 const mapShopImage = (path?: string) => {
   if (!path) return imgDefault;
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FONT_FAMILY.boldText,
     fontSize: 18,
-    color: '#fff',
+    color: COLORS.mainText,
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   itemName: {
     fontFamily: FONT_FAMILY.regularText,
     fontSize: 12,
-    color: '#fff',
+    color: COLORS.mainText,
     textAlign: 'center',
   },
   loadingContainer: {
@@ -189,14 +189,14 @@ const styles = StyleSheet.create({
   emptyText: {
     fontFamily: FONT_FAMILY.boldText,
     fontSize: 16,
-    color: '#fff',
+    color: COLORS.mainText,
     textAlign: 'center',
     marginBottom: 8,
   },
   emptySubtext: {
     fontFamily: FONT_FAMILY.regularText,
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: COLORS.text,
     textAlign: 'center',
   },
   itemCardSelected: {
