@@ -13,6 +13,7 @@ export type PetRecord = {
   level?: number;
   xp?: number;
   coins?: number;
+  equippedFrame?: number;
   
   // Flattened stat fields (values are 0..100). Older records may still
   // contain the deprecated `stats` object (hambre/energia/diversion) — we
@@ -99,6 +100,9 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 if (typeof userData.coins === 'number' && typeof normalized.coins !== 'number') {
                   normalized.coins = userData.coins;
                 }
+                if (typeof userData.equippedFrame === 'number' && typeof normalized.equippedFrame !== 'number') {
+                  normalized.equippedFrame = userData.equippedFrame;
+                }
                 setPetState(normalized);
                 await AsyncStorage.setItem(localKey, JSON.stringify(normalized));
               } else {
@@ -171,6 +175,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 }
                 if (typeof d.xp === 'number') petForUI.xp = d.xp;
                 if (typeof d.coins === 'number') petForUI.coins = d.coins;
+                if (typeof d.equippedFrame === 'number') petForUI.equippedFrame = d.equippedFrame;
 
                 setPetState(petForUI);
                 try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petForUI)); } catch {}
@@ -178,12 +183,13 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               }
 
               // If no pet object but xp/coins changed, merge into existing pet state
-              if (typeof d.xp === 'number' || typeof d.coins === 'number') {
+              if (typeof d.xp === 'number' || typeof d.coins === 'number' || typeof d.equippedFrame === 'number') {
                 setPetState((prev) => {
                   if (!prev) return prev;
                   const next = { ...prev } as PetRecord;
                   if (typeof d.xp === 'number') next.xp = d.xp;
                   if (typeof d.coins === 'number') next.coins = d.coins;
+                  if (typeof d.equippedFrame === 'number') next.equippedFrame = d.equippedFrame;
                   (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
                   return next;
                 });

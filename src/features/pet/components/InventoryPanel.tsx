@@ -6,8 +6,11 @@ import {
   Image,
   StyleSheet,
   ActivityIndicator,
+  Pressable,
+  Alert,
 } from 'react-native';
-import { fetchOwnedShopItems } from '../../../services/shop';
+import { fetchOwnedShopItems, equipShopItem } from '../../../services/shop';
+import { usePet } from '../context/PetContext';
 import { shopData } from '../../shop/shop';
 import { auth } from '../../../lib/firebase';
 import { FONT_FAMILY } from '../../../styles/theme';
@@ -30,6 +33,8 @@ const mapShopImage = (path?: string) => {
 const InventoryPanel: React.FC = () => {
   const [ownedItems, setOwnedItems] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
+  const [equipping, setEquipping] = useState<number | null>(null);
+  const { pet } = usePet();
 
   useEffect(() => {
     loadOwnedItems();
@@ -75,16 +80,57 @@ const InventoryPanel: React.FC = () => {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Tus Items</Text>
       <View style={styles.itemsGrid}>
-        {ownedShopItems.map((item) => (
-          <View key={item.id} style={styles.itemCard}>
-            <Image
-              source={mapShopImage(item.image)}
-              style={styles.itemImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.itemName}>{item.name}</Text>
-          </View>
-        ))}
+        {ownedShopItems.map((item) => {
+          const isEquipped = pet?.equippedFrame === item.id;
+          const isBusy = equipping === item.id;
+          return (
+            <Pressable
+              key={item.id}
+              style={[styles.itemCard, isEquipped ? styles.itemCardSelected : undefined]}
+              onPress={async () => {
+                const userId = auth.currentUser?.uid;
+                if (!userId) {
+                  Alert.alert('Error', 'Debes iniciar sesión para equipar items');
+                  return;
+                }
+                if (isEquipped) return;
+                try {
+                  setEquipping(item.id);
+                  const res = await equipShopItem(userId, item.id);
+                  if (!res.success) {
+                    Alert.alert('Error', res.message || 'No se pudo equipar');
+                  }
+                  // on success, PetContext snapshot will update equippedFrame and UI
+                } catch (e) {
+                  console.error('equip error', e);
+                  Alert.alert('Error', 'Fallo al equipar el item');
+                } finally {
+                  setEquipping(null);
+                }
+              }}
+              disabled={isBusy}
+            >
+              <View style={styles.imageWrapper}>
+                <Image
+                  source={mapShopImage(item.image)}
+                  style={styles.itemImage}
+                  resizeMode="contain"
+                />
+                {isBusy && (
+                  <View style={styles.imageOverlay}>
+                    <ActivityIndicator size="small" color="#fff" />
+                  </View>
+                )}
+                {isEquipped && (
+                  <View style={styles.selectedBadge}>
+                    <Text style={styles.selectedBadgeText}>✓</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.itemName}>{item.name}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </ScrollView>
   );
@@ -152,6 +198,47 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: 'rgba(255, 255, 255, 0.7)',
     textAlign: 'center',
+  },
+  itemCardSelected: {
+    borderColor: '#fdc33b',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  imageWrapper: {
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    marginBottom: 8,
+  },
+  imageOverlay: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  selectedBadge: {
+    position: 'absolute',
+    right: -6,
+    top: -6,
+    backgroundColor: '#fdc33b',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  selectedBadgeText: {
+    fontFamily: FONT_FAMILY.boldText,
+    color: '#222',
+    fontSize: 14,
   },
 });
 

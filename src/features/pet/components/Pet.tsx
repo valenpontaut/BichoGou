@@ -293,7 +293,7 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
           visible={chestOpen}
           onClose={handleCloseChest}
           AchievementsComponent={AchievementsPanel}
-          backgroundImage={undefined} // o require('.../chest-wood.png') si querés usar imagen
+          backgroundImage={undefined}
         />
         <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
           <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
