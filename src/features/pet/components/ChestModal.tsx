@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { FONT_FAMILY } from '../../../styles/theme';
 import styles from './Pet.styles';
+import InventoryPanel from './InventoryPanel';
 
 type Props = {
   visible: boolean;
@@ -72,7 +73,7 @@ const ChestModal: React.FC<Props> = ({
     </ScrollView>
   );
 
-  const ActiveInner = activeTab === 'achievements' ? (AchievementsComponent ?? AchievementsPlaceholder) : (SavedComponent ?? SavedPlaceholder);
+  const ActiveInner = activeTab === 'achievements' ? (AchievementsComponent ?? AchievementsPlaceholder) : (SavedComponent ?? InventoryPanel);
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>

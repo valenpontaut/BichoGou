@@ -1,7 +1,7 @@
 export type ShopItem = {
   id: number;
   name: string;
-  level: number;
+  price: number;
   image: string;
 };
 
@@ -14,19 +14,19 @@ export const shopData: ShopData = {
     { 
       id: 1,
       name: 'Marco Basic',
-      level: 0,
+      price: 5,
       image: '../../../../assets/shop/basic.png',
     }, 
     { 
       id: 2,
       name: 'Marco Limon',
-      level: 5,
+      price: 10,
       image: '../../../../assets/shop/limon.png',
     }, 
     { 
       id: 3,
       name: 'Marco tv',
-      level: 10,
+      price: 15,
       image: '../../../../assets/shop/tv.png',
     }, 
   ]

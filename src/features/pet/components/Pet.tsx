@@ -298,7 +298,15 @@ export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences 
         <Pressable onPress={() => setShopOpen(true)} style={styles.shopButtonWrapper}>
           <Image source={require('../../../../assets/buttons/shop.png')} style={styles.chestButtonImage} />
         </Pressable>
-        <ShopModal visible={shopOpen} onClose={() => setShopOpen(false)} userCoins={pet?.coins ?? 0} />
+        <ShopModal 
+          visible={shopOpen} 
+          onClose={() => setShopOpen(false)} 
+          userCoins={pet?.coins ?? 0}
+          onPurchaseSuccess={() => {
+            // The PetContext will automatically sync the new coins value from Firestore
+            console.log('Purchase completed, coins will sync automatically');
+          }}
+        />
       </View>
     </Animated.View>
   );

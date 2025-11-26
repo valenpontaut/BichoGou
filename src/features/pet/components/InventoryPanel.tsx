@@ -1,0 +1,158 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
+import { fetchOwnedShopItems } from '../../../services/shop';
+import { shopData } from '../../shop/shop';
+import { auth } from '../../../lib/firebase';
+import { FONT_FAMILY } from '../../../styles/theme';
+
+// Map shop images
+const imgFrameBasic = require('../../../../assets/shop/basic.png');
+const imgFrameLimon = require('../../../../assets/shop/limon.png');
+const imgFrameTv = require('../../../../assets/shop/tv.png');
+const imgDefault = require('../../../../assets/shop/basic.png');
+
+const mapShopImage = (path?: string) => {
+  if (!path) return imgDefault;
+  const p = path.toLowerCase();
+  if (p.includes('basic')) return imgFrameBasic;
+  if (p.includes('limon')) return imgFrameLimon;
+  if (p.includes('tv')) return imgFrameTv;
+  return imgDefault;
+};
+
+const InventoryPanel: React.FC = () => {
+  const [ownedItems, setOwnedItems] = useState<number[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadOwnedItems();
+  }, []);
+
+  const loadOwnedItems = async () => {
+    try {
+      const userId = auth.currentUser?.uid;
+      if (!userId) {
+        setLoading(false);
+        return;
+      }
+      
+      const items = await fetchOwnedShopItems(userId);
+      setOwnedItems(items);
+    } catch (error) {
+      console.error('Error loading owned items:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const ownedShopItems = shopData.frames.filter(item => ownedItems.includes(item.id));
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#fdc33b" />
+      </View>
+    );
+  }
+
+  if (ownedShopItems.length === 0) {
+    return (
+      <ScrollView contentContainerStyle={styles.emptyContainer}>
+        <Text style={styles.emptyText}>Aún no tienes items desbloqueados.</Text>
+        <Text style={styles.emptySubtext}>Completa experiencias para ganar monedas y comprar en la tienda!</Text>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Tus Items</Text>
+      <View style={styles.itemsGrid}>
+        {ownedShopItems.map((item) => (
+          <View key={item.id} style={styles.itemCard}>
+            <Image
+              source={mapShopImage(item.image)}
+              style={styles.itemImage}
+              resizeMode="contain"
+            />
+            <Text style={styles.itemName}>{item.name}</Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 16,
+  },
+  title: {
+    fontFamily: FONT_FAMILY.boldText,
+    fontSize: 18,
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  itemsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  itemCard: {
+    width: 120,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  itemImage: {
+    width: 80,
+    height: 80,
+    marginBottom: 8,
+  },
+  itemName: {
+    fontFamily: FONT_FAMILY.regularText,
+    fontSize: 12,
+    color: '#fff',
+    textAlign: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+  },
+  emptyText: {
+    fontFamily: FONT_FAMILY.boldText,
+    fontSize: 16,
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontFamily: FONT_FAMILY.regularText,
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'center',
+  },
+});
+
+export default InventoryPanel;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -8,11 +8,15 @@ import {
   StyleSheet,
   ScrollView,
   Dimensions,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 
 import { shopData } from './shop';
 import { FONT_FAMILY } from '../../styles/theme';
 import styles from '../pet/components/Pet.styles';
+import { purchaseShopItem, fetchOwnedShopItems } from '../../services/shop';
+import { auth } from '../../lib/firebase';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
@@ -20,6 +24,7 @@ type ShopModalProps = {
   visible: boolean;
   onClose: () => void;
   userCoins?: number;
+  onPurchaseSuccess?: () => void;
 };
 
 
@@ -47,8 +52,74 @@ const mapShopImage = (path?: string) => {
 
 const COIN_IMAGE = require('../../../assets/stats/coin.png');
 
-export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoins = 0 }) => {
+export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoins = 0, onPurchaseSuccess }) => {
+  const [ownedItems, setOwnedItems] = useState<number[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [purchasing, setPurchasing] = useState<number | null>(null);
+  
   const frames = shopData.frames;
+  
+  // Load owned items when modal opens
+  useEffect(() => {
+    if (visible) {
+      loadOwnedItems();
+    }
+  }, [visible]);
+  
+  const loadOwnedItems = async () => {
+    const userId = auth.currentUser?.uid;
+    if (!userId) return;
+    
+    setLoading(true);
+    try {
+      const owned = await fetchOwnedShopItems(userId);
+      setOwnedItems(owned);
+    } catch (e) {
+      console.warn('Failed to load owned items', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const handlePurchase = async (itemId: number, itemPrice: number) => {
+    const userId = auth.currentUser?.uid;
+    if (!userId) {
+      Alert.alert('Error', 'Debes iniciar sesión para comprar items');
+      return;
+    }
+    
+    // Check if user has enough coins
+    if (userCoins < itemPrice) {
+      Alert.alert('Monedas insuficientes', `Necesitas ${itemPrice} monedas para comprar este item. Tienes ${userCoins}.`);
+      return;
+    }
+    
+    setPurchasing(itemId);
+    try {
+      const result = await purchaseShopItem(userId, itemId, itemPrice);
+      
+      if (result.success) {
+        // Add item to owned list locally
+        setOwnedItems(prev => [...prev, itemId]);
+        Alert.alert('¡Compra exitosa!', 'El item ha sido desbloqueado');
+        
+        // Notify parent to refresh user data
+        if (onPurchaseSuccess) {
+          onPurchaseSuccess();
+        }
+      } else {
+        Alert.alert('Error', result.message || 'No se pudo completar la compra');
+      }
+    } catch (e) {
+      Alert.alert('Error', 'Ocurrió un error al procesar la compra');
+      console.error('Purchase error', e);
+    } finally {
+      setPurchasing(null);
+    }
+  };
+  
+  // Filter out owned items
+  const availableFrames = frames.filter(item => !ownedItems.includes(item.id));
 
   return (
     <Modal
@@ -82,23 +153,60 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
 
             <View style={styles.body}>
               <View style={styles.innerPanel}>
-                <ScrollView contentContainerStyle={styles.scroll}>
-                  {frames.map((item) => (
-                    <View key={item.id} style={styles.item}>
-                      <Image
-                        source={mapShopImage(item.image)}
-                        style={styles.itemImage}
-                        resizeMode="contain"
-                      />
-                      <View style={styles.itemInfo}>
-                        <Text style={styles.itemName}>{item.name}</Text>
-                        <Text style={styles.itemLevel}>
-                          Nivel requerido: {item.level}
-                        </Text>
+                {loading ? (
+                  <View style={localStyles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#fdc33b" />
+                  </View>
+                ) : (
+                  <ScrollView contentContainerStyle={styles.scroll}>
+                    {availableFrames.length === 0 ? (
+                      <View style={localStyles.emptyContainer}>
+                        <Text style={localStyles.emptyText}>¡Ya tienes todos los items!</Text>
                       </View>
-                    </View>
-                  ))}
-                </ScrollView>
+                    ) : (
+                      availableFrames.map((item) => {
+                        const canAfford = userCoins >= item.price;
+                        const isPurchasing = purchasing === item.id;
+                        
+                        return (
+                          <View key={item.id} style={styles.item}>
+                            <Image
+                              source={mapShopImage(item.image)}
+                              style={styles.itemImage}
+                              resizeMode="contain"
+                            />
+                            <View style={styles.itemInfo}>
+                              <Text style={styles.itemName}>{item.name}</Text>
+                              <View style={localStyles.priceRow}>
+                                <Image source={COIN_IMAGE} style={localStyles.priceCoinIcon} resizeMode="contain" />
+                                <Text style={[styles.itemLevel, !canAfford && localStyles.insufficientText]}>
+                                  {item.price}
+                                </Text>
+                              </View>
+                            </View>
+                            <Pressable 
+                              style={[
+                                localStyles.buyButton,
+                                !canAfford && localStyles.buyButtonDisabled,
+                                isPurchasing && localStyles.buyButtonPurchasing
+                              ]}
+                              onPress={() => handlePurchase(item.id, item.price)}
+                              disabled={!canAfford || isPurchasing}
+                            >
+                              {isPurchasing ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                              ) : (
+                                <Text style={localStyles.buyButtonText}>
+                                  {canAfford ? 'Comprar' : 'Sin monedas'}
+                                </Text>
+                              )}
+                            </Pressable>
+                          </View>
+                        );
+                      })
+                    )}
+                  </ScrollView>
+                )}
               </View>
 
             </View>
@@ -132,5 +240,57 @@ const localStyles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontFamily: FONT_FAMILY.regularText,
+    fontSize: 16,
+    color: '#fff',
+    textAlign: 'center',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  priceCoinIcon: {
+    width: 16,
+    height: 16,
+  },
+  insufficientText: {
+    color: '#ff6b6b',
+  },
+  buyButton: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    minWidth: 100,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buyButtonDisabled: {
+    backgroundColor: '#666',
+    opacity: 0.5,
+  },
+  buyButtonPurchasing: {
+    backgroundColor: '#2196F3',
+  },
+  buyButtonText: {
+    fontFamily: FONT_FAMILY.regularText,
+    fontSize: 12,
+    color: '#fff',
+    textAlign: 'center',
   },
 });
