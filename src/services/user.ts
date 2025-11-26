@@ -25,9 +25,16 @@ export interface User {
         inAppRecommendations: boolean;
     };
   preferences: UserPreferences;
+  hostRole: {
+    enabled: boolean;
+    dni?: string;
+    phoneNumber?: string;
+  }
 }
 
 export type UserDocument = User & { id: string };
+
+export const HOST_LEVEL_REQUIRED = 1;
 
 /**
  * Obtiene la información de un usuario desde Firestore según su ID
@@ -74,6 +81,8 @@ export const createUser = async (userId: string, userData: User): Promise<void> 
     petNecesities: true,
     inAppRecommendations: true,
   };
+
+  userData.hostRole = {enabled: false};
 
   try {
     const userDocRef = doc(db, "users", userId);

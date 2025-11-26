@@ -24,3 +24,7 @@ npx tsx scripts/user-data-update/user-notification-settings.ts
 ``` bash
 npx tsx scripts/user-data-update/user-preferences-reset.ts
 ```
+
+``` bash
+npx tsx scripts/user-data-update/user-hostRole-reset.ts
+```

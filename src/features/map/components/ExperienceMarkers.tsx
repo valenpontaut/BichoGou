@@ -5,8 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { ExperienceDoc } from '../../../services/experiences';
 
-const fallbackImage = require('../../../../images/cafecito-patio.jpeg');
-
 const CATEGORY_ICONS: Record<string, ImageSourcePropType> = {
   gastronomia: require('../../../../assets/achievements/gastro-bronce.png'),
   entretenimiento: require('../../../../assets/achievements/entre-bronce.png'),
@@ -54,7 +52,7 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
       const lat = experience.location?.lat ?? 0;
       const long = experience.location?.long ?? 0;
       const categoryIcon = getCategoryIcon(experience);
-      let previewSource: ImageSourcePropType = fallbackImage;
+      let previewSource: ImageSourcePropType | undefined;
 
       if (experience.thumbnailUrl) {
         previewSource = { uri: experience.thumbnailUrl };

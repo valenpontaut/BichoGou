@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
-import { ExperienceMiniCard } from './ExperienceMiniCard';
-import type { ExperienceMiniCardProps } from './ExperienceMiniCard';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 import ExperienceDetails from './ExperienceDetails';
 import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from '../../lib/firebase';
 
-type ExperienceItem = ExperienceCardProps | ExperienceMiniCardProps;
+type ExperienceItem = ExperienceCardProps;
 
 type ExperiencesListProps = {
   experiences: ExperienceItem[];
@@ -80,16 +78,6 @@ export const ExperiencesList: React.FC<ExperiencesListProps> = ({
   }, []);
 
   const renderItem = ({ item }: { item: ExperienceItem }) => {
-    if (variant === 'mini') {
-      return (
-        <ExperienceMiniCard
-          id={item.id}
-          title={item.title}
-          imageUri={item.imageUri}
-          onPress={onCardPress}
-        />
-      );
-    }
     const isCompleted = completedIds.has(item.id);
 
     // Chequea que la experiencia empiece hoy
