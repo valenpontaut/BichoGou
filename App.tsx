@@ -6,16 +6,16 @@ import { MusicProvider } from './src/contexts/MusicContext';
 import { StatusBar } from 'expo-status-bar';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { MainApp } from './src/navigation/MainApp';
-import { PetCreationScreen} from './src/screens/PetCreationScreen';
+import { PetCreationScreen } from './src/screens/PetCreationScreen';
 import { AuthWrapper } from './src/shared/components/AuthWrapper';
 import { useFonts } from 'expo-font';
 
 type Screen = 'Login' | 'PetCreation' | 'MainApp';
 
 function App() {
-  
   const [currentScreen, setCurrentScreen] = useState<Screen>('Login');
-  
+  const [startTutorialOnMain, setStartTutorialOnMain] = useState<boolean>(false);
+
   const [fontsLoaded] = useFonts({
     'PressStart2P': require('./assets/fonts/PressStart2P-Regular.ttf'),
     'Esoteric': require('./assets/fonts/Esoteric.ttf'),
@@ -33,6 +33,7 @@ function App() {
 
   const handleAuthStateChange = (isAuthenticated: boolean) => {
     if (isAuthenticated && currentScreen === 'Login') {
+      setStartTutorialOnMain(false);
       setCurrentScreen('MainApp');
     } else if (!isAuthenticated && currentScreen !== 'Login') {
       setCurrentScreen('Login');
@@ -44,24 +45,40 @@ function App() {
       case 'Login':
         return (
           <LoginScreen
-            onLogin={() => setCurrentScreen('MainApp')}
+            onLogin={() => {
+              setCurrentScreen('MainApp');
+              setStartTutorialOnMain(false);
+            }}
             onSignUp={() => setCurrentScreen('PetCreation')}
           />
         );
       case 'PetCreation':
         return (
           <PetCreationScreen
-            onComplete={() => setCurrentScreen('MainApp')}
+            onComplete={() => {
+              setCurrentScreen('MainApp');
+              setStartTutorialOnMain(true);
+            }}
           />
         );
       case 'MainApp':
-        return <MainApp 
-        onLogout={() => setCurrentScreen('Login')} 
-        onRequestPetCreation={() => setCurrentScreen('PetCreation')} />;
+        return (
+          <MainApp
+            startTutorialOnMount={startTutorialOnMain}
+            onLogout={() => {
+              setStartTutorialOnMain(false);
+              setCurrentScreen('Login');
+            }}
+            onRequestPetCreation={() => setCurrentScreen('PetCreation')}
+          />
+        );
       default:
         return (
           <LoginScreen
-            onLogin={() => setCurrentScreen('MainApp')}
+            onLogin={() => {
+              setStartTutorialOnMain(false);
+              setCurrentScreen('MainApp');
+            }}
             onSignUp={() => setCurrentScreen('PetCreation')}
           />
         );
@@ -74,8 +91,7 @@ function App() {
         <ExperiencesCacheProvider>
           <MusicProvider>
             <AuthWrapper onAuthStateChange={handleAuthStateChange}>
-              <StatusBar
-              />
+              <StatusBar />
               {renderScreen()}
             </AuthWrapper>
           </MusicProvider>
@@ -84,4 +100,5 @@ function App() {
     </GestureHandlerRootView>
   );
 }
+
 export default App;
