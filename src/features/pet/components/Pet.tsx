@@ -6,7 +6,6 @@ import { PetVisual } from './PetVisual'; // minimal sprite-only visual
 import StatSquare from './StatSquare';
 import StatEditorModal from './StatEditorModal';
 import LevelBadge from './LevelBadge';
-import FloatingButton from './FloatingButton';
 import styles from './Pet.styles';
 import { usePet } from '../context/PetContext';
 import { usePetState } from '../hooks/usePetState';

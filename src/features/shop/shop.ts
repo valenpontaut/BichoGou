@@ -13,7 +13,7 @@ export const shopData: ShopData = {
   frames: [
     {
       id: 0,
-      name: 'Default Frame',
+      name: 'Marco Default',
       price: 0,
       image: '../../../assets/shop/default.png',
     },
@@ -31,7 +31,7 @@ export const shopData: ShopData = {
     }, 
     { 
       id: 3,
-      name: 'Marco tv',
+      name: 'Marco TV',
       price: 15,
       image: '../../../assets/shop/tv.png',
     }, 

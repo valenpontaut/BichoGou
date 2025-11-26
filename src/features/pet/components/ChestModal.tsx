@@ -30,6 +30,7 @@ type Props = {
 };
 
 const { width: SCREEN_W } = Dimensions.get('window');
+const MODAL_INNER_HEIGHT = Math.min(520, Math.max(420, Math.round(SCREEN_W * 0.8)));
 
 const DEFAULT_MEDAL = require('../../../../assets/buttons/medal.png');
 const DEFAULT_BOOKMARK = require('../../../../assets/buttons/bookmark.png');
@@ -60,14 +61,14 @@ const ChestModal: React.FC<Props> = ({
   );
 
   const AchievementsPlaceholder = () => (
-    <ScrollView contentContainerStyle={styles.placeholder}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.placeholder, { flexGrow: 1, justifyContent: 'center' }]}>
       <Text style={styles.crateTitleText}>Logros</Text>
       <Text style={styles.placeholderText}>Componente de logros</Text>
     </ScrollView>
   );
 
   const SavedPlaceholder = () => (
-    <ScrollView contentContainerStyle={styles.placeholder}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.placeholder, { flexGrow: 1, justifyContent: 'center' }]}>
       <Text style={styles.crateTitleText}>Inventario</Text>
       <Text style={styles.placeholderText}>Items ganados aparecerán aquí.</Text>
     </ScrollView>
@@ -96,10 +97,9 @@ const ChestModal: React.FC<Props> = ({
             </View>
 
             <View style={styles.body}>
-
-              <View style={styles.innerPanel}>
-                <View style={styles.grid}>
-                  <View style={styles.innerContent}>
+              <View style={[styles.innerPanel, { height: MODAL_INNER_HEIGHT }]}> 
+                <View style={[styles.grid, { flex: 1 }]}>
+                  <View style={[styles.innerContent, { flex: 1 }]}> 
                     <ActiveInner />
                   </View>
                 </View>

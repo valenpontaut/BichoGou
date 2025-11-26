@@ -420,10 +420,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.02)',
     padding: 4,
     borderRadius: 6,
+    flex: 1,
   },
   innerContent: {
-    minHeight: 140,
-    maxHeight: 360,
+    flex: 1,
   },
   savedButton: {
     position: 'absolute',
