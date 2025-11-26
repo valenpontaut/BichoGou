@@ -1,5 +1,14 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+  Dimensions,
+  Image,
+} from 'react-native';
+
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { CompletedExperiencesScreen } from '../screens/CompletedExperiencesScreen';
 import { PetScreen } from '../screens/PetScreen';
@@ -8,23 +17,37 @@ import { MapScreen } from '../screens/MapScreen';
 import { AchievementsScreen } from '../screens/AchievementsScreen';
 import { ExperienceDetailsScreen } from '../screens/ExperienceDetailsScreen';
 import { SavedExperiencesScreen } from '../screens/SavedExperiencesScreen';
+import { MainTutorialOverlay } from '../shared/components/TutorialOverlay';
+
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
-import { COLORS, FONT_FAMILY, SPACING } from '../styles/theme';
+import { FONT_FAMILY, SPACING, COLORS } from '../styles/theme';
 import { useMusic } from '../contexts/MusicContext';
-import { Image } from 'react-native';
 
-import { useEffect, useState } from 'react';
 import { getCurrentUser, UserPreferences } from '../services';
-import { PreferencesModal, RecommendationModal } from '../shared/components/RecommendationPopUps';
+import {
+  PreferencesModal,
+  RecommendationModal,
+} from '../shared/components/RecommendationPopUps';
 import { ExperienceDoc, fetchAnyRecommendation } from '../services/experiences';
+import { PixelButton } from '../shared/components/PixelButton';
 
-export type MainScreen = 'Home' | 'Experiences'| 'Pet' | 'Map' | 'ExperienceDetails' | 'Achievements' | 'Profile' | 'SavedExperiences' | 'CompletedExperiences';
+export type MainScreen =
+  | 'Home'
+  | 'Experiences'
+  | 'Pet'
+  | 'Map'
+  | 'ExperienceDetails'
+  | 'Achievements'
+  | 'Profile'
+  | 'SavedExperiences'
+  | 'CompletedExperiences';
 
 interface MainAppProps {
   onLogout?: () => void;
   onRequestPetCreation?: () => void;
+  startTutorialOnMount?: boolean;
 }
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -42,44 +65,91 @@ const profileIcons = {
   inactive: require('../../assets/pixel-arts/nav/perfil.png'),
 };
 
-export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation }) => {
-  const [currentScreen, setCurrentScreen] = React.useState<MainScreen>('Pet');
-  
-  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
-  const [showSettings, setShowSettings] = React.useState(false);
-  
-  const [showRecommendationModal, setShowRecommendationModal] = useState(false);
-  const [recommendedExperience, setRecommendedExperience] = useState<ExperienceDoc | null>(null);
-  const [openRecommendedExperience, setOpenRecommendedExperience] = useState(false);
-  const [selectedExperienceId, setSelectedExperienceId] = React.useState<string | null>(null);
-  
+export const MainApp: React.FC<MainAppProps> = ({
+  onLogout,
+  onRequestPetCreation,
+  startTutorialOnMount = true,
+}) => {
+  const [currentScreen, setCurrentScreen] = useState<MainScreen>('Pet');
 
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  const [showRecommendationModal, setShowRecommendationModal] = useState(false);
+  const [recommendedExperience, setRecommendedExperience] =
+    useState<ExperienceDoc | null>(null);
+  const [openRecommendedExperience, setOpenRecommendedExperience] =
+    useState(false);
+  const [selectedExperienceId, setSelectedExperienceId] =
+    useState<string | null>(null);
+
+  const [openSettings, setOpenSettings] = useState(false);
+  const [userName, setUserName] = useState<string>('Usuario');
+  const [detailsBackScreen, setDetailsBackScreen] =
+    useState<MainScreen>('Profile');
+
+  const { isPlaying, toggleMusic } = useMusic();
+
+  // Tutorial: 0 = no se muestra; 1 = Welcome; 2 = Experiencias; 3 = Mascota; 4 = Perfil
+  const [tutorialStep, setTutorialStep] = useState<number>(0);
+
+  // Arrancar tutorial si viene seteado desde App (caso: luego de signup + creación de mascota)
+  useEffect(() => {
+    if (startTutorialOnMount) {
+      setTutorialStep(1);
+    }
+  }, [startTutorialOnMount]);
+
+  // Recomendaciones: sólo cuando el tutorial ya terminó (tutorialStep === 0)
   useEffect(() => {
     const fetchRecommendation = async () => {
-      const user = await getCurrentUser();
-      if (user) {
-        const needPreferences = user.preferences.interests.length > 0 &&  user.preferences.maxDistance > 0 ? false : true;
+      try {
+        if (tutorialStep !== 0 || startTutorialOnMount) {
+          console.log(
+            '[Reco] Aún no mostramos recomendaciones porque el tutorial está activo'
+          );
+          return;
+        }
+
+        const user = await getCurrentUser();
+
+        if (!user) return;
+
+        const prefs =
+          user.preferences ?? { interests: [], maxDistance: 0 };
+        const needPreferences = !(
+          prefs.interests?.length > 0 && prefs.maxDistance > 0
+        );
+        console.log('[Reco] needPreferences =', needPreferences);
+
         if (needPreferences) {
           setShowPreferencesModal(true);
           return;
-        }; 
+        }
 
-        if (user.notifications.inAppRecommendations) {
-          const recommendation = await fetchAnyRecommendation(user.preferences as UserPreferences);
+        if (user.notifications?.inAppRecommendations) {
+          const recommendation = await fetchAnyRecommendation(
+            prefs as UserPreferences
+          );
+          console.log(
+            '[Reco] recommendation encontrada =',
+            !!recommendation
+          );
           if (recommendation) {
             setRecommendedExperience(recommendation);
             setShowRecommendationModal(true);
           }
         }
+      } catch (e) {
+        console.log('[Reco] Error en fetchRecommendation:', e);
       }
     };
-    fetchRecommendation();
-  }, []);
 
-  const [openSettings, setOpenSettings] = useState(false);
-  
+    fetchRecommendation();
+  }, [tutorialStep]);
+
   // Abrir settings del popup al iniciar
-  React.useEffect(() => {
+  useEffect(() => {
     if (openSettings) {
       setCurrentScreen('Profile');
       setShowSettings(true);
@@ -87,45 +157,45 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     }
   }, [openSettings]);
 
-  // Abrir detalle de experiencia recomendada del pop up al iniciar
-  React.useEffect(() => {
+  // Abrir detalle de experiencia recomendada
+  useEffect(() => {
     if (openRecommendedExperience && recommendedExperience) {
       openExperienceDetail(recommendedExperience.id, 'Experiences');
       setOpenRecommendedExperience(false);
     }
   }, [openRecommendedExperience, recommendedExperience]);
 
-  const [userName, setUserName] = React.useState<string>('Usuario');
-
-  React.useEffect(() => {
+  // Cargar nombre de usuario
+  useEffect(() => {
     const loadUserName = async () => {
       try {
         if (auth.currentUser) {
-          const firstName = auth.currentUser.displayName?.split(' ')[0];
+          const firstName =
+            auth.currentUser.displayName?.split(' ')[0];
           setUserName(firstName || 'Usuario');
         }
       } catch (error) {
         console.error('Error loading user name:', error);
       }
     };
-    
+
     loadUserName();
   }, []);
-  const { isPlaying, toggleMusic } = useMusic();
 
-  const openExperiencesCatalog = React.useCallback(() => {
+  const openExperiencesCatalog = useCallback(() => {
     setCurrentScreen('Experiences');
   }, []);
 
-  const [detailsBackScreen, setDetailsBackScreen] = React.useState<MainScreen>('Profile');
+  const openExperienceDetail = useCallback(
+    (id: string, backTo?: MainScreen) => {
+      setSelectedExperienceId(id);
+      setDetailsBackScreen(backTo ?? currentScreen);
+      setCurrentScreen('ExperienceDetails');
+    },
+    [currentScreen]
+  );
 
-  const openExperienceDetail = React.useCallback((id: string, backTo?: MainScreen) => {
-    setSelectedExperienceId(id);
-    setDetailsBackScreen(backTo ?? currentScreen);
-    setCurrentScreen('ExperienceDetails');
-  }, [currentScreen]);
-
-  const handleLogout = React.useCallback(async () => {
+  const handleLogout = useCallback(async () => {
     try {
       await signOut(auth);
       onLogout?.();
@@ -138,20 +208,28 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
     switch (currentScreen) {
       case 'Pet':
         return (
-          <PetScreen 
+          <PetScreen
             onRequestPetCreation={onRequestPetCreation}
-            onOpenAchievements={() => setCurrentScreen('Achievements')} 
-            onOpenSavedExperiences={() => setCurrentScreen('SavedExperiences')}
+            onOpenAchievements={() => setCurrentScreen('Achievements')}
+            onOpenSavedExperiences={() =>
+              setCurrentScreen('SavedExperiences')
+            }
           />
         );
       case 'Experiences':
         return <ExperiencesScreen />;
       case 'ExperienceDetails':
-          return selectedExperienceId ? (
-            <ExperienceDetailsScreen id={selectedExperienceId} visible={true} onBack={() => {setCurrentScreen(detailsBackScreen);}}/>
-          ) : (
-            <ExperiencesScreen />
-          );
+        return selectedExperienceId ? (
+          <ExperienceDetailsScreen
+            id={selectedExperienceId}
+            visible={true}
+            onBack={() => {
+              setCurrentScreen(detailsBackScreen);
+            }}
+          />
+        ) : (
+          <ExperiencesScreen />
+        );
       case 'Map':
         return <MapScreen />;
       case 'Profile':
@@ -161,42 +239,74 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
             onLogout={handleLogout}
             onOpenExperiencesCatalog={openExperiencesCatalog}
             onOpenExperience={openExperienceDetail}
-            onSeeAllSaved={() => setCurrentScreen('SavedExperiences')}
-            onOpenAchievements={() => setCurrentScreen('Achievements')}
-            onSeeAllCompleted={() => setCurrentScreen('CompletedExperiences')}
+            onSeeAllSaved={() =>
+              setCurrentScreen('SavedExperiences')
+            }
+            onOpenAchievements={() =>
+              setCurrentScreen('Achievements')
+            }
+            onSeeAllCompleted={() =>
+              setCurrentScreen('CompletedExperiences')
+            }
             showSettings={showSettings}
             onCloseSettings={() => setShowSettings(false)}
           />
-        )
+        );
       case 'SavedExperiences':
         return (
           <SavedExperiencesScreen
-            onOpenExperience={(id) => openExperienceDetail(id, 'SavedExperiences')}
+            onOpenExperience={(id) =>
+              openExperienceDetail(id, 'SavedExperiences')
+            }
             onOpenExperiencesCatalog={openExperiencesCatalog}
           />
         );
       case 'CompletedExperiences':
         return (
-          <CompletedExperiencesScreen 
-            onOpenExperience={(id) => openExperienceDetail(id, 'CompletedExperiences')}
+          <CompletedExperiencesScreen
+            onOpenExperience={(id) =>
+              openExperienceDetail(id, 'CompletedExperiences')
+            }
             onOpenExperiencesCatalog={openExperiencesCatalog}
           />
         );
       case 'Achievements':
         return <AchievementsScreen />;
       default:
-        return <PetScreen onRequestPetCreation={onRequestPetCreation} />;
+        return (
+          <PetScreen onRequestPetCreation={onRequestPetCreation} />
+        );
     }
   };
 
-  const showBottomNav = currentScreen !== 'ExperienceDetails';  
+  const showBottomNav = currentScreen !== 'ExperienceDetails';
+
+  const handleSkipTutorial = () => {
+    startTutorialOnMount = false;
+    setTutorialStep(0);
+  };
+
+  const handleNextTutorial = () => {
+    if (tutorialStep >= 4) {
+      setTutorialStep(0);
+      startTutorialOnMount = false;
+
+    } else {
+      setTutorialStep((prev) => prev + 1);
+    }
+  };
+
+  // Flags para resaltar botones de la nav durante el tutorial
+  const highlightExperiences = tutorialStep === 2;
+  const highlightPet = tutorialStep === 3;
+  const highlightProfile = tutorialStep === 4;
 
   return (
     <View style={styles.container}>
       {/* Contenido principal */}
       <View style={styles.content}>
         {renderScreen()}
-        
+
         <PreferencesModal
           visible={showPreferencesModal}
           onClose={() => setShowPreferencesModal(false)}
@@ -206,7 +316,7 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
           }}
         />
         <RecommendationModal
-          visible={showRecommendationModal}
+          visible={showRecommendationModal && tutorialStep === 0}
           experience={recommendedExperience}
           onClose={() => setShowRecommendationModal(false)}
           onAccept={() => {
@@ -216,94 +326,161 @@ export const MainApp: React.FC<MainAppProps> = ({ onLogout, onRequestPetCreation
         />
       </View>
 
-      {/* Botón flotante de música - siempre visible */}
+      {/* Botón flotante de música */}
       {currentScreen === 'Pet' && (
-      <TouchableOpacity
-        style={styles.musicButton}
-        onPress={toggleMusic}
-        activeOpacity={0.75}
-      >
-        <Image
-          source={
-            isPlaying
-              ? require('../../assets/pixel-arts/littleButtons/music.png')
-              : require('../../assets/pixel-arts/littleButtons/musicnt.png')
-          }
-          style={styles.musicButtonIcon}
-        />
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.musicButton}
+          onPress={toggleMusic}
+          activeOpacity={0.75}
+        >
+          <Image
+            source={
+              isPlaying
+                ? require('../../assets/pixel-arts/littleButtons/music.png')
+                : require('../../assets/pixel-arts/littleButtons/musicnt.png')
+            }
+            style={styles.musicButtonIcon}
+          />
+        </TouchableOpacity>
       )}
+
       {/* Navegación personalizada */}
       {showBottomNav && (
         <View style={styles.navigationWrapper}>
           <View style={styles.pixelFrame}>
             <View style={styles.pixelInner} />
             <View style={styles.navigation}>
-
-            <TouchableOpacity
-              style={[styles.navButton, currentScreen === 'Experiences' && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Experiences')}
-            >
-              <Image
+              {/* EXPERIENCIAS */}
+              <TouchableOpacity
+                style={[
+                  styles.navButton,
+                  (currentScreen === 'Experiences' ||
+                    highlightExperiences) &&
+                    styles.navButtonActive,
+                ]}
+                onPress={() => setCurrentScreen('Experiences')}
+              >
+                <Image
                   source={
-                    currentScreen === 'Experiences'
+                    currentScreen === 'Experiences' ||
+                    highlightExperiences
                       ? experiencesIcons.active
                       : experiencesIcons.inactive
                   }
                   style={styles.navIcon}
                 />
-              <Text
-                style={[styles.navText, currentScreen === 'Experiences' && styles.navTextActive]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                ellipsizeMode="clip"
-              >
-                Experiencias
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    styles.navText,
+                    (currentScreen === 'Experiences' ||
+                      highlightExperiences) &&
+                      styles.navTextActive,
+                  ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  ellipsizeMode="clip"
+                >
+                  Experiencias
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.navButton, currentScreen === 'Pet' && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Pet')}
-            >
-              <Image
-                  source={currentScreen === 'Pet' ? petIcons.active : petIcons.inactive}
+              {/* MASCOTA */}
+              <TouchableOpacity
+                style={[
+                  styles.navButton,
+                  ((currentScreen === 'Pet' || highlightPet) &&
+                    !highlightExperiences &&
+                    !highlightProfile) &&
+                    styles.navButtonActive,
+                ]}
+                onPress={() => setCurrentScreen('Pet')}
+              >
+                <Image
+                  source={
+                    (currentScreen === 'Pet' || highlightPet) &&
+                    !highlightExperiences &&
+                    !highlightProfile
+                      ? petIcons.active
+                      : petIcons.inactive
+                  }
                   style={styles.navIcon}
                 />
-              <Text
-                style={[styles.navText, currentScreen === 'Pet' && styles.navTextActive]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                ellipsizeMode="clip"
-              >
-                Mascota
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    styles.navText,
+                    ((currentScreen === 'Pet' || highlightPet) &&
+                      !highlightExperiences &&
+                      !highlightProfile) &&
+                      styles.navTextActive,
+                  ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  ellipsizeMode="clip"
+                >
+                  Mascota
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={[styles.navButton, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences') && styles.navButtonActive]}
-              onPress={() => setCurrentScreen('Profile')}
-            >
-              <Image
+              {/* PERFIL */}
+              <TouchableOpacity
+                style={[
+                  styles.navButton,
+                  (currentScreen === 'Profile' ||
+                    currentScreen === 'Achievements' ||
+                    currentScreen === 'SavedExperiences' ||
+                    currentScreen === 'CompletedExperiences' ||
+                    highlightProfile) &&
+                    styles.navButtonActive,
+                ]}
+                onPress={() => setCurrentScreen('Profile')}
+              >
+                <Image
                   source={
-                    currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences'
+                    currentScreen === 'Profile' ||
+                    currentScreen === 'Achievements' ||
+                    currentScreen === 'SavedExperiences' ||
+                    currentScreen === 'CompletedExperiences' ||
+                    highlightProfile
                       ? profileIcons.active
                       : profileIcons.inactive
                   }
                   style={styles.navIcon}
                 />
-              <Text style={[styles.navText, (currentScreen === 'Profile' || currentScreen === 'Achievements' || currentScreen === 'SavedExperiences' || currentScreen === 'CompletedExperiences') && styles.navTextActive]}>
-                Perfil
-              </Text>
-            </TouchableOpacity>
-          </View>
+                <Text
+                  style={[
+                    styles.navText,
+                    (currentScreen === 'Profile' ||
+                      currentScreen === 'Achievements' ||
+                      currentScreen === 'SavedExperiences' ||
+                      currentScreen ===
+                        'CompletedExperiences' ||
+                      highlightProfile) &&
+                      styles.navTextActive,
+                  ]}
+                >
+                  Perfil
+                </Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.cornerAccent} />
-            <View style={[styles.cornerAccent, styles.cornerAccentBottom]} />
+            <View
+              style={[
+                styles.cornerAccent,
+                styles.cornerAccentBottom,
+              ]}
+            />
           </View>
         </View>
       )}
+
+      <MainTutorialOverlay
+        step={tutorialStep}
+        onSkip={handleSkipTutorial}
+        onNext={handleNextTutorial}
+      />
+
     </View>
   );
 };
@@ -318,7 +495,10 @@ const styles = StyleSheet.create({
   },
   navigationWrapper: {
     paddingHorizontal: SPACING.sm,
-    paddingBottom: Platform.select({ ios: SPACING.md, android: SPACING.sm }),
+    paddingBottom: Platform.select({
+      ios: SPACING.md,
+      android: SPACING.sm,
+    }),
     paddingTop: SPACING.sm,
   },
   pixelFrame: {
@@ -402,7 +582,7 @@ const styles = StyleSheet.create({
   },
   musicButton: {
     position: 'absolute',
-    top: 128, // Al inicio de la segunda franja (25% de la altura de la pantalla)
+    top: 128,
     left: SPACING.md,
     padding: 0,
     alignItems: 'center',
@@ -419,5 +599,5 @@ const styles = StyleSheet.create({
     width: 35,
     height: 35,
     resizeMode: 'contain',
-  },
+  }
 });
