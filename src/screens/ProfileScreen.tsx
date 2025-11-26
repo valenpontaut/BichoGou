@@ -17,7 +17,8 @@ import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { PixelButton } from '../shared/components/PixelButton';
 import { AchievementsOverview } from '../shared/components/AchievementsOverview';
-import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser } from '../services/experiences';
+import { fetchSavedExperiencesForUser, fetchCompletedExperiencesForUser, fetchCompletedExperiencesMetaForUser, fetchExperiences } from '../services/experiences';
+import { getCurrentUser, User } from '../services/user';
 
 type Experience = { id: string; title: string; when?: string; imageUri?: string };
 type Achievement = { id: string; title: string; xp: number; icon?: keyof typeof Ionicons.glyphMap };
@@ -53,6 +54,7 @@ interface ProfileScreenProps {
   saved?: Experience[];
   completed?: Experience[];
   achievements?: Achievement[];
+  createdPosts?: Experience[];
   avatarSource?: ImageSourcePropType;
   settingsIconSource?: ImageSourcePropType;
   logoutIconSource?: ImageSourcePropType;
@@ -61,6 +63,7 @@ interface ProfileScreenProps {
   onOpenExperience?: (id: string) => void;
   onSeeAllSaved?: () => void;
   onSeeAllCompleted?: () => void;
+  onSeeAllCreated?: () => void;
   onOpenAchievements?: () => void;
   onOpenExperiencesCatalog?: () => void;
   showSettings?: boolean;
@@ -109,6 +112,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   saved,
   completed,
   achievements = [],
+  createdPosts,
   avatarSource = require('../../assets/pixel-arts/happy-face.png'),
   settingsIconSource = require('../../assets/pixel-arts/configuration.png'),
   logoutIconSource = require('../../assets/pixel-arts/logout.png'),
@@ -117,6 +121,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenExperience,
   onSeeAllSaved,
   onSeeAllCompleted,
+  onSeeAllCreated,
   onOpenAchievements,
   onOpenExperiencesCatalog,
   showSettings,
@@ -127,6 +132,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [completedState, setCompletedState] = React.useState<Experience[]>(completed ?? []);
   const [achievementsState, setAchievementsState] = React.useState<Achievement[]>(achievements ?? []);
   const [loading, setLoading] = React.useState(false);
+
+  const [hostRole, setHostRole] = React.useState(false);
+  const [createdPostsState, setCreatedPostsState] = React.useState<Experience[]>(createdPosts ?? []);
 
   const top3 = <T,>(arr: T[]) => arr.slice(0, 3);
   const [settingsVisible, setSettingsVisible] = React.useState(false);
@@ -146,12 +154,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const shouldLoadSaved = saved == null;
     const shouldLoadCompleted = completed == null;
     const shouldLoadAchievements = achievements == null;
+    const shouldLoadCreatedPosts = createdPosts == null;
 
     const user = auth.currentUser;
-    if (!user || (!shouldLoadSaved && !shouldLoadCompleted && !shouldLoadAchievements)) return;
+    if (!user || (!shouldLoadSaved && !shouldLoadCompleted && !shouldLoadAchievements && !shouldLoadCreatedPosts)) return;
 
     hasLoadedRef.current = true;
     setLoading(true);
+
+    (async () => {
+      const userData = await getCurrentUser();
+      setHostRole(userData?.hostRole?.enabled ?? false);
+    })();
 
     (async () => {
       try {
@@ -197,6 +211,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         if (shouldLoadAchievements) {
           setAchievementsState((achievements ?? []));
         }
+
+        if (shouldLoadCreatedPosts) {
+          const s = await fetchExperiences(user.uid);
+          const mapped = s.map(exp => ({
+            id: exp.id,
+            title: exp.title,
+            imageUri: exp.thumbnailUrl || exp.photos?.[0],
+          } as Experience));
+          setCreatedPostsState(mapped);
+        }
       } catch (e) {
         console.error('Profile load error:', e);
       } finally {
@@ -208,6 +232,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   React.useEffect(() => { if (saved) setSavedState(saved); }, [saved]);
   React.useEffect(() => { if (completed) setCompletedState(completed); }, [completed]);
+  React.useEffect(() => { if (createdPosts) setCreatedPostsState(createdPosts); }, [createdPosts]);
+  
 
   const theme = useTheme();
 
@@ -253,6 +279,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         {/* Guardadas */}
         <PixelFrame theme={theme} style={styles.card} background>
+
           <View style={styles.cardInset}>
             <SectionHeader
               styles={styles}
@@ -280,7 +307,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 ) : (
                   <Text style={styles.empty}>
-                    No tenés guardadas… aún! Revisa la lista de experiencias disponibles{' '}
+                    No tenés guardadas… aún! Revisa la lista de experiencias disponibles {' '}
                     <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
                   </Text>
                 )
@@ -346,6 +373,57 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </PixelFrame>
 
         <AchievementsOverview onSeeAll={onOpenAchievements} onOpenExperiencesCatalog={onOpenExperiencesCatalog}/>
+
+        {/* Creadas */}
+        {hostRole && (
+          <PixelFrame theme={theme} style={styles.card} background>
+
+            <View style={styles.cardInset}>
+              <SectionHeader
+                styles={styles}
+                title="Experiencias creadas"
+                leftIcon="add-circle"
+                variant={seeAllVariant}
+                onPress={onSeeAllCreated}
+              />
+
+              <FlatList
+                data={top3(createdPostsState)}
+                keyExtractor={(i) => i.id}
+                renderItem={({ item }) => (
+                  <ExperienceThumbRow
+                    item={item}
+                    onPress={() => onOpenExperience?.(item.id)}
+                  />
+                )}
+                scrollEnabled={false}
+                ItemSeparatorComponent={() => <View style={styles.sep} />}
+                ListEmptyComponent={
+                  loading ? (
+                    <View style={styles.emptyLoadingContainer}>
+                      <Image source={loadingGif} style={styles.loadingGif} />
+                    </View>
+                  ) : (
+                    <Text style={styles.empty}>
+                      No tenés creadas aún! Ve a {' '}
+                      <Text onPress={onOpenExperiencesCatalog} style={styles.link}>Experiencias</Text>
+                      {' '} y dale al boton '+' para empezar a recomendar
+                    </Text>
+                  )
+                } />
+
+              {hasMoreThan3(createdPostsState) && !!onSeeAllCreated && (
+              <View style={styles.centerRow}>
+                <PixelButton
+                    theme={theme}
+                    text="VER TODAS"
+                    onPress={onSeeAllCreated}
+                    />
+              </View>
+            )}
+            </View>
+          </PixelFrame>
+        )}
 
       </ScrollView>
       <Settings
@@ -424,7 +502,7 @@ const styles = StyleSheet.create({
 
   rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
-  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
+  link: { color: COLORS.primary, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
   emptyLoadingContainer: {
     alignItems: 'center',
     justifyContent: 'center',

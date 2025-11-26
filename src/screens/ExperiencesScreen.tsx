@@ -5,7 +5,7 @@ import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import type { ExperienceDoc } from '../services/experiences';
-import { ExperienceCardProps, ExperiencesList, LittlePixelButton, CreateOptionMenu } from '../shared/components';
+import { ExperienceCardProps, ExperiencesList, CreateOptionMenu } from '../shared/components';
 import { ExperienceDetails } from '../shared/components/ExperienceDetails';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../styles/theme';
 import { PostCreatorScreen } from './PostCreatorScreen';
@@ -26,6 +26,7 @@ import {
   zoomToUser,
 } from './MapScreen.helpers';
 import { CategoriesSelection } from '../shared/components/CategoriesSelection';
+import { getCurrentUser } from '../services';
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -35,7 +36,7 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   id: experience.id,
   title: experience.title,
   description: experience.description,
-  imageUri: experience.thumbnailUrl ? experience.thumbnailUrl : require('../../images/cafecito-patio.jpeg'),
+  imageUri: experience.thumbnailUrl,
   userId: experience.userId,
   // compute startsToday from experience.type.dateRange[0] or experience.startTime/date
   startsToday: (() => {
@@ -83,6 +84,14 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     latitudeDelta: 0.1,
     longitudeDelta: 0.1,
   });
+
+  const [canAddPosts, setCanAddPosts] = useState(false);
+  useEffect(() => {
+    getCurrentUser().then(user => {
+      setCanAddPosts(user?.hostRole.enabled ?? false);
+    });
+  }, []);
+
 
   const experiencesWithLocation = useMemo(() => {
     if (experiences.length === 0) {
@@ -443,6 +452,8 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             </View>
         )}
         </View>
+
+        {canAddPosts && (
         <View style={styles.floatingButton}>
           <TouchableOpacity
             onPress={handleAddButton}
@@ -454,8 +465,9 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
             />
           </TouchableOpacity>
         </View>
+        )}
         <View style={styles.floatingButtonRight}>
-        
+                
         <TouchableOpacity
           onPress={() => setShowMap(!showMap)}
           activeOpacity={0.8}

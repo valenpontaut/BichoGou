@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: SPACING.md,
   },
-  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
+  link: { color: COLORS.primary, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
 
 });
