@@ -13,6 +13,10 @@ import { EventCreatorScreen } from './EventCreatorScreen';
 import GridBackground from '../shared/components/gridBackgraound';
 import SearchBar from '../shared/components/SearchBar';
 import { useExperiences } from '../hooks/useExperiences';
+import { useAuth } from '../hooks/useAuth';
+import SavedReminderBanner from '../shared/components/SavedReminderBanner';
+import SavedReminderModal from '../shared/components/SavedReminderModal';
+import { fetchSavedExperiencesForUser } from '../services/experiences';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { usePet } from '../features/pet/context/PetContext';
 import { MapEmptyState } from '../features/map/components/MapEmptyState';
@@ -27,6 +31,9 @@ import {
 } from './MapScreen.helpers';
 import { CategoriesSelection } from '../shared/components/CategoriesSelection';
 import { getCurrentUser } from '../services';
+
+// Module-level flag: remains for the app session so modal is shown only once per launch
+let hasShownSavedModal = false;
 
 type Props = {
   onOpenDetails?: (id: string) => void;
@@ -69,6 +76,10 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const themeKey = useTheme();
   const THEME = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
   const [refreshing, setRefreshing] = useState(false);
+  const user = useAuth();
+  const [savedItems, setSavedItems] = useState<ExperienceDoc[]>([]);
+  const [showSavedModal, setShowSavedModal] = useState(false);
+  const savedModalShownRef = useRef(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
   const [showEventCreator, setShowEventCreator] = useState(false);
@@ -304,6 +315,35 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [experiences, query, selectedCategories, sortBy]);
 
+  // Load saved experiences for banner
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        if (!user) {
+          setSavedItems([]);
+          return;
+        }
+        const docs = await fetchSavedExperiencesForUser(user.uid);
+        if (cancelled) return;
+        // keep only those that still exist in experiences (optional)
+        setSavedItems(docs.slice(0, 10));
+      } catch (e) {
+        console.warn('Error loading saved experiences for banner', e);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [user, experiences]);
+
+  useEffect(() => {
+    if (savedItems.length > 0 && !hasShownSavedModal) {
+      console.log('[SavedReminder] showing modal from savedItems effect');
+      hasShownSavedModal = true;
+      setShowSavedModal(true);
+    }
+  }, [savedItems]);
+
 
 
   const totalLocations = experiencesWithLocation.length;
@@ -443,11 +483,33 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
               </>
             )}
 
+            {savedItems && savedItems.length > 0 && (
+              <SavedReminderBanner
+                items={savedItems}
+                onOpen={(id) => handleViewDetails(id)}
+              />
+            )}
+
             <ExperiencesList
                 experiences={filteredCards}
                 refreshing={refreshing}
                 onRefresh={handleRefresh}
                 highlight={query}
+            />
+            
+            <SavedReminderModal
+              visible={showSavedModal}
+              items={savedItems}
+              loading={false}
+              onOpen={(id: string) => {
+                setShowSavedModal(false);
+                handleViewDetails(id);
+              }}
+              onClose={() => setShowSavedModal(false)}
+              onSeeAllSaved={() => {
+                // fallback: just close modal; navigation to a saved-items screen could be added here
+                setShowSavedModal(false);
+              }}
             />
             </View>
         )}
