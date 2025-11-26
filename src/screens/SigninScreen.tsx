@@ -11,6 +11,7 @@ import {
   Alert,
   Image,
   BackHandler,
+  ScrollView
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword } from '../lib/firebase';
@@ -33,10 +34,10 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
   const [isLoading, setIsLoading] = useState(false);
 
   const onBack = () => {
-      onReturn()
-      sub.remove();
-      return true;
-    };
+    onReturn()
+    sub.remove();
+    return true;
+  };
   const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
 
   const cleanEmail = (raw?: string) =>
@@ -44,7 +45,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
       .normalize("NFKC")
       .trim()
       .replace(/\u200B/g, ""); // elimina zero-width chars
-  
+
   const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
   const signUp = async () => {
@@ -78,8 +79,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
         error?.code === "auth/email-already-in-use"
           ? "Ese correo ya está registrado."
           : error?.code === "auth/invalid-email"
-          ? "El correo no tiene un formato válido."
-          : "No pudimos registrar tu cuenta.";
+            ? "El correo no tiene un formato válido."
+            : "No pudimos registrar tu cuenta.";
       Alert.alert("Error al registrarse", msg);
     } finally {
       setIsLoading(false);
@@ -97,16 +98,19 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <View style={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}   // 👈 acá usamos contentContainerStyle
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              <Image 
-                source={require('../../assets/bichogou.png')} 
+              <Image
+                source={require('../../assets/bichogou.png')}
                 style={styles.logo}
                 resizeMode="contain"
               />
@@ -116,8 +120,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           </View>
 
           {/* Form */}
-          <View style={styles.form}>
-            
+          <View>
+
             {/* Email Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Correo electrónico</Text>
@@ -178,10 +182,10 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
                     onPress={() => setShowPassword(!showPassword)}
                     style={styles.eyeIcon}
                   >
-                    <Ionicons 
-                      name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                      size={20} 
-                      color={COLORS.text} 
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={COLORS.text}
                     />
                   </TouchableOpacity>
                 </View>
@@ -228,15 +232,8 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
                 height={40}
               />
             </View>
-
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>o</Text>
-              <View style={styles.dividerLine} />
-            </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -251,10 +248,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: SPACING.lg,
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 80,
   },
   header: {
     alignItems: 'center',
@@ -284,9 +281,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     textAlign: 'center',
-  },
-  form: {
-    flex: 1,
   },
   inputContainer: {
     marginBottom: SPACING.md,
