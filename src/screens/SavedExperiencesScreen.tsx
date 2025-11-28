@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginTop: 4,
     fontFamily: FONT_FAMILY.regularText,
-    fontSize: 12,
+    fontSize: 16,
   },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8 },
   rowThumbWrap: {
@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
     height: 70,
     resizeMode: 'contain',
   },
-  link: { color: COLORS.highlights, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
+  link: { color: COLORS.primary, textDecorationLine: 'underline', fontFamily: FONT_FAMILY.boldText },
 });

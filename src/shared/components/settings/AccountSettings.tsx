@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
         borderColor: COLORS.alert,
     },
     deleteButtonText: {
-        fontSize: FONT_SIZE.Regular3,
+        fontSize: 16,
         fontFamily: FONT_FAMILY.titles,
         color: COLORS.alert,
     },

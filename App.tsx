@@ -18,13 +18,9 @@ function App() {
 
   const [fontsLoaded] = useFonts({
     'PressStart2P': require('./assets/fonts/PressStart2P-Regular.ttf'),
-    'Esoteric': require('./assets/fonts/Esoteric.ttf'),
-    'Sarpanch-Regular': require('./assets/fonts/Sarpanch-Regular.ttf'),
-    'Sarpanch-Bold': require('./assets/fonts/Sarpanch-Bold.ttf'),
-    'Sarpanch-Black': require('./assets/fonts/Sarpanch-Black.ttf'),
-    'Orbitron-Regular': require('./assets/fonts/Orbitron-Regular.ttf'),
-    'Orbitron-SemiBold': require('./assets/fonts/Orbitron-SemiBold.ttf'),
-    'Orbitron-Black': require('./assets/fonts/Orbitron-Black.ttf'),
+    'Oxanium-Bold': require('./assets/fonts/Oxanium-Bold.ttf'),
+    'Oxanium-ExtraBold': require('./assets/fonts/Oxanium-ExtraBold.ttf'),
+    'Oxanium-Regular': require('./assets/fonts/Oxanium-Regular.ttf'),
   });
 
   if (!fontsLoaded) {

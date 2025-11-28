@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, ImageBackground, Text, StyleSheet } from 'react-native';
 import { THEME_COLORS, FONT_FAMILY, FONT_SIZE } from '../../styles/theme';
 import { ThemeType } from '../../features/pet/hooks/useTheme';
@@ -145,11 +145,11 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
             >
                 <Text
                     style={[
-                        styles.buttonText,
                         {
                             color: textColor,
                             fontSize: adjustedFontSize,
                         },
+                        styles.buttonLabel,
                     ]}
                 >
                     {text}
@@ -164,10 +164,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    buttonText: {
+    buttonLabel: {
         fontFamily: FONT_FAMILY.titles,
+        textTransform: 'uppercase',
         textAlign: 'center',
         textAlignVertical: 'center',
-        lineHeight: 19,
-    },
+    }
 });

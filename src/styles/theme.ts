@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 
 export const THEME_COLORS = {
   default: {
@@ -70,20 +71,21 @@ export const COLORS = THEME_COLORS.default;
 
 export const FONT_FAMILY = {
   titles: 'PressStart2P',  
-  regularText: 'Orbitron-Regular',
-  boldText: 'Orbitron-SemiBold',
-  highlightedText: 'Sarpanch-Black',  
+  regularText: 'Oxanium-Regular',
+  boldText: 'Oxanium-Bold',
+  highlightedText: 'Oxanium-ExtraBold',  
 };
 
 export const FONT_SIZE = {
   Title1: 30,
   Title2: 23,
-  Regular1: 20,
-  Regular2: 17,
-  Regular3: 14,
+  Regular1: 26,
+  Regular2: 22,
+  Regular3: 18,
   Button2: 23,
   Button3: 18,
   ButtonPixel: 12,
+  Highlight: 14,
 };
 
 export const SPACING = {

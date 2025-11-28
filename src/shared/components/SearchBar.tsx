@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SPACING } from '../../styles/theme';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
 
 type Props = {
   value: string;
@@ -54,6 +54,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 8,
     paddingVertical: 2,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
   },
   clearBtn: {
     marginLeft: 8,

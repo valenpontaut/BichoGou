@@ -128,7 +128,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
     return (
         <View>
             <NotificationToggle
-                label="Recomendaciones diarias"
+                label="Recomendaciones"
                 value={recommendationsEnabled}
                 onValueChange={setRecommendationsEnabled}
             />
@@ -142,7 +142,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                 />
                         
                 <NotificationToggle
-                    label={`Necesidades de ${petName || 'tu mascota'}`}
+                    label={"Necesidades de mascota "}
                     value={petNeedsEnabled}
                     onValueChange={setPetNeedsEnabled}
                 />

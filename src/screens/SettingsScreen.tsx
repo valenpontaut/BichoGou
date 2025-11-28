@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     },
     title: {
         top: SPACING.xs,
-        fontSize: FONT_SIZE.Regular1,
+        fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.titles,
         color: COLORS.mainText,
         textAlign: "center",
