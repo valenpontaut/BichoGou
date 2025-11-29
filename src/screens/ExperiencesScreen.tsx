@@ -297,15 +297,23 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
           return tb - ta;
         }
         if (sortBy === 'topRated') {
-          const parseRating = (x: any) => {
-            if (x == null) return 0;
-            const s = String(x).replace(',', '.');
-            const n = parseFloat(s);
-            return Number.isFinite(n) ? n : 0;
-          };
-          const ra = parseRating((a as any).rating);
-          const rb = parseRating((b as any).rating);
-          return rb - ra; // descending: higher rating first
+            const extractRating = (x: any) => {
+              if (x == null) return Number.NEGATIVE_INFINITY;
+              const s = String(x);
+              const m = s.match(/-?\d+(?:[.,]\d+)?/);
+              if (!m) return Number.NEGATIVE_INFINITY;
+              const n = parseFloat(m[0].replace(',', '.'));
+              return Number.isFinite(n) ? n : Number.NEGATIVE_INFINITY;
+            };
+            const ra = extractRating((a as any).rating);
+            const rb = extractRating((b as any).rating);
+            if (rb !== ra) return rb - ra; // descending: higher rating first
+            // tie-breaker: fallback to title alphabetical
+            const ta = String(a.title || '').toLowerCase();
+            const tb = String(b.title || '').toLowerCase();
+            if (ta < tb) return -1;
+            if (ta > tb) return 1;
+            return 0;
         }
         return 0;
       });
