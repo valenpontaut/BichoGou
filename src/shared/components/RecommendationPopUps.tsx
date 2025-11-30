@@ -30,11 +30,13 @@ import { useTheme } from '../../features/pet/hooks/useTheme';
           <View style={{ flexDirection: 'row', margin: 20, marginTop: 10, alignItems: 'center', justifyContent: 'space-between' }}>
             <PixelButton
               theme={useTheme()}
+              size={"s"}
               text="AHORA NO"
               onPress={onClose}
             />
             <PixelButton
               theme={useTheme()}
+              size={"s"}
               text="DALE!"
               onPress={onAccept}
             />
@@ -68,11 +70,13 @@ import { useTheme } from '../../features/pet/hooks/useTheme';
           <View style={{ flexDirection: 'row', margin: 20, marginTop: 10, alignItems: 'center', justifyContent: 'space-between' }}>
             <PixelButton
               theme={useTheme()}
+              size={"s"}
               text="NO GRACIAS"
               onPress={onClose}
             />
             <PixelButton
               theme={useTheme()}
+              size={"s"}
               text="DALE!"
               onPress={onAccept}
             />

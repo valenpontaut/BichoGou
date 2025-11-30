@@ -65,13 +65,13 @@ export const MainTutorialOverlay: React.FC<MainTutorialOverlayProps> = ({
           <PixelButton
             theme={theme}
             text="Saltar"
-            height={32}
+            size={"s"}
             onPress={onSkip}
           />
           <PixelButton
             theme={theme}
             text={nextLabel}
-            height={32}
+            size={"s"}
             onPress={onNext}
           />
         </View>

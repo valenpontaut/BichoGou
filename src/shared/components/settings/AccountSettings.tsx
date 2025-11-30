@@ -204,7 +204,7 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
                 <PixelButton
                     theme={theme}
                     text="GUARDAR CAMBIOS"
-                    height={42}
+                    size={"l"}
                     onPress={handleSave}
                 />
             </View>

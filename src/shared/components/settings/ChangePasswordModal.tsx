@@ -128,7 +128,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                         <PixelButton
                             theme={theme}
                             text="GUARDAR CAMBIOS"
-                            height={40}
+                            size={"l"}
                             onPress={handleChangePassword}
                         />
                     </View>

@@ -1,5 +1,4 @@
 import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, auth } from "../lib/firebase";
-import { Pet } from "./pet";
 import {
   updateEmail, 
   updatePassword,
@@ -7,6 +6,21 @@ import {
   EmailAuthProvider,
   deleteUser,
 } from "firebase/auth";
+
+export type Pet = { 
+    name: string;
+    type: string;
+    level: number;
+    xp: number;
+    stats: {
+      hambre: number;
+      energia: number;
+      diversion: number;
+    }
+    happiness: number,
+    energy: number,
+    createdAt: string,
+}
 
 export interface UserPreferences {
   interests: string[];
@@ -69,21 +83,25 @@ export const getUserById = async (userId: string): Promise<UserDocument | null> 
  * @param userId - El ID del usuario (debe coincidir con el ID de Authentication)
  * @param userData - Los datos del usuario a guardar
  */
+export const newUser = (name: string, pet: Pet) => {
+  return {
+    name,
+    pet,
+    preferences: {
+      interests: [],
+      maxDistance: 0,
+    },
+    notifications: {
+      reviews: true,
+      reminders: true,
+      petNecesities: true,
+      inAppRecommendations: true,
+    },
+    hostRole: {enabled: false},
+  } as User;
+}
+
 export const createUser = async (userId: string, userData: User): Promise<void> => {
-  userData.preferences = {
-    interests: [],
-    maxDistance: 0,
-  };
-
-  userData.notifications = {
-    reviews: true,
-    reminders: true,
-    petNecesities: true,
-    inAppRecommendations: true,
-  };
-
-  userData.hostRole = {enabled: false};
-
   try {
     const userDocRef = doc(db, "users", userId);
     await setDoc(userDocRef, userData);

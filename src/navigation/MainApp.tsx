@@ -31,7 +31,6 @@ import {
   RecommendationModal,
 } from '../shared/components/RecommendationPopUps';
 import { ExperienceDoc, fetchAnyRecommendation } from '../services/experiences';
-import { PixelButton } from '../shared/components/PixelButton';
 
 export type MainScreen =
   | 'Home'

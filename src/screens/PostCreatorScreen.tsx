@@ -262,7 +262,7 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
             text={isSubmitting ? "Publicando..." : "PUBLICAR"}
             onPress={handleCreatePost}
             disabled={((!title.trim() || !imageUri) || isSubmitting)}
-            height={40}
+            size={"m"}
           />
           {(!title.trim() || !imageUri) && (
             <Text style={styles.warningText}>

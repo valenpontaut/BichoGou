@@ -497,7 +497,7 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
             onPress={handleCreateEvent}
             text={isSubmitting ? "Publicando..." : "PUBLICAR"}
             disabled={(!title.trim() || !imageUri) || isSubmitting}
-            height={40}
+            size={"m"}
           />
 
           {(!title.trim() || !imageUri) && (

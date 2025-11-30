@@ -52,6 +52,7 @@ export const AchievementsOverview: React.FC<Props> = ({ onSeeAll, onOpenExperien
         <View style={styles.buttonRow}>
           <PixelButton
             theme={theme}
+            size={"s"}
             text="VER TODOS"
             onPress={onSeeAll}
           />

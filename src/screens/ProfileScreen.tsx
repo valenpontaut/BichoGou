@@ -317,6 +317,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
               <PixelButton
                   theme={theme}
+                  size={"s"}
                   text="VER TODAS"
                   onPress={onSeeAllSaved}
                   />
@@ -364,6 +365,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
                 <PixelButton
                   theme={theme}
+                  size={"s"}
                   text="VER TODAS"
                   onPress={onSeeAllCompleted}
                   />
@@ -416,6 +418,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <View style={styles.centerRow}>
                 <PixelButton
                     theme={theme}
+                    size={"s"}
                     text="VER TODAS"
                     onPress={onSeeAllCreated}
                     />

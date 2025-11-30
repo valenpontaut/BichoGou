@@ -440,7 +440,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               theme={theme2}
               onPress={() => setShowCreateReview(true)}
               text='DEJAR RESEÑA'
-              height={40}
+              size={"m"}
             />
 
           <TouchableOpacity
@@ -528,7 +528,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             text={completed ? 'COMPLETADA' : 'COMPLETAR'}
             onPress={() => setShowCompleteModal(true)}
             disabled={completed}
-            height={48}
+            size={"m"}
           />
         </View>
 
@@ -559,6 +559,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                 <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
                   <PixelButton
                     theme={theme2}
+                    size={"m"}
+                    disabled={completing}
                     text={completing ? 'VERIFICANDO...' : 'CONFIRMAR'}
                     onPress={async () => {
                       const user = auth.currentUser;
@@ -594,8 +596,6 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                         Alert.alert('Error', 'No se pudo completar la experiencia. Intentá de nuevo.');
                       }
                     }}
-                    height={42}
-                    disabled={completing}
                   />
                 </View>
               </View>

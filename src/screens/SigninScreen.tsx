@@ -229,7 +229,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
                 text={isLoading ? 'Registrando usuario...' : 'Registrarse'}
                 onPress={handleSignUp}
                 disabled={isLoading}
-                height={40}
+                size={"l"}
               />
             </View>
           </View>

@@ -2,8 +2,9 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { PetCreator } from '../features/pet/components/PetCreator';
 import { usePet, PetType } from '../features/pet/context/PetContext';
-import { auth, db, doc, setDoc, onAuthStateChanged } from '../lib/firebase';
+import { auth, onAuthStateChanged } from '../lib/firebase';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { createUser, newUser, Pet } from '../services/user';
 
 interface PetCreationScreenProps {
   onComplete?: () => void;
@@ -22,8 +23,8 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
     // Normalize type
     const type = appearance as PetType;
 
-    const petData = {
-      name,
+    const petData: Pet = {
+      name: name,
       type,
       level: 1,
       xp: 0,
@@ -44,17 +45,17 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
 
       // persist to Firestore under users/{uid}.merge pet field
       const uid = auth.currentUser?.uid;
-      const name = auth.currentUser?.displayName;
-      console.log('Guardando mascota para usuario', uid, name);
+      const user_name = auth.currentUser?.displayName;
+      console.log('Guardando mascota para usuario', uid, user_name);
       if (uid) {
-        await setDoc(doc(db, 'users', uid), { pet: petData, name: name }, { merge: true });
+        createUser(uid, newUser(user_name || '', petData));
       } else {
         // If auth hasn't propagated yet (race after signup), wait for the auth state once
         console.warn('Usuario no autenticado todavía - esperaré a que auth esté listo para guardar la mascota');
         const unsub = onAuthStateChanged(auth, async (user) => {
           if (!user) return;
           try {
-            await setDoc(doc(db, 'users', user.uid), { pet: petData, name: user.displayName }, { merge: true });
+            createUser(user.uid, newUser(user.displayName || '', petData as Pet));
           } catch (e) {
             console.warn('Error guardando la mascota tras auth', e);
           } finally {

@@ -8,7 +8,7 @@ type PixelButtonProps = {
     text: string;
     selected?: boolean;
     onPress?: () => void;
-    height?: number;
+    size?: 's' | 'm' | 'l' | 'xl';
     disabled?: boolean;
 };
 
@@ -66,58 +66,57 @@ const BUTTON_IMAGES_PRESSED = {
     ]
 };
 
-const DEFAULT_HEIGHT = 32;
-
-const COMMON_CONFIG = {
-    fontSize: FONT_SIZE.ButtonPixel,
-    defaultHeight: DEFAULT_HEIGHT,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+const SIZE_MAP = {
+    s: {
+        height: 30,
+        width: 150,
+        image_idx: 1,
+        fontSize: 11,
+        paddingVertical: 10,
+    },
+    m: {
+        height: 34,
+        width: 200,
+        image_idx: 2,
+        fontSize: 12,
+        paddingVertical: 12,
+    },
+    l: {
+        height: 40,
+        width: 240,
+        image_idx: 3,
+        fontSize: 14,
+        paddingVertical: 14,
+    },
+    xl: {
+        height: 40,
+        width: 320,
+        image_idx: 3,
+        fontSize: 14,
+        paddingVertical: 14,
+    },
 };
+const DEFAULT_SIZE = 'l';
 
-const selectBestImage = (theme: ThemeType, desiredWidth: number, desiredHeight: number, pressed: boolean = false) => {
-    const images = pressed ? BUTTON_IMAGES_PRESSED[theme] : BUTTON_IMAGES[theme];
-    const targetRatio = desiredWidth / desiredHeight;
-    
-    let bestImage = images[0];
-    let bestRatioDiff = Math.abs((images[0].width / images[0].height) - targetRatio);
-    
-    for (const img of images) {
-        const imgRatio = img.width / img.height;
-        const ratioDiff = Math.abs(imgRatio - targetRatio);
-        
-        if (ratioDiff < bestRatioDiff) {
-            bestRatioDiff = ratioDiff;
-            bestImage = img;
-        }
-    }
-    
-    return bestImage.image;
-};
-
-export const PixelButton: React.FC<PixelButtonProps> = ({ 
-    theme, 
-    text, 
-    selected = false, 
+export const PixelButton: React.FC<PixelButtonProps> = ({
+    theme,
+    text,
+    selected = false,
     onPress,
-    height = DEFAULT_HEIGHT,
+    size = DEFAULT_SIZE,
     disabled = false,
 }) => {
     const [pressed, setPressed] = useState(false);
-    
     const textColor = THEME_COLORS[theme].colorText;
-    // Calcular el ancho deseado considerando la altura para mantener la proporción
-    const baseWidth = text.length * 10 + COMMON_CONFIG.paddingHorizontal * 6;
-    const heightRatio = height / COMMON_CONFIG.defaultHeight;
-    const desiredWidth = baseWidth * heightRatio;
-    const desiredHeight = height;
+    const buttonHeight = SIZE_MAP[size].height;
+    const buttonWidth = SIZE_MAP[size].width;
     const isPressed = selected || pressed || disabled;
-    const buttonImage = selectBestImage(theme, desiredWidth, desiredHeight, isPressed);
-    
-    // Ajustar el fontSize y padding proporcionalmente con la altura
-    const adjustedFontSize = COMMON_CONFIG.fontSize * heightRatio;
-    const adjustedPaddingVertical = COMMON_CONFIG.paddingVertical * heightRatio;
-    const adjustedPaddingHorizontal = COMMON_CONFIG.paddingHorizontal * heightRatio;
+    const bestImageObj = isPressed
+        ? BUTTON_IMAGES_PRESSED[theme][SIZE_MAP[size].image_idx]
+        : BUTTON_IMAGES[theme][SIZE_MAP[size].image_idx];
+    const adjustedFontSize = SIZE_MAP[size].fontSize;
+    const adjustedPaddingVertical = SIZE_MAP[size].paddingVertical;
+
 
     const handlePress = () => {
         if (!selected && !disabled) {
@@ -130,14 +129,13 @@ export const PixelButton: React.FC<PixelButtonProps> = ({
     return (
         <TouchableOpacity onPress={handlePress} activeOpacity={0.8} disabled={disabled}>
             <ImageBackground
-                source={buttonImage}
+                source={bestImageObj.image}
                 style={[
                     styles.button,
                     {
-                        width: desiredWidth,
-                        height: desiredHeight,
+                        width: buttonWidth,
+                        height: buttonHeight,
                         paddingVertical: adjustedPaddingVertical,
-                        paddingHorizontal: adjustedPaddingHorizontal,
                         opacity: disabled ? 0.7 : 1,
                     },
                 ]}
