@@ -9,9 +9,10 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xs,
   },
   name: {
-    fontSize: FONT_SIZE.Title1 * 1.25,
-    fontFamily: FONT_FAMILY.highlightedText,
-    marginTop: SPACING.md,
+    fontSize: 25,
+    fontFamily: FONT_FAMILY.titles,
+    textTransform: 'uppercase',
+    marginTop: SPACING.xs,
   },
   topNeedsContainer: {
     flexDirection: 'row',
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
     chestButtonWrapper: {
     position: 'absolute',
     left: 16,
-    bottom: 12,
+    bottom: 1,
     width: 64,
     height: 64,
     alignItems: 'center',
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
   shopButtonWrapper: {
     position: 'absolute',
     right: 16,
-    bottom: 12,
+    bottom: 1,
     width: 64,
     height: 64,
     alignItems: 'center',

@@ -651,8 +651,9 @@ const styles = StyleSheet.create({
   detailsContent: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md, paddingBottom: 40 },
 
   title: { 
-    fontSize: FONT_SIZE.Title2, 
-    fontFamily: FONT_FAMILY.highlightedText, 
+    fontFamily: FONT_FAMILY.titles,
+    fontSize: 24,
+    textTransform: 'uppercase',
     color: COLORS.mainText, 
     marginBottom: SPACING.md 
   },
@@ -783,16 +784,16 @@ const styles = StyleSheet.create({
   },
 
   sectionHeader: {
-    fontSize: FONT_SIZE.Regular1,
     fontFamily: FONT_FAMILY.boldText,
+    fontSize: FONT_SIZE.Regular1,
     color: COLORS.mainText,
     marginTop: SPACING.md,
     marginBottom: 6,
   },
   description: {
-    fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.mainText,
+    fontSize: 24,
+    color: COLORS.text,
     lineHeight: 22,
   },
   segmented: {

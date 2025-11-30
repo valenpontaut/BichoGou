@@ -8,10 +8,7 @@ import {
   ScrollView,
   Alert,
   Modal,
-  Image,
-  ActivityIndicator,
 } from 'react-native';
-import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { ImagePickerComponent, CameraView } from '../features/camera/components';
 import { LocationPickerModal } from '../shared/components/LocationPickerModal';
@@ -157,7 +154,7 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>CREAR EXPERIENCIA</Text>
+          <Text style={styles.title}>EXPERIENCIA</Text>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={COLORS.mainText} />
           </TouchableOpacity>
@@ -288,6 +285,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: SPACING.xl,
+    paddingHorizontal: SPACING.xs,
     backgroundColor: COLORS.mainBackground,
   },
   closeButton: {

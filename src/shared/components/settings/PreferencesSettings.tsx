@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
         marginHorizontal: SPACING.md },
     distance: {
         color: COLORS.shadow,
-        fontSize: FONT_SIZE.Regular1,
+        fontSize: FONT_SIZE.Regular2,
         fontFamily: FONT_FAMILY.highlightedText,
     }
 });

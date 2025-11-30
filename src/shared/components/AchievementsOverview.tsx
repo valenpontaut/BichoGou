@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     fontFamily: FONT_FAMILY.regularText,
-    fontSize: 12,
+    fontSize: 16,
     color: COLORS.text,
     marginBottom: SPACING.sm,
   },

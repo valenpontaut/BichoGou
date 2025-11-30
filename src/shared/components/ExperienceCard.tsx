@@ -159,11 +159,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.boldText,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    textTransform: 'uppercase',
     color: COLORS.mainText,
     marginBottom: 4,
-    lineHeight: 20,
   },
   description: {
     fontSize: FONT_SIZE.Regular3,

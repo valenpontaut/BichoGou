@@ -42,13 +42,15 @@ export const PixelSegmentation = <T extends string>({ theme, style, tabs, labels
     },
     selectedText: {
       color: colors.colorText,
-      fontSize: FONT_SIZE.Button2,
+      fontSize: FONT_SIZE.Button3,
       fontFamily: FONT_FAMILY.highlightedText,
+      textTransform: 'uppercase',
     },
     text: {
       color: colors.text,
-      fontSize: FONT_SIZE.Button2,
+      fontSize: FONT_SIZE.Button3,
       fontFamily: FONT_FAMILY.highlightedText,
+      textTransform: 'uppercase',
     },
   });
 

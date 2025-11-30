@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: FONT_SIZE.Regular2,
-    fontFamily: FONT_FAMILY.regularText,
+    fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
   },
   ratingRow: {

@@ -518,9 +518,9 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.xs,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.mainBackground,
     borderBottomWidth: 1,
@@ -627,6 +627,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.md,
+    paddingRight: SPACING.sm,
+    paddingLeft: SPACING.sm,
     gap: SPACING.sm,
   },
   dateButtonText: {

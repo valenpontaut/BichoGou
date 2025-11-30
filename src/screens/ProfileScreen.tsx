@@ -354,7 +354,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </View>
                 ) : (
                   <Text style={styles.empty}>
-                    ¡Aún no hay salidas! Revisa la lista de experiencias disponibles 
+                    ¡Aún no hay salidas! Revisa la lista de experiencias disponibles {' '}
                     <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
                   </Text>
                 )
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   cardInset: { padding: 10 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   cardHeaderTitle: { flexDirection: 'row', alignItems: 'center' },
-  cardTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.highlightedText, fontSize: 15, textTransform: 'uppercase' },
+  cardTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.highlightedText, fontSize: 18, textTransform: 'uppercase' },
 
   seeAll: { flexDirection: 'row', alignItems: 'center' },
   seeAllText: { color: COLORS.mainText },
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   rowIconWrap: { width: 26, alignItems: 'center' },
   rowTextWrap: { flex: 1, marginLeft: 8 },
-  rowTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.regularText, fontSize: 12 },
+  rowTitle: { color: COLORS.mainText, fontFamily: FONT_FAMILY.regularText, fontSize: 18 },
   rowSub: { color: COLORS.text, fontSize: 12, marginTop: 2 },
   sep: { height: 1, backgroundColor: COLORS.borderLight, opacity: 0.6, marginVertical: 2 },
 
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   badgeTitle: { color: COLORS.mainText, fontSize: 11, textAlign: 'center' },
   badgeXP: { color: COLORS.highlights, fontSize: 11 },
 
-  empty: { color: COLORS.text, marginTop: 4, fontFamily: FONT_FAMILY.regularText, fontSize: 12 },
+  empty: { color: COLORS.text, marginTop: 4, fontFamily: FONT_FAMILY.regularText, fontSize: 16 },
 
   rowThumbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   rowThumb: { width: 28, height: 28, borderRadius: 4, resizeMode: 'cover' },
