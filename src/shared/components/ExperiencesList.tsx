@@ -1,83 +1,172 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, View, Text, StyleSheet, RefreshControl } from 'react-native';
 import { ExperienceCard } from './ExperienceCard';
 import type { ExperienceCardProps } from './ExperienceCard';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import ExperienceDetails from './ExperienceDetails';
+import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from '../../lib/firebase';
 
-interface ExperiencesListProps {
-  experiences: ExperienceCardProps[];
-  onCardPress: (id: string) => void;
-  refreshing: boolean;
+type ExperienceItem = ExperienceCardProps;
+
+type ExperiencesListProps = {
+  experiences: ExperienceItem[];
+  refreshing: boolean; 
   onRefresh: () => void;
-}
+  variant?: 'card' | 'mini';
+  highlight?: string;
+};
 
 export const ExperiencesList: React.FC<ExperiencesListProps> = ({
   experiences,
-  onCardPress,
   refreshing,
   onRefresh,
+  variant = 'card',
+  highlight,
 }) => {
-  const renderItem = ({ item }: { item: ExperienceCardProps }) => (
-    <ExperienceCard
-      {...item}
-      onPress={onCardPress}
-    />
-  );
+  const [selectedId, setSelectedId] = React.useState<string>('');
+  const [showExperienceDetail, setShowExperienceDetail] = React.useState(false);
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+
+  const onCardPress = (id: string) => {
+    setSelectedId(id);
+    setShowExperienceDetail(true);
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    let unsubSnapshot: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {}
+        unsubSnapshot = null;
+      }
+
+      if (!user) {
+        if (mounted) setCompletedIds(new Set());
+        return;
+      }
+
+      const uid = user.uid;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid));
+        if (!mounted) return;
+        const data: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
+      } catch (e) {
+        console.warn('No se pudo leer completedExperiences', e);
+      }
+
+      unsubSnapshot = onSnapshot(doc(db, 'users', uid), (snap) => {
+        if (!mounted) return;
+        const d: any = snap.exists() ? snap.data() : {};
+        const raw: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+        const completedArr: string[] = raw.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setCompletedIds(new Set(completedArr));
+      });
+    });
+
+    return () => {
+      mounted = false;
+      try { unsubAuth(); } catch {}
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {}
+      }
+    };
+  }, []);
+
+  const renderItem = ({ item }: { item: ExperienceItem }) => {
+    const isCompleted = completedIds.has(item.id);
+
+    // Chequea que la experiencia empiece hoy
+    const providedStartsToday = (item as any).startsToday;
+    const computeStartsToday = () => {
+      const maybeType: any = (item as any).type;
+      const dateRange: string[] | undefined = maybeType && maybeType.dateRange ? maybeType.dateRange : (item as any).dateRange;
+      const startIso = Array.isArray(dateRange) && dateRange.length > 0 ? dateRange[0] : undefined;
+      if (!startIso) return false;
+      try {
+        const d = new Date(startIso);
+        if (Number.isNaN(d.getTime())) return false;
+        const now = new Date();
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const startsToday = typeof providedStartsToday === 'boolean' ? providedStartsToday : computeStartsToday();
+
+    return (
+      <ExperienceCard
+        {...item}
+        onPress={onCardPress}
+        completed={isCompleted}
+        startsToday={startsToday}
+        highlight={highlight}
+      />
+    );
+  };
 
   const renderEmptyComponent = () => (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>📝</Text>
-      <Text style={styles.emptyTitle}>No hay experiencias aún</Text>
-      <Text style={styles.emptySubtext}>
-        Crea tu primera experiencia desde la pantalla de inicio
-      </Text>
+      <Text style={styles.emptyText}>No hay experiencias aún</Text>
     </View>
   );
 
   return (
-    <FlatList
-      data={experiences}
-      renderItem={renderItem}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.listContent}
-      ListEmptyComponent={renderEmptyComponent}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor="#007AFF"
-        />
-      }
-      showsVerticalScrollIndicator={false}
-    />
+
+    <View style={styles.container}>
+      <FlatList
+        data={experiences}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={renderEmptyComponent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={COLORS.primary}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      />
+
+      <ExperienceDetails
+        id={selectedId}
+        onBack={() => setShowExperienceDetail(false)}
+        visible={showExperienceDetail}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   listContent: {
-    padding: 16,
+    padding: SPACING.md,
     paddingBottom: 100,
   },
   emptyContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 40,
   },
   emptyText: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.greyText,
+    marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   emptySubtext: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
     lineHeight: 22,
   },

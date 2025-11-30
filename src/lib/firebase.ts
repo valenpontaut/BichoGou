@@ -45,12 +45,17 @@ export {
   doc,
   query,
   onSnapshot,
-  where
+  where,
+  limit,
+  arrayUnion, 
+  arrayRemove,
+  documentId
 } from "firebase/firestore";
 
 export {
   ref,
   uploadBytes,
+  uploadBytesResumable,
   getDownloadURL,
   listAll,
   getMetadata,

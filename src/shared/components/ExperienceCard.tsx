@@ -1,15 +1,22 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../../styles/theme';
+import { PixelFrame } from '../../styles/PixelFrame';
+import { useTheme } from '../../features/pet/hooks/useTheme';
 
 export interface ExperienceCardProps {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   imageUri?: string | ImageSourcePropType;
-  timestamp: Date;
+  timestamp?: Date;
   userId?: string;
   onPress?: (id: string) => void;
+  highlight?: string;
+  completed?: boolean;
+  startsToday?: boolean;
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -20,6 +27,9 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   timestamp,
   userId,
   onPress,
+  highlight,
+  completed,
+  startsToday,
 }) => {
   const formatDate = (date: Date) => {
     const options: Intl.DateTimeFormatOptions = { 
@@ -37,64 +47,100 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={() => onPress?.(id)}
-      activeOpacity={0.7}
-    >
-      {/* Imagen a la izquierda */}
-      <View style={styles.imageContainer}>
-        {imageUri ? (
-          <Image
-            source={typeof imageUri === 'string' ? { uri: imageUri } : imageUri}
-            style={styles.image}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={styles.placeholderImage}>
-            <Ionicons name="image-outline" size={32} color="#ccc" />
+    <PixelFrame theme={useTheme()} style={styles.frame}>
+      {startsToday && (
+        <View style={styles.todayPill}>
+          <Text style={styles.todayPillText}>HOY</Text>
+        </View>
+      )}
+      <TouchableOpacity 
+        onPress={() => onPress?.(id)}
+        activeOpacity={0.7}
+        style={[
+          styles.touchable,
+          completed ? styles.completedBackground : undefined,
+        ]}
+      >
+        <View style={styles.cardContainer}>
+          {/* Imagen a la izquierda */}
+          <View style={styles.imageContainer}>
+            {imageUri ? (
+              <Image
+                source={typeof imageUri === 'string' ? imageUri : imageUri}
+                style={styles.image}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                transition={200}
+              />
+            ) : (
+              <View style={styles.placeholderImage}>
+                <Ionicons name="image-outline" size={32} color={COLORS.text} />
+              </View>
+            )}
           </View>
-        )}
-      </View>
-
-      {/* Contenido a la derecha */}
-      <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-        <Text style={styles.description} numberOfLines={2}>
-          {truncateText(description, 80)}
-        </Text>
-        {userId && (
-          <Text style={styles.recommendedBy}>
-            recomendado por: {userId}
-          </Text>
-        )}
-      </View>
-    </TouchableOpacity>
+          {/* Contenido a la derecha */}
+          <View style={styles.content}>
+            <Text style={styles.title} numberOfLines={2}>
+              {renderHighlightedTitle(title, highlight)}
+            </Text>
+            <Text style={styles.description} numberOfLines={2}>
+              {renderHighlightedText(truncateText(description ? description : '', 80), highlight)}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </PixelFrame>
   );
 };
 
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderHighlightedTitle(title: string, query?: string | null) {
+  if (!query) return title;
+  const q = query.trim();
+  if (!q) return title;
+  const parts = title.split(new RegExp(`(${escapeRegExp(q)})`, 'ig'));
+  return parts.map((part, idx) => {
+    if (part.toLowerCase() === q.toLowerCase()) {
+      return <Text key={idx} style={{ backgroundColor: COLORS.highlights, paddingHorizontal: 2 }}>{part}</Text>;
+    }
+    return <Text key={idx}>{part}</Text>;
+  });
+}
+
+function renderHighlightedText(text: string, query?: string | null) {
+  if (!query) return text;
+  const q = query.trim();
+  if (!q) return text;
+  const parts = text.split(new RegExp(`(${escapeRegExp(q)})`, 'ig'));
+  return parts.map((part, idx) => {
+    if (part.toLowerCase() === q.toLowerCase()) {
+      return <Text key={idx} style={{ backgroundColor: COLORS.highlights, paddingHorizontal: 2 }}>{part}</Text>;
+    }
+    return <Text key={idx}>{part}</Text>;
+  });
+}
+
 const styles = StyleSheet.create({
-  card: {
+  frame: {
+    width: '100%',
+    position: 'relative',
+    height: 120,
+    marginBottom: SPACING.sm,
+  },
+  touchable: {
+    width: '100%',
+    height: '100%',
+  },
+  cardContainer: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    overflow: 'hidden',
+    alignItems: 'center',
   },
   imageContainer: {
-    width: 100,
-    height: 100,
-    backgroundColor: '#f0f0f0',
+    width: 110,
+    height: '100%',
   },
   image: {
     width: '100%',
@@ -105,32 +151,27 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
   },
   content: {
     flex: 1,
-    padding: 12,
+    padding: SPACING.sm,
+    marginLeft: SPACING.sm,
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#222',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
     marginBottom: 4,
     lineHeight: 20,
   },
   description: {
-    fontSize: 13,
-    color: '#666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     lineHeight: 18,
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
     flex: 1,
-  },
-  recommendedBy: {
-    fontSize: 11,
-    color: '#999',
-    textAlign: 'right',
-    fontStyle: 'italic',
   },
   footer: {
     flexDirection: 'row',
@@ -138,8 +179,27 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   date: {
-    fontSize: 12,
-    color: '#999',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     marginLeft: 2,
+  },
+  completedBackground: {
+    backgroundColor: COLORS.completedBackground,
+  },
+  todayPill: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: THEME_COLORS.default.alert,
+    borderRadius: 12,
+    zIndex: 6,
+  },
+  todayPillText: {
+    color: COLORS.mainBackground,
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.boldText,
   },
 });

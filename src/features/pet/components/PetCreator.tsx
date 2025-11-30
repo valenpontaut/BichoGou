@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
-import { COLORS, FONT_SIZE, SPACING } from '../../../styles/theme'; 
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from '../../../styles/theme'; 
+import { PixelFrame } from '../../../styles/PixelFrame';
+import { ThemeType } from '../hooks/useTheme';
+import { PixelButton } from '../../../shared';
 
   interface PetCreatorProps {
   onCreationComplete: (name: string, appearance: string) => void;
@@ -12,21 +15,21 @@ const PET_APPEARANCES = [
   {
     id: 'bear',
     label: 'Oso',
-    image: require('../../../../assets/osito/default_1.png'),
-    selectedImage: require('../../../../assets/osito/default_hi_talk.png'),
+    image: require('../../../../assets/osito/default_2.png'),
+    selectedImage: require('../../../../assets/osito/default.png'),
   },
   {
     id: 'frog',
     label: 'Sapo',
-    image: require('../../../../assets/sapito/default_1.png'),
-    selectedImage: require('../../../../assets/sapito/default_3_eat.png'),
+    image: require('../../../../assets/sapito/default.png'),
+    selectedImage: require('../../../../assets/sapito/default_2.png'),
   },
   {
     id: 'fox',
     label: 'Zorro',
-    image: require('../../../../assets/zorrito/default_1.png'),
+    image: require('../../../../assets/zorrito/default.png'),
     // el repo tiene varias variantes para zorrito; usamos "center_dance" como alternativa visible
-    selectedImage: require('../../../../assets/zorrito/default_center_dance.png'),
+    selectedImage: require('../../../../assets/zorrito/default_2.png'),
   },
 ];
 
@@ -42,6 +45,34 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
     }
   };
 
+  const PetOption: React.FC<{ pet: typeof PET_APPEARANCES[0] }> = ({ pet }) => {
+    return (
+      <View style={styles.petOption}>
+        <Image
+          source={selectedAppearance === pet.id && pet.selectedImage ? pet.selectedImage : pet.image}
+          style={[styles.petImage, { borderColor: THEME_COLORS[pet.id as ThemeType].primary,} ]}
+        />
+        
+        <Text 
+          style={[
+            styles.petOptionText, 
+            selectedAppearance === pet.id && {color: THEME_COLORS[selectedAppearance as ThemeType].colorText,}
+          ]}
+        >
+          {pet.label}
+        </Text>
+      </View>
+    )
+  };
+
+  const SelectedPetOption: React.FC<{ pet: typeof PET_APPEARANCES[0] }> = ({ pet }) => {
+    return (
+      <PixelFrame theme={selectedAppearance as ThemeType}>
+        <PetOption pet={pet} />
+      </PixelFrame>
+    )
+  };
+
   return (
     <View style={styles.formContainer}>
       
@@ -52,42 +83,39 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
           <TouchableOpacity
             key={pet.id}
             onPress={() => setSelectedAppearance(pet.id)}
-            style={[
-              styles.petOption,
-              selectedAppearance === pet.id && styles.selectedPet,
-            ]}
+            style={styles.petOption}
           >
-            <Image
-              source={selectedAppearance === pet.id && pet.selectedImage ? pet.selectedImage : pet.image}
-              style={styles.petImage}
-            />
-            
-            <Text 
-              style={[
-                styles.petOptionText, 
-                selectedAppearance === pet.id && styles.activePetOptionText
-              ]}
-            >
-              {pet.label}
-            </Text>
+          {
+            selectedAppearance === pet.id 
+            ? <SelectedPetOption pet={pet} />
+            : <PetOption pet={pet} />
+          }
           </TouchableOpacity>
         ))}
       </View>
 
       {/* 2. CAMPO DE NOMBRE */}
       <Text style={styles.label}>2. Dale un Nombre:</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Ej: Bicho, Chispa, Osito"
-        value={petName}
-        onChangeText={setPetName}
-        maxLength={15}
-      />
+      <PixelFrame 
+        theme={selectedAppearance as ThemeType} 
+        background={true}>
+        <TextInput
+          style={styles.input}
+          placeholder="Ej: Bicho, Chispa, Osito"
+          value={petName}
+          onChangeText={setPetName}
+          maxLength={15}
+        />
+      </PixelFrame>
 
       {/* 3. BOTÓN DE CREACIÓN*/}
-      <TouchableOpacity style={styles.button} onPress={handleCreate}>
-        <Text style={styles.buttonText}>Comenzar</Text>
-      </TouchableOpacity>
+      <View style={{ padding: SPACING.xxl, alignItems: 'center' }}>
+        <PixelButton 
+          theme = {selectedAppearance as ThemeType}
+          text={"COMENZAR"} 
+          height={50}
+          onPress={handleCreate}/>
+      </View>
     </View>
   );
 };
@@ -95,28 +123,18 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
 const styles = StyleSheet.create({
   formContainer: {
     width: '100%',
-    padding: SPACING.md, 
+    padding: SPACING.sm, 
   },
   label: {
-    fontSize: FONT_SIZE.T2, 
+    fontSize: FONT_SIZE.Regular1, 
     fontWeight: '600',
     marginTop: SPACING.md, 
     marginBottom: SPACING.sm, 
-    color: COLORS.textPrimary, 
+    color: COLORS.mainText, 
   },
   input: {
-    borderWidth: 1,
-    borderColor: COLORS.background, 
-    padding: SPACING.lg - SPACING.sm, 
-    borderRadius: SPACING.sm,
-    fontSize: FONT_SIZE.T2, 
-    backgroundColor: COLORS.surface, 
-    marginBottom: SPACING.md, 
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    padding: SPACING.md, 
+    fontSize: FONT_SIZE.Regular1, 
   },
   selectionContainer: {
     flexDirection: 'row',
@@ -126,50 +144,21 @@ const styles = StyleSheet.create({
   },
   petOption: {
     alignItems: 'center',
-    padding: SPACING.sm, 
-    borderRadius: SPACING.md,
-    borderWidth: SPACING.sm,
+    padding: SPACING.xs, 
+    borderWidth: SPACING.xs,
     borderColor: 'transparent',
   },
   petOptionText: {
-    fontWeight: '600',
-    fontSize: FONT_SIZE.T3,
-    color: COLORS.textSecondary
+    fontFamily: FONT_FAMILY.titles,
+    fontSize: FONT_SIZE.ButtonPixel,
+    color: COLORS.text
   },
-  activePetOptionText: {
-    color: COLORS.textPrimary, // Color de texto primario si está seleccionado
-  },
-  selectedPet: {
-    borderColor: COLORS.primary,      // Azul del logo
-    backgroundColor: COLORS.surface,  // Blanco, para buen contraste
-    borderWidth: 4,                 //
-  },
-
   petImage: {
-    width: 70,
-    height: 70,
-    borderRadius: SPACING.xl,
+    width: 80,
+    height: 80,
+    borderRadius: SPACING.xxl,
     marginBottom: SPACING.sm,
     borderWidth: 2,
-    borderColor: COLORS.background,
     resizeMode: 'cover',
-  },
-  // ESTILOS CLAVE DEL BOTÓN
-  button: {
-    backgroundColor: COLORS.primary,
-    padding: SPACING.md + 2, 
-    borderRadius: SPACING.md,
-    alignItems: 'center',
-    marginTop: SPACING.xl, 
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: SPACING.sm },
-    shadowOpacity: 0.3,
-    shadowRadius: SPACING.sm,
-    elevation: SPACING.sm,
-  },
-  buttonText: {
-    color: COLORS.surface,
-    fontSize: FONT_SIZE.T1, 
-    fontWeight: 'bold', 
   },
 });

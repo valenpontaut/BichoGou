@@ -14,6 +14,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '../lib/firebase';
 import { SignInScreen } from './SigninScreen';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import BichoGouLogo from '../styles/logo';
+import { registerForPushNotifications } from '../services/push_notifications';
+import GridBackground from '../shared/components/gridBackgraound';
+import { Card, CardVariants } from '../shared/components/Card';
+import { PixelButton } from '../shared/components/PixelButton';
+import { PixelFrame } from '../styles/PixelFrame';
+import { ScrollView } from 'react-native-gesture-handler';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -51,7 +59,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     try {
       setIsLoading(true);
       const cred = await signInWithEmailAndPassword(auth, e, p);
-  if (cred) onLogin?.();
+      if (cred) onLogin?.();
+      await registerForPushNotifications(cred.user?.uid);
     } catch (error: any) {
       console.log("auth error:", error?.code, error?.message);
       const msg =
@@ -106,12 +115,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     signIn();
   };
 
-  const handleSocialLogin = (provider: string) => {
-    Alert.alert('Login Social', `Iniciando sesión con ${provider}...`);
+  const handleLoginGoogle = () => {
+    Alert.alert('Login Social', `Iniciando sesión con 'Google'...`);
     // Simular login social exitoso
     setTimeout(() => {
       onLogin?.(); // Navegar a la app principal
-    }, 1000);
+    }, 500);
+    return;
   };
 
   const handleForgotPassword = () => {
@@ -132,131 +142,139 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <View style={styles.content}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <Image 
-                source={require('../../assets/bichogou.png')} 
-                style={styles.logo}
-                resizeMode="contain"
-              />
-            </View>
-            <Text style={styles.title}>BichoGou</Text>
-            <Text style={styles.subtitle}>Conecta con tu comunidad local</Text>
-          </View>
-
-          {/* Form */}
-          <View style={styles.form}>
-            
-            {/* Email Input */}
-            <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Correo electrónico</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="tu@email.com"
-                  placeholderTextColor="#999"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
-
-            {/* Password Input */}
-            <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Contraseña</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor="#999"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons 
-                    name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                    size={20} 
-                    color="#999" 
+    <GridBackground>
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardView}
+        >
+            <ScrollView>
+            <View style={styles.content}>
+              {/* Header */}
+              <View style={styles.header}>
+                <View style={styles.logoContainer}>
+                  <Image 
+                    source={require('../../assets/bichogou.png')} 
+                    style={styles.logo}
+                    resizeMode="contain"
                   />
+                </View>
+                <View style={{ padding: 10}}><BichoGouLogo size={37} /></View>
+                <Text style={styles.subtitle}>Conecta con tu comunidad local</Text>
+              </View>
+
+              {/* Form */}
+              <View style={styles.form}>
+                
+                {/* Email Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Correo electrónico</Text>
+                  <PixelFrame theme='default' background={true}>
+                    <View style={styles.inputWrapper}>
+                      <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="tu@email.com"
+                        placeholderTextColor={COLORS.greyText}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                      />
+                    </View>
+                  </PixelFrame>
+                </View>
+
+                {/* Password Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Contraseña</Text>
+                  <PixelFrame theme='default' background={true}>
+                    <View style={styles.inputWrapper}>
+                      <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="••••••••"
+                        placeholderTextColor={COLORS.greyText}
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                      />
+                      <TouchableOpacity
+                        onPress={() => setShowPassword(!showPassword)}
+                        style={styles.eyeIcon}
+                      >
+                        <Ionicons 
+                          name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                          size={20} 
+                          color={COLORS.greyText}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </PixelFrame>
+                </View>
+
+                {/* Forgot Password */}
+                <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPassword}>
+                  <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
                 </TouchableOpacity>
+
+                {/* Login Button */}
+                <View style={styles.pixelButtonContainer}>
+                  <PixelButton
+                    theme="default"
+                    selected={isLoading}
+                    text={isLoading ? 'Iniciando...' : 'INICIAR SESION'}
+                    onPress={handleLogin}
+                    height={45}
+                  />
+                </View>
+
+                {/* Divider */}
+                <View style={styles.divider}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>o</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+
+                {/* Social Login */}
+                <View style={styles.pixelButtonContainer}>
+                  <PixelButton
+                    theme="default"
+                    text="INICIAR CON Google"
+                    onPress={handleLoginGoogle}
+                    height={45}
+                  />
+                </View>
+              </View>
+
+              {/* Footer */}
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>¿No tienes cuenta?</Text>
+                  <TouchableOpacity onPress={handleSignUp}>
+                    <Text style={styles.signUpText}>Regístrate</Text>
+                  </TouchableOpacity>
               </View>
             </View>
-
-            {/* Forgot Password */}
-            <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPassword}>
-              <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
-            </TouchableOpacity>
-
-            {/* Login Button */}
-            <TouchableOpacity
-              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
-              onPress={handleLogin}
-              disabled={isLoading}
-            >
-              <Text style={styles.loginButtonText}>
-                {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>o</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            {/* Social Login */}
-            <TouchableOpacity 
-              style={styles.socialButton}
-              onPress={() => handleSocialLogin('Google')}
-            >
-              <Ionicons name="logo-google" size={20} color="#DB4437" />
-              <Text style={styles.socialButtonText}>Continuar con Google</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Footer */}
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-              <TouchableOpacity onPress={handleSignUp}>
-                <Text style={styles.signUpText}>Regístrate</Text>
-              </TouchableOpacity>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </GridBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   keyboardView: {
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.lg,
     paddingTop: 60,
     paddingBottom: 40,
   },
@@ -268,45 +286,42 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: '#F0F8FF',
+    backgroundColor: COLORS.colorBackground,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   logo: {
     width: 50,
     height: 50,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
   },
   form: {
     flex: 1,
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: SPACING.md + 4,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1E5E9',
     paddingHorizontal: 16,
     height: 56,
   },
@@ -315,88 +330,54 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
   eyeIcon: {
     padding: 4,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 32,
+    marginBottom: SPACING.xl,
   },
   forgotPasswordText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
-  loginButton: {
-    backgroundColor: '#007AFF',
-    borderRadius: 12,
-    height: 56,
-    justifyContent: 'center',
+  pixelButtonContainer: {
     alignItems: 'center',
-    marginBottom: 24,
-    shadowColor: '#007AFF',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  loginButtonDisabled: {
-    backgroundColor: '#CCCCCC',
-  },
-  loginButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    marginBottom: SPACING.lg,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: SPACING.lg,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E1E5E9',
+    backgroundColor: COLORS.primary + '40',
   },
   dividerText: {
-    marginHorizontal: 16,
-    fontSize: 14,
-    color: '#999999',
-  },
-  socialButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1E5E9',
-    height: 56,
-    marginBottom: 12,
-  },
-  socialButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#1A1A1A',
-    marginLeft: 12,
+    marginHorizontal: SPACING.md,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   footer: {
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: SPACING.lg,
   },
   footerText: {
-    fontSize: 14,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   signUpText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
   },
 });

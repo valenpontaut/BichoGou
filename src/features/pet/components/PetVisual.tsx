@@ -1,142 +1,158 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Image, View, StyleSheet, Dimensions, ImageSourcePropType, Animated, Easing } from 'react-native';
-import { PetMood, PetAction } from '../types/pet.types';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Image as RNImage, View, StyleSheet, Dimensions, ImageSourcePropType } from 'react-native';
+import { Image as ExpoImage, ImageBackground } from 'expo-image'
+import { usePet } from '../context/PetContext';
+import { mapShopImageById } from '../../shop/shop';
+import { PetState } from '../types/pet.types';
+import { computeMoodFromStats } from '../petEffects';
+import { spriteData, SpriteConfig } from '../types/pet-sprites';
 
 const { width } = Dimensions.get('window');
+const casaScreenWidth = width * 1;
+
+const CASA_PET_RATIO = 0.65; 
+
+
 const PET_SIZE = width * 0.6;
 
-type Animation = {
-  frames: ImageSourcePropType[];
-  loop: boolean;
-  frameRate: number;
-};
-
-const animations: Record<'bear' | 'fox' | 'frog', Animation> = {
-  bear: {
-    frames: [
-      require('../../../../assets/osito/default_1.png'),
-      require('../../../../assets/osito/default_right.png'),
-      require('../../../../assets/osito/default_left.png'),
-      require('../../../../assets/osito/default_hi.png'),
-      require('../../../../assets/osito/default_hi_talk.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-  fox: {
-    frames: [
-      require('../../../../assets/zorrito/default_1.png'),
-      require('../../../../assets/zorrito/default_right_dance.png'),
-      require('../../../../assets/zorrito/default_left_dance.png'),
-      require('../../../../assets/zorrito/default_center_dance.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-    frog: {
-    frames: [
-      require('../../../../assets/sapito/default_1.png'),
-      require('../../../../assets/sapito/default_1_eat.png'),
-      require('../../../../assets/sapito/default_2_eat.png'),
-      require('../../../../assets/sapito/default_3_eat.png'),
-    ],
-    loop: true,
-    frameRate: 6,
-  },
-
-};
-
 type PetVisualProps = {
-  type: 'bear' | 'fox'  | 'frog';
-  mood?: PetMood;
-  happiness?: number;
-  energy?: number;
-  currentAction?: PetAction;
+  type: 'bear' | 'fox' | 'frog';
+  state?: PetState;
 };
 
-export const PetVisual: React.FC<PetVisualProps>  = ({ type, mood, happiness = 50, energy, currentAction }) => {
-  const animation = animations[type];
-  const [frameIndex, setFrameIndex] = useState(0);
+const displayScale = 8;
 
-  // Animated values
-  const translateY = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+const PetVisualComponent: React.FC<PetVisualProps> = ({ type, state }) => {
+  const { pet } = usePet();
+  // determine casa image based on equipped frame (fallback to first frame)
+  const casaImage = useMemo(() => {
+    const fallbackId = undefined;
+    return mapShopImageById(pet?.equippedFrame ?? fallbackId);
+  }, [pet?.equippedFrame]);
+  const getSpriteConfig = (t: 'bear' | 'fox' | 'frog', state?: PetState): SpriteConfig => {
+    const mood = state ? computeMoodFromStats(state) : 'neutral';
+    if (spriteData[t] && (spriteData[t] as any)[mood]) return (spriteData[t] as any)[mood] as SpriteConfig;
+    if (spriteData[t] && (spriteData[t] as any).neutral) return (spriteData[t] as any).neutral as SpriteConfig;
+    return spriteData.bear.neutral as SpriteConfig;
+  };
+  const cfg = getSpriteConfig(type, state);
 
-  useEffect(() => {
-    const frameDuration = 1000 / animation.frameRate;
-    const interval = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % animation.frames.length);
-    }, frameDuration);
+  const resolved = RNImage.resolveAssetSource(cfg.sheet);
+  const sheetPixelWidth = resolved.width;
+  const sheetPixelHeight = resolved.height;
 
-    return () => clearInterval(interval);
-  }, [type, animation]);
+  // calculos lógicos
+  const originalGridWidth = cfg.frameWidth * cfg.cols;
+  // filas estimadas en la grilla lógica
+  const logicalRows = Math.ceil(cfg.frames / cfg.cols);
+  const originalGridHeight = cfg.frameHeight * logicalRows;
 
-  // When happiness changes, give the pet a subtle lift proportional to happiness
-  useEffect(() => {
-    // map happiness (0..100) to lift (-10 .. -25 px), happier => more lift
-    const lift = -Math.min(20, Math.max(0, (happiness - 40) / 3));
-    Animated.timing(translateY, {
-      toValue: lift,
-      duration: 500,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
-    }).start();
-  }, [happiness, translateY]);
+  // factor de escalado que se aplicó a la hoja: por ejemplo si originalGridWidth=256 y sheetPixelWidth=2048 => sheetScale=8
+  const sheetScaleX = sheetPixelWidth / originalGridWidth;
+  const sheetScaleY = sheetPixelHeight / originalGridHeight;
+  const sheetScale = (sheetScaleX + sheetScaleY) / 2;
 
-  // React to immediate interactions (tap / longPress)
-  useEffect(() => {
-    if (currentAction === 'tap') {
-      // quick pop up + scale
-      Animated.parallel([
-        Animated.sequence([
-          Animated.timing(translateY, { toValue: -18, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-          Animated.timing(translateY, { toValue: 0, duration: 300, easing: Easing.bounce, useNativeDriver: true }),
-        ]),
-        Animated.sequence([
-          Animated.timing(scaleAnim, { toValue: 1.12, duration: 120, useNativeDriver: true }),
-          Animated.timing(scaleAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
-        ])
-      ]).start();
-    } else if (currentAction === 'longPress') {
-      // squash then release
-      Animated.sequence([
-        Animated.timing(scaleAnim, { toValue: 0.9, duration: 160, useNativeDriver: true }),
-        Animated.timing(scaleAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
-      ]).start();
-    }
-  }, [currentAction, translateY, scaleAnim]);
-
-  // Choose an override frame when user interacts or pet is happy.
-  // Use safe indices: prefer a dedicated "interaction" frame when available,
-  // otherwise show the next frame in the animation sequence.
-  let overrideFrameIndex: number | null = null;
-  const lastIndex = animation.frames.length - 1;
-  const interactionIndex = Math.min(3, lastIndex); // prefer index 3 if available
-  if (currentAction === 'tap') {
-    // show a different frame on tap: prefer interactionIndex, otherwise next frame
-    overrideFrameIndex = interactionIndex ?? ((frameIndex + 1) % animation.frames.length);
-  } else if (currentAction === 'longPress') {
-    overrideFrameIndex = lastIndex;
-  } else if (mood === 'happy' || happiness > 80) {
-    overrideFrameIndex = interactionIndex;
+  // sanity: preferir entero o alertar si no es entero
+  if (!Number.isFinite(sheetScale) || sheetScale <= 0) {
+    console.warn('sheetScale inválido', { sheetPixelWidth, sheetPixelHeight, originalGridWidth, originalGridHeight });
+  } else if (Math.abs(Math.round(sheetScale) - sheetScale) > 0.001) {
+    console.warn('sheetScale no es entero — asegurate de que el sprite sheet fue escalado por un entero.', { sheetScale });
   }
 
-  const currentFrame = animation.frames[overrideFrameIndex ?? frameIndex];
+  // frame animation
+  const [frame, setFrame] = useState(0);
+  const intervalMs = Math.round(1000 / cfg.frameRate);
+  useEffect(() => {
+    const id = setInterval(() => setFrame(f => (f + 1) % cfg.frames), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs, cfg.frames]);
 
-  const AnimatedImage = Animated.createAnimatedComponent(Image);
+  // calcular offsets en PIXELES de la imagen escalada
+  const frameWidthScaled = Math.round(cfg.frameWidth * sheetScale);
+  const frameHeightScaled = Math.round(cfg.frameHeight * sheetScale);
 
-  return (
-    <View style={styles.container}>
-      {currentFrame && (
-        <AnimatedImage
-          source={currentFrame}
-          style={[styles.image, { transform: [{ translateY }, { scale: scaleAnim }] }]}
-          resizeMode="contain"
-        />
-      )}
-    </View>
-  );
-};
+  const col = frame % cfg.cols;
+  const row = Math.floor(frame / cfg.cols);
+
+  const srcX = col * frameWidthScaled;
+  const srcY = row * frameHeightScaled;
+
+  // Tamaño que queremos ver en pantalla: usamos displayScale * tamaño lógico original.
+  // Recomendado: displayScale == sheetScale (si pre-escalaste para el tamaño final). Si no coinciden, puede haber blur.
+  const viewWidth = cfg.frameWidth * displayScale;
+  const viewHeight = cfg.frameHeight * displayScale;
+
+  // Para que la imagen interna (la hoja completa) muestre exactamente la porción,
+  // la dejamos con su tamaño de píxeles reales (sheetPixelWidth x sheetPixelHeight)
+  // y la desplazamos con transform: translateX/translateY negativos (en px).
+  //
+  // Si sheetScale === displayScale, entonces frameWidthScaled === viewWidth y todo queda alineado.
+  //
+  const imageStyle = {
+    width: sheetPixelWidth,
+    height: sheetPixelHeight,
+    transform: [
+      { translateX: -srcX },
+      { translateY: -srcY },
+    ] as any,
+  };
+
+  // Si querés forzar que la imagen use pixel-art nítido en web, podés agregar imageRendering:'pixelated' vía style,
+  // pero en apps nativas, si pre-escalaste con filtro point, no hace falta.
+  const containerStyle = {
+    width: viewWidth,
+    height: viewHeight,
+    overflow: 'hidden' as const,
+  };
+
+  // compute casa layout based on selected casa image
+  const { casaScreenHeight, petViewportWidth, petViewportHeight } = useMemo(() => {
+    try {
+      const resolvedCasa = RNImage.resolveAssetSource(casaImage);
+      const casaAspect = resolvedCasa.width / resolvedCasa.height || 1;
+      const casaScreenHeight = casaScreenWidth / casaAspect;
+      const petViewportWidth = casaScreenWidth * CASA_PET_RATIO;
+      const petViewportHeight = casaScreenHeight * CASA_PET_RATIO;
+      return { casaScreenHeight, petViewportWidth, petViewportHeight };
+    } catch (e) {
+      return { casaScreenHeight: casaScreenWidth * 0.6, petViewportWidth: casaScreenWidth * CASA_PET_RATIO, petViewportHeight: casaScreenWidth * 0.6 * CASA_PET_RATIO };
+    }
+  }, [casaImage]);
+
+return (
+  <View style={styles.container}>
+    <ImageBackground
+        source={casaImage}
+      style={{
+        width: casaScreenWidth,
+          height: casaScreenHeight,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+      resizeMode="contain" // o "stretch" si querés forzar tamaño
+    >
+      {/* Aquí va el sprite dentro de un viewport */}
+      <View
+        style={{
+          width: petViewportWidth,
+          height: petViewportHeight,
+          justifyContent: 'center',
+          alignItems: 'center',
+          overflow: 'hidden',
+          borderRadius: 6,
+        }}
+      >
+        <View style={containerStyle}>
+          <ExpoImage
+            source={cfg.sheet}
+            style={imageStyle}
+            contentFit="cover"
+          />
+        </View>
+      </View>
+    </ImageBackground>
+  </View>
+);}
 
 const styles = StyleSheet.create({
   container: {
@@ -148,3 +164,8 @@ const styles = StyleSheet.create({
     height: PET_SIZE,
   },
 });
+
+// Minimal sprite-only visual
+export const PetVisual = React.memo(PetVisualComponent);
+
+// Mood is computed centrally in petEffects.computeMoodFromStats

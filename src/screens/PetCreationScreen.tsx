@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { PetCreator } from '../features/pet/components/PetCreator'; // componente de lógica
+import { PetCreator } from '../features/pet/components/PetCreator';
 import { usePet, PetType } from '../features/pet/context/PetContext';
 import { auth, db, doc, setDoc, onAuthStateChanged } from '../lib/firebase';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 
 interface PetCreationScreenProps {
   onComplete?: () => void;
@@ -27,10 +28,9 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
       level: 1,
       xp: 0,
       stats: {
-        aburrimiento: 0,
-        cansancio: 0,
-        hambre: 0,
-        sed: 0,
+        hambre: 100,
+        energia: 100,
+        diversion: 100,
       },
       // runtime defaults
       happiness: 0,
@@ -39,20 +39,22 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
     };
 
     try {
-      // set context first so UI updates immediately
-      setPet({ name, type });
+      // set context first so UI updates immediately — include full petData so UI shows correct initial stats
+      setPet(petData as any);
 
       // persist to Firestore under users/{uid}.merge pet field
       const uid = auth.currentUser?.uid;
+      const name = auth.currentUser?.displayName;
+      console.log('Guardando mascota para usuario', uid, name);
       if (uid) {
-        await setDoc(doc(db, 'users', uid), { pet: petData }, { merge: true });
+        await setDoc(doc(db, 'users', uid), { pet: petData, name: name }, { merge: true });
       } else {
         // If auth hasn't propagated yet (race after signup), wait for the auth state once
         console.warn('Usuario no autenticado todavía - esperaré a que auth esté listo para guardar la mascota');
         const unsub = onAuthStateChanged(auth, async (user) => {
           if (!user) return;
           try {
-            await setDoc(doc(db, 'users', user.uid), { pet: petData }, { merge: true });
+            await setDoc(doc(db, 'users', user.uid), { pet: petData, name: user.displayName }, { merge: true });
           } catch (e) {
             console.warn('Error guardando la mascota tras auth', e);
           } finally {
@@ -88,25 +90,26 @@ export const PetCreationScreen: React.FC<PetCreationScreenProps> = ({ onComplete
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF', // Fondo Blanco (según Figma)
+    backgroundColor: COLORS.mainBackground,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 20, // Espaciado lateral
+    paddingHorizontal: SPACING.md,
     paddingTop: 60,
   },
   title: {
-    fontSize: 24, // Título un poco más grande
-    fontWeight: 'bold',
+    fontSize: FONT_SIZE.Title2,
+    fontFamily: FONT_FAMILY.titles,
     textAlign: 'center',
-    marginBottom: 8,
-    color: '#000000', // Negro
+    marginBottom: SPACING.sm,
+    color: COLORS.mainText,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
     textAlign: 'center',
-    marginBottom: 30,
-    color: '#333',
+    marginBottom: SPACING.xl,
+    color: COLORS.text,
   },
   creatorSection: {
     flex: 1,

@@ -1,5 +1,11 @@
-export { HomeScreen } from './HomeScreen';
+export { ProfileScreen } from './ProfileScreen';
+export { CompletedExperiencesScreen } from './CompletedExperiencesScreen';
 export { PetScreen } from './PetScreen';
 export { LoginScreen } from './LoginScreen';
 export { ExperiencesScreen } from './ExperiencesScreen';
-export { default as ExperienceDetailsScreen } from './ExperienceDetailsScreen';
+export { MapScreen } from './MapScreen';
+export { ExperienceDetailsScreen } from './ExperienceDetailsScreen';
+export { PostCreatorScreen } from './PostCreatorScreen';
+export { EventCreatorScreen } from './EventCreatorScreen';
+export { AchievementsScreen } from './AchievementsScreen';
+export { SavedExperiencesScreen } from './SavedExperiencesScreen';

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { COLORS, SPACING } from '../../styles/theme';
 
 interface StarRatingProps {
   rating: number;
@@ -14,7 +15,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
   rating,
   onRatingChange,
   size = 32,
-  color = '#FFD700',
+  color = COLORS.highlights,
   disabled = false,
 }) => {
   return (
@@ -41,11 +42,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 12,
-    marginVertical: 8,
+    gap: SPACING.md,
+    marginVertical: SPACING.sm,
     paddingVertical: 4,
   },
   starButton: {
-    padding: 8,
+    padding: SPACING.sm,
   },
 });

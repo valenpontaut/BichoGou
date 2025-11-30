@@ -1,30 +1,93 @@
-// styles/theme.ts
-export const COLORS = {
-  background: '#c9e8f699',    // Celeste cálido, fondo general
-  primary: '#34496bff',       // Azul gorra - botones principales
-  accent: '#E64626',        // Rojo gorra - detalles destacados
-  secondary: '#F4C542',     // Amarillo pico - acentos y elementos lúdicos
-  surface: '#FFFFFF',       // Blanco - paneles o tarjetas
-  textPrimary: '#1A1A1A',   // Negro - texto principal
-  textSecondary: '#3A3A3A', // Gris oscuro - texto secundario
-  bar: '#3A3A3A', // Gris oscuro - texto secundario
 
+export const THEME_COLORS = {
+  default: {
+    mainBackground: '#f5e9d3ff', 
+    colorBackground: '#c8e0eeff',
+    primary: '#609bd7ff', 
+    borderDark:'#365574',
+    borderLight:'#609bd7ff',
+    mainText: '#391d0cff',
+    colorText: '#0e355cff', 
+    highlights: '#EBB746', 
+    text: '#523726ff', 
+    greyText:'#9c9c9cff',
+    alert: '#dd3327ff',
+    shadow: '#00000033',
+    lightShadow: '#DD53274D',
+    completedBackground: '#accbacff',
+  },
+  frog: {
+    mainBackground: '#f5e9d3ff',
+    colorBackground: '#DDE5B6',
+    primary: '#ADC178', 
+    borderDark: '#475136',
+    borderLight: '#ADC178',
+    mainText: '#391d0cff',
+    colorText: '#013d28ff',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#9c9c9cff',
+    shadow: '#00000033',
+    alert: '#dd3327ff', 
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
+  fox: {
+    mainBackground: '#f5e9d3ff',
+    colorBackground: '#fbd8adff',
+    primary: '#e0984cff',
+    borderDark: '#743603ff',
+    borderLight: '#e0984cff',
+    mainText: '#391d0cff',
+    colorText: '#5c0029',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#9c9c9cff',      
+    shadow: '#00000033',
+    alert: '#dd3327ff',
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
+  bear: {
+    mainBackground: '#f5e9d3ff',
+    colorBackground: '#f5dff3ff',
+    primary: '#be5fbeff',
+    borderDark: '#6d1e6aff',
+    borderLight: '#f39aa7ff',
+    mainText: '#391d0cff',
+    colorText: '#43235f',
+    highlights: '#8C684C',
+    text: '#523726ff',
+    greyText:'#b9b9b9ff',      
+    shadow: '#00000033',
+    alert: '#dd3327ff',
+    lightShadow: '#DD53274D',
+    completedBackground: '#E6F7E6',
+  },
 };
 
+export const COLORS = THEME_COLORS.default;
+
 export const FONT_FAMILY = {
-  title: 'PressStart2P_400Regular', // Títulos retro
-  regular: 'VT323_400Regular',      // Texto general legible
+  titles: 'PressStart2P',  
+  regularText: 'Orbitron-Regular',
+  boldText: 'Orbitron-SemiBold',
+  highlightedText: 'Sarpanch-Black',  
 };
 
 export const FONT_SIZE = {
-  H1: 28,
-  H2: 22,
-  T1: 18,
-  T2: 16,
-  T3: 14,
+  Title1: 30,
+  Title2: 23,
+  Regular1: 20,
+  Regular2: 17,
+  Regular3: 14,
+  Button2: 23,
+  Button3: 18,
+  ButtonPixel: 12,
 };
 
 export const SPACING = {
+  xs: 4,
   sm: 8,
   md: 16,
   lg: 24,

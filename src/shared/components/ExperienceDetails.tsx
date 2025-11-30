@@ -1,4 +1,5 @@
 // src/screens/ExperienceDetails.tsx
+// src/screens/ExperienceDetails.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -14,27 +15,50 @@ import {
   NativeSyntheticEvent,
   Linking,
   BackHandler,
+  Modal,
+  TextInput,
+  Alert,
+  Button,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import type { FlatListProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-// ⬇️ Ajusta esta ruta si es necesario (../services/experiences es lo usual)
-import { ExperienceDoc, fetchExperienceById, getImageUrls } from "../../services/experiences";
+import { ExperienceDoc, fetchExperienceById, getImageUrls, toggleSavedExperience, completeExperienceWithCode, CompletionResult } from "../../services/experiences";
+import { usePet } from '../../features/pet/context/PetContext';
+import CompletionCongrats from './CompletionCongrats';
+import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib/firebase";
 import { ReviewCreator } from "./ReviewCreator";
+import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
+import { UserReview, subscribeReviews } from "../../services/reviews";
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from "../../styles/theme";
+import { PixelButton } from "./PixelButton";
+import {PixelSegmentation } from "../../styles/PixelSegmentation";
+import { useTheme } from "../../features/pet/hooks/useTheme";
+import { PixelFrame } from "../../styles/PixelFrame";
 
-type Props = { id: string; onBack?: () => void };
+type Props = { id: string; onBack?: () => void; visible: boolean; };
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const HERO_HEIGHT = 280;
 const AUTOPLAY_MS = 3000;
 
-export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
+export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [row, setRow] = useState<ExperienceDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"reviews" | "photos">("reviews");
   const [showCreateReview, setShowCreateReview] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [completing, setCompleting] = useState(false);
+  const [showCongratsModal, setShowCongratsModal] = useState(false);
+  const [congratsData, setCongratsData] = useState<CompletionResult | null>(null);
+  const { setPet } = usePet();
 
   const onReturn = () => {
       onBack?.();
@@ -47,22 +71,57 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
   const flatRef = useRef<FlatList<string>>(null);
   const indexRef = useRef(0);
   const [visibleIndex, setVisibleIndex] = useState(0);
+  const theme2 = useTheme();
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+
+    const loadExperience = async () => {
       try {
         setLoading(true);
         const data = await fetchExperienceById(id);
-        const photoUrls = await getImageUrls(id);
+
+        if (cancelled) {
+          return;
+        }
+
+        setRow(data);
+
+        if (!data) {
+          setPhotos([]);
+          return;
+        }
+
+        const photosFromDoc = Array.isArray(data.photos)
+          ? data.photos.filter((url): url is string => typeof url === 'string' && url.length > 0)
+          : [];
+
+        let resolvedPhotos = photosFromDoc;
+
+        if (resolvedPhotos.length === 0) {
+          try {
+            resolvedPhotos = await getImageUrls(id);
+          } catch (error) {
+            console.warn(`ExperienceDetails: no se pudieron obtener fotos de storage para ${id}`, error);
+          }
+        }
+
+        if (resolvedPhotos.length === 0 && data.thumbnailUrl) {
+          resolvedPhotos = [data.thumbnailUrl];
+        }
+
         if (!cancelled) {
-          setRow(data);
-          setPhotos(photoUrls);
+          setPhotos(resolvedPhotos);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    })();
+    };
+
+    loadExperience();
+
     return () => {
       cancelled = true;
     };
@@ -70,7 +129,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   // autoplay + loop
   useEffect(() => {
-    const total = row?.photos?.length ?? 0;
+    const total = photos.length;
     if (total < 2) return;
     const t = setInterval(() => {
       const next = (indexRef.current + 1) % total;
@@ -79,7 +138,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
       setVisibleIndex(next);
     }, AUTOPLAY_MS);
     return () => clearInterval(t);
-  }, [row?.photos?.length]);
+  }, [photos.length]);
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
@@ -95,188 +154,475 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack }) => {
 
   const title = useMemo(() => row?.title ?? "Detalle de experiencia", [row?.title]);
 
-  const openMaps = () => {
-    const q =
-      row?.location?.lat && row?.location?.lng
-        ? `${row.location.lat},${row.location.lng}`
-        : encodeURIComponent(row?.location?.name || title);
-    const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
-    Linking.openURL(url).catch(() => {});
+  // Formatear fecha y hora para eventos
+  const formatEventDateTime = (isoString: string) => {
+    const date = new Date(isoString);
+    const dateStr = date.toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const timeStr = date.toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return { date: dateStr, time: timeStr };
   };
 
-  const handleReviewSubmit = (reviewData: any) => {
-    console.log('Reseña creada:', reviewData);
-    // Aquí podrías actualizar el estado global o hacer otras acciones
+  const isEvent = row?.type?.type === "evento";
+  const eventStartInfo = isEvent && row.startTime ? formatEventDateTime(row.startTime) : null;
+  const eventEndInfo = isEvent && row.endTime ? formatEventDateTime(row.endTime) : null;
+  
+  // Verificar si las fechas son iguales (mismo día)
+  const sameDate = isEvent && row.startTime && row.endTime ? (() => {
+    const start = new Date(row.startTime);
+    const end = new Date(row.endTime);
+    return start.toDateString() === end.toDateString();
+  })() : false;
+
+  const openMaps = () => {
+    // Abrir Google Maps con el nombre de la ubicación o coordenadas
+    if (row?.location?.lat && row?.location?.long) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${row.location.lat},${row.location.long}`;
+      Linking.openURL(url).catch(() => {});
+    } else if (row?.location?.name) {
+      const q = encodeURIComponent(row.location.name);
+      const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      Linking.openURL(url).catch(() => {});
+    }
+  };
+
+  // Reviews
+
+  const [reviews, setReviews] = useState<UserReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+
+  // Track saved state from Firestore. Use onAuthStateChanged so we update when
+  // the user logs in/out, and subscribe to the user's document for live updates.
+  useEffect(() => {
+    let mounted = true;
+    let unsubSnapshot: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {};
+        unsubSnapshot = null;
+      }
+
+      if (!user) {
+        if (mounted) {
+          setSaved(false);
+          setCompleted(false);
+        }
+        return;
+      }
+
+      const uid = user.uid;
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!mounted) return;
+        const data: any = snap.exists() ? snap.data() : {};
+  const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+  const rawCompleted: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+  setSaved(arr.includes(id));
+  setCompleted(completedArr.includes(id));
+      } catch (e) {
+        console.warn('No se pudo leer saved/completedExperiences', e);
+      }
+
+      unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!mounted) return;
+        const d: any = snap.exists() ? snap.data() : {};
+  const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+  const rawCompleted: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+  setSaved(arr.includes(id));
+  setCompleted(completedArr.includes(id));
+      });
+    });
+
+    return () => {
+      mounted = false;
+      try { unsubAuth(); } catch {};
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch {};
+      }
+    };
+  }, [id]);
+
+  // Suscripción en tiempo real a reviews
+  useEffect(() => {
+    if (tab !== 'reviews' || !id) return;
+
+    setReviewsLoading(true);
+    
+    const unsubscribe = subscribeReviews(id, (fetchedReviews) => {
+      setReviews(fetchedReviews);
+      setReviewsLoading(false);
+    });
+
+    // Cleanup: cancelar suscripción al desmontar o cambiar de tab
+    return () => unsubscribe();
+  }, [tab, id]);
+
+  const handleReviewSubmit = () => {
+    // La suscripción actualizará automáticamente cuando se agregue la review
+    console.log('Review creada - la lista se actualizará automáticamente');
   };
 
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" />
-        <Text style={styles.loadingText}>Cargando...</Text>
-      </View>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+        <View style={styles.center}>
+          <ActivityIndicator size="large" />
+          <Text style={styles.loadingText}>Cargando...</Text>
+        </View>
+      </Modal>
     );
   }
 
   if (!row) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>No se encontró la experiencia.</Text>
-        {onBack && (
-          <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
-            <Text style={styles.backText}>Volver</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+        <View style={styles.center}>
+          <Text style={styles.error}>No se encontró la experiencia.</Text>
+          {onBack && (
+            <TouchableOpacity onPress={onReturn} style={styles.closeBtnInline}>
+              <Text style={styles.backText}>Volver</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </Modal>
     );
   }
 
+  const theme = THEME_COLORS[theme2];
+
   return (
-    <View style={styles.container}>
-      {/* Carrusel */}
-      <View style={styles.hero}>
-        {onBack && (
-          <TouchableOpacity
-            onPress={onBack}
-            style={styles.closeBtn}
-            hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
-            accessibilityLabel="Cerrar"
-            accessibilityRole="button"
-          >
-            <Ionicons name="close" size={30} color="#fff" />
-          </TouchableOpacity>
-        )}
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+      <View style={styles.container}>
+        {/* Carrusel */}
+        <View style={styles.hero}>
+          {onBack && (
+            <TouchableOpacity
+              onPress={onBack}
+              style={styles.closeBtn}
+              hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
+              accessibilityLabel="Cerrar"
+              accessibilityRole="button"
+            >
+              <Ionicons name="close" size={30} color={COLORS.mainBackground} />
+            </TouchableOpacity>
+          )}
 
-        {photos.length ? (
-          <>
-            <FlatList
-              ref={flatRef}
-              data={photos}
-              keyExtractor={(u, i) => `${u}-${i}`}
-              renderItem={({ item }) => (
-                <Image source={{ uri: item }} style={styles.heroImage} resizeMode="cover" />
-              )}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onMomentumEnd}
-              getItemLayout={getItemLayout}
-            />
-            <View style={styles.dots}>
-              {photos.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    visibleIndex === i && styles.dotActive,
-                    i !== photos.length - 1 && { marginRight: 6 },
-                  ]}
-                />
-              ))}
+          {photos.length ? (
+            <>
+              <FlatList
+                ref={flatRef}
+                data={photos}
+                keyExtractor={(u, i) => `${u}-${i}`}
+                renderItem={({ item }) => (
+                  <Image source={{ uri: item }} style={styles.heroImage} resizeMode="cover" />
+                )}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onMomentumScrollEnd={onMomentumEnd}
+                getItemLayout={getItemLayout}
+              />
+              <View style={styles.dots}>
+                {photos.map((_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.dot,
+                      visibleIndex === i && styles.dotActive,
+                      i !== photos.length - 1 && { marginRight: 6 },
+                    ]}
+                  />
+                ))}
+              </View>
+            </>
+          ) : (
+            <View style={[styles.heroImage, styles.heroFallback]}>
+              <Text style={{ color: COLORS.text, fontFamily: FONT_FAMILY.regularText }}>Sin fotos</Text>
             </View>
-          </>
-        ) : (
-          <View style={[styles.heroImage, styles.heroFallback]}>
-            <Text style={{ color: "#999" }}>Sin fotos</Text>
-          </View>
-        )}
-      </View>
-
-      <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-
-        <View style={styles.rowChips}>
-          {row.time ? (
-            <View style={styles.chip}>
-              <Ionicons name="time-outline" size={16} color="#2e67ff" />
-              <Text style={styles.chipText}>{row.time}</Text>
-            </View>
-          ) : null}
-          {row.scheduleText ? (
-            <View style={styles.chip}>
-              <Ionicons name="calendar-outline" size={16} color="#2e67ff" />
-              <Text style={styles.chipText}>{row.scheduleText}</Text>
-            </View>
-          ) : null}
+          )}
         </View>
 
-        {row.location?.name ? (
-          <LocationInfo 
-            locationName={row.location.name}
-            onNavigatePress={openMaps}
-          />
-        ) : null}
+        <ScrollView style={styles.details} contentContainerStyle={styles.detailsContent}>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
 
-        {row.description && (
-          <>
-            <Text style={styles.sectionHeader}>Descripción</Text>
-            <Text style={styles.description}>{row.description}</Text>
-          </>
-        )}
+          {/* Mostrar información de fechas y horas si es un evento */}
+          {isEvent && eventStartInfo && eventEndInfo ? (
+            <View style={styles.eventInfoContainer}>
+              <Text style={styles.eventSectionTitle}>Información del evento</Text>
+              
+              {/* Sección de Fechas */}
+              <View style={styles.eventDateSection}>
+                <View style={styles.eventDateRow}>
+                  <Ionicons name="calendar-outline" size={18} color={theme.primary} />
+                  {sameDate ? (
+                    <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+                  ) : (
+                    <View style={styles.eventDatesContainer}>
+                      <View style={styles.eventDateItem}>
+                        <Text style={styles.eventDateLabel}>Inicio:</Text>
+                        <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+                      </View>
+                      <View style={styles.eventDateItem}>
+                        <Text style={styles.eventDateLabel}>Fin:</Text>
+                        <Text style={styles.eventDateText}>{eventEndInfo.date}</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              </View>
 
-        <View style={{ marginTop: 12 }}>
-          <TouchableOpacity style={styles.primaryBtn} onPress={() => setShowCreateReview(true)}>
-            <Text style={styles.primaryBtnText}>Añadir reseña</Text>
-          </TouchableOpacity>
+              {/* Sección de Horas */}
+              <View style={styles.eventTimeSection}>
+                <View style={styles.eventTimeRow}>
+                  <View style={styles.eventTimeItem}>
+                    <View style={styles.eventTimeHeader}>
+                      <Ionicons name="play-circle-outline" size={18} color={theme.primary} />
+                      <Text style={styles.eventTimeLabel}>Hora de inicio</Text>
+                    </View>
+                    <Text style={styles.eventTimeText}>{eventStartInfo.time}</Text>
+                  </View>
+                  
+                  <View style={styles.eventTimeItem}>
+                    <View style={styles.eventTimeHeader}>
+                      <Ionicons name="stop-circle-outline" size={18} color={theme.primary} />
+                      <Text style={styles.eventTimeLabel}>Hora de fin</Text>
+                    </View>
+                    <Text style={styles.eventTimeText}>{eventEndInfo.time}</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.rowChips}>
+              {row.time ? (
+                <View style={styles.chip}>
+                  <Ionicons name="time-outline" size={16} color={COLORS.primary} />
+                  <Text style={styles.chipText}>{row.time}</Text>
+                </View>
+              ) : null}
+              {row.scheduleText ? (
+                <View style={styles.chip}>
+                  <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
+                  <Text style={styles.chipText}>{row.scheduleText}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
 
-          <TouchableOpacity style={styles.saveRow} onPress={() => setSaved((s) => !s)}>
-            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color="#3c3c43" />
+          {row.location?.name ? (
+            <LocationInfo 
+              locationName={row.location.name}
+              onNavigatePress={openMaps}
+            />
+          ) : null}
+
+          {row.description && (
+            <>
+              <Text style={styles.sectionHeader}>Descripción</Text>
+              <Text style={styles.description}>{row.description}</Text>
+            </>
+          )}
+
+          <View style={{ alignItems: 'center',marginTop: SPACING.md }}>
+            <PixelButton 
+              theme={theme2}
+              onPress={() => setShowCreateReview(true)}
+              text='DEJAR RESEÑA'
+              height={40}
+            />
+
+          <TouchableOpacity
+            style={styles.saveRow}
+            onPress={async () => {
+              const user = auth.currentUser;
+              if (!user) {
+                console.warn('Usuario no autenticado - no se puede guardar');
+                return;
+              }
+              if (saving) return;
+              setSaving(true);
+              try {
+                const nowSaved = await toggleSavedExperience(user.uid, id);
+                setSaved(nowSaved);
+              } catch (e) {
+                console.warn('Error guardando experiencia', e);
+              } finally {
+                setSaving(false);
+              }
+            }}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color={COLORS.mainText} />
+            ) : (
+              <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
+            )}
             <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
           </TouchableOpacity>
+          
+        </View>
+            
+          {/* Segmented: Reseñas | Fotos */}
+          <PixelSegmentation
+            theme={theme2}
+            tabs={["reviews", "photos"]}
+            labels={["Reseñas", "Fotos"]}
+            selected={tab}
+            onPress={setTab}
+          />
+
+          {/* TODO: contenido de cada tab (placeholder por ahora) */}
+          {tab === "reviews" ? (
+            reviewsLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={COLORS.primary} />
+              </View>
+            ) : reviews.length > 0 ? (
+              <View style={styles.reviewsList}>
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.placeholder}>
+   
+                <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
+                <Text style={styles.placeholderText}>
+                  Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
+                </Text>
+              </View>
+            )
+            
+          ) : (
+            <View style={styles.placeholder}>
+              <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
+            </View>
+          )}
+
+        </ScrollView>
+
+        <ReviewCreator
+          visible={showCreateReview}
+          onClose={() => setShowCreateReview(false)}
+          onSubmit={handleReviewSubmit}
+          experienceId={id}
+        />
+        
+
+        {/* Footer fixed button */}
+        <View style={styles.footerContainer} pointerEvents="box-none">
+          <PixelButton
+            theme={theme2}
+            text={completed ? 'COMPLETADA' : 'COMPLETAR'}
+            onPress={() => setShowCompleteModal(true)}
+            disabled={completed}
+            height={48}
+          />
         </View>
 
-        {/* Segmented: Reseñas | Fotos */}
-        <View style={styles.segmented}>
-          <TouchableOpacity
-            style={[styles.segment, tab === "reviews" && styles.segmentActive]}
-            onPress={() => setTab("reviews")}
-          >
-            <Text style={[styles.segmentText, tab === "reviews" && styles.segmentTextActive]}>
-              Reseñas
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segment, tab === "photos" && styles.segmentActive]}
-            onPress={() => setTab("photos")}
-          >
-            <Text style={[styles.segmentText, tab === "photos" && styles.segmentTextActive]}>
-              Fotos
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* TODO: contenido de cada tab (placeholder por ahora) */}
-        {tab === "reviews" ? (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>TODO: listar reseñas acá</Text>
+        <Modal visible={showCompleteModal} animationType="fade" transparent presentationStyle="overFullScreen">
+          <View style={styles.modalBackdrop}>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', alignItems: 'center' }}>
+              <View style={styles.completeModal}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>Ingresá el código de finalización</Text>
+                  <TouchableOpacity
+                    onPress={() => { setShowCompleteModal(false); setCodeInput(''); }}
+                    style={styles.modalCloseBtn}
+                    hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}
+                  >
+                    <Ionicons name="close" size={24} color={COLORS.mainText} />
+                  </TouchableOpacity>
+                </View>
+                <PixelFrame theme={theme2} background={true}>
+                  <TextInput
+                    value={codeInput}
+                    onChangeText={setCodeInput}
+                    placeholder="Código (5 caracteres)"
+                    style={styles.codeInput}
+                    autoCapitalize="characters"
+                    maxLength={10}
+                  />
+                </PixelFrame>
+                <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
+                  <PixelButton
+                    theme={theme2}
+                    text={completing ? 'VERIFICANDO...' : 'CONFIRMAR'}
+                    onPress={async () => {
+                      const user = auth.currentUser;
+                      if (!user) {
+                        Alert.alert('Debes iniciar sesión', 'Inicia sesión para completar la experiencia');
+                        return;
+                      }
+                      if (!codeInput.trim()) {
+                        Alert.alert('Código vacío', 'Ingresá el código de finalización');
+                        return;
+                      }
+                      try {
+                        setCompleting(true);
+                        const result = await completeExperienceWithCode(user.uid, id, codeInput.trim());
+                        setCompleting(false);
+                        if (result && result.success) {
+                          // Update PetContext immediately with the returned updatedPet (optimistic)
+                          if (result.updatedPet) {
+                            try { setPet(result.updatedPet); } catch (e) { /* non-fatal */ }
+                          }
+                          // show congrats screen with details
+                          setCongratsData(result);
+                          setShowCongratsModal(true);
+                          setShowCompleteModal(false);
+                          setCodeInput('');
+                          setCompleted(true);
+                        } else {
+                          Alert.alert('Código incorrecto', 'El código ingresado no coincide');
+                        }
+                      } catch (e) {
+                        setCompleting(false);
+                        console.warn('Error completando experiencia', e);
+                        Alert.alert('Error', 'No se pudo completar la experiencia. Intentá de nuevo.');
+                      }
+                    }}
+                    height={42}
+                    disabled={completing}
+                  />
+                </View>
+              </View>
+            </KeyboardAvoidingView>
           </View>
-        ) : (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>TODO: grilla de fotos acá</Text>
-          </View>
-         )}
-
-       </ScrollView>
-
-       <ReviewCreator
-         visible={showCreateReview}
-         onClose={() => setShowCreateReview(false)}
-         onSubmit={handleReviewSubmit}
-       />
-     </View>
+        </Modal>
+        <CompletionCongrats
+          visible={showCongratsModal}
+          onClose={() => { setShowCongratsModal(false); setCongratsData(null); }}
+          awardedXp={congratsData?.awardedXp}
+          newUserXp={congratsData?.newUserXp}
+          pet={congratsData?.updatedPet}
+          experienceTitle={row?.title}
+          awardedCoins={congratsData?.awardedCoins}
+        />
+      </View>
+    </Modal>
    );
  };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { flex: 1, backgroundColor: COLORS.mainBackground },
 
   // HERO
-  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: "#000" },
+  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT, backgroundColor: COLORS.shadow },
   heroImage: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: "#eee" },
+  heroFallback: { justifyContent: "center", alignItems: "center", backgroundColor: COLORS.colorBackground },
 
   closeBtn: {
     position: "absolute",
@@ -285,9 +631,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
     backgroundColor: "rgba(0,0,0,0.35)",
     borderRadius: 20,
-    padding: 6,
+    padding: SPACING.sm,
   },
-  closeBtnInline: { marginTop: 10, padding: 8 },
+  closeBtnInline: { marginTop: SPACING.sm, padding: SPACING.sm },
 
   dots: {
     position: "absolute",
@@ -298,77 +644,253 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.4)" },
-  dotActive: { backgroundColor: "#fff" },
+  dotActive: { backgroundColor: COLORS.mainBackground },
 
   // DETALLE
   details: { flex: 1 },
-  detailsContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+  detailsContent: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md, paddingBottom: 40 },
 
-  title: { fontSize: 28, fontWeight: "800", color: "#111", marginBottom: 12 },
+  title: { 
+    fontSize: FONT_SIZE.Title2, 
+    fontFamily: FONT_FAMILY.highlightedText, 
+    color: COLORS.mainText, 
+    marginBottom: SPACING.md 
+  },
 
-  rowChips: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginBottom: 10 },
+  rowChips: { flexDirection: "row", gap: SPACING.sm, flexWrap: "wrap", marginBottom: SPACING.sm },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "#E6F0FF",
+    backgroundColor: COLORS.primary + '20',
   },
-  chipText: { marginLeft: 6, color: "#2e67ff", fontWeight: "600" },
-  primaryBtn: {
-    backgroundColor: "#2e67ff",
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: "center",
+  chipText: { 
+    marginLeft: 6, 
+    color: COLORS.primary, 
+    fontFamily: FONT_FAMILY.highlightedText,
+    fontSize: FONT_SIZE.Regular3
   },
-  primaryBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  // Estilos para información de eventos
+  eventInfoContainer: {
+    backgroundColor: COLORS.primary + '10',
+    borderRadius: 12,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.primary + '30',
+  },
+  eventSectionTitle: {
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.md,
+  },
+  // Estilos para sección de fechas
+  eventDateSection: {
+    marginBottom: SPACING.md,
+    paddingBottom: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.primary + '20',
+  },
+  eventDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  eventDatesContainer: {
+    flex: 1,
+    gap: SPACING.sm,
+  },
+  eventDateItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  eventDateLabel: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.text,
+    minWidth: 50,
+  },
+  eventDateText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    flex: 1,
+  },
+  // Estilos para sección de horas
+  eventTimeSection: {
+    marginTop: SPACING.sm,
+  },
+  eventTimeRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  eventTimeItem: {
+    flex: 1,
+    backgroundColor: COLORS.mainBackground,
+    borderRadius: 8,
+    padding: SPACING.sm,
+  },
+  eventTimeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
+  eventTimeLabel: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
+  },
+  eventTimeText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.text,
+    textAlign: 'center',
+  },
 
-  saveRow: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", marginTop: 12 },
-  saveText: { fontSize: 16, color: "#222" },
+  saveRow: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: SPACING.sm, 
+    alignSelf: "center", 
+    margin: SPACING.lg },
+  saveText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText 
+  },
 
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  loadingText: { marginTop: 8, color: "#666" },
-  error: { color: "#cc0000" },
-  backText: { color: "#2e67ff", fontSize: 16, fontWeight: "600" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACING.md },
+  loadingText: { 
+    marginTop: SPACING.sm, 
+    color: COLORS.text,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText
+  },
+  error: { 
+    color: COLORS.alert,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText
+  },
+  backText: { 
+    color: COLORS.primary, 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.highlightedText 
+  },
 
   sectionHeader: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#111",
-    marginTop: 12,
+    fontSize: FONT_SIZE.Regular1,
+    fontFamily: FONT_FAMILY.boldText,
+    color: COLORS.mainText,
+    marginTop: SPACING.md,
     marginBottom: 6,
   },
   description: {
-    fontSize: 16,
-    color: "#333",
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
     lineHeight: 22,
   },
   segmented: {
     flexDirection: "row",
-    backgroundColor: "#E6F0FF",
+    backgroundColor: COLORS.primary + '20',
     borderRadius: 999,
     padding: 4,
-    marginTop: 18,
+    marginTop: SPACING.lg,
   },
   segment: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: SPACING.sm,
     borderRadius: 999,
     alignItems: "center",
   },
-  segmentActive: { backgroundColor: "#2e67ff" },
-  segmentText: { fontSize: 16, fontWeight: "700", color: "#2e67ff" },
-  segmentTextActive: { color: "#fff" },
+  segmentActive: { backgroundColor: COLORS.primary },
+  segmentText: { 
+    fontSize: FONT_SIZE.Regular2, 
+    fontFamily: FONT_FAMILY.highlightedText, 
+    color: COLORS.primary 
+  },
+  segmentTextActive: { color: COLORS.mainBackground },
   
   placeholder: {
-    paddingVertical: 24,
+    paddingVertical: SPACING.lg,
     alignItems: "center",
   },
   placeholderText: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
+  },
+
+  // Reviews hecho asi nomas rapidito
+  loadingContainer: {
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  reviewsList: {
+    marginTop: SPACING.md,
+    gap: SPACING.md,
+  },
+  completeBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 14,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginTop: SPACING.md,
+    paddingHorizontal: SPACING.md,
+  },
+  completeBtnText: {
+    color: COLORS.mainBackground,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+  },
+  footerContainer: {
+    position: 'absolute',
+    bottom: 18,
+    left: SPACING.md,
+    right: SPACING.md,
+    alignItems: 'center',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  completeModal: {
+    backgroundColor: COLORS.mainBackground,
+    padding: SPACING.md,
+    borderRadius: 12,
+    width: '90%',
+    maxWidth: 420,
+    alignItems: 'stretch',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  modalCloseBtn: {
+    padding: 4,
+    marginRight: SPACING.sm,
+  },
+  modalTitle: {
+    flex: 1,
+    fontFamily: FONT_FAMILY.highlightedText,
+    fontSize: FONT_SIZE.Regular1,
+    color: COLORS.mainText,
+  },
+  codeInput: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 10,
+    color: COLORS.mainText,
   },
 });
 
 export default ExperienceDetails;
+

@@ -11,9 +11,14 @@ import {
   Alert,
   Image,
   BackHandler,
+  ScrollView
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword } from '../lib/firebase';
+import { updateProfile } from 'firebase/auth';
+import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { PixelButton } from '../shared/components/PixelButton';
 
 interface SignInScreenProps {
   onSuccess: () => void;
@@ -22,16 +27,17 @@ interface SignInScreenProps {
 
 export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn }) => {
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const onBack = () => {
-      onReturn()
-      sub.remove();
-      return true;
-    };
+    onReturn()
+    sub.remove();
+    return true;
+  };
   const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
 
   const cleanEmail = (raw?: string) =>
@@ -39,7 +45,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
       .normalize("NFKC")
       .trim()
       .replace(/\u200B/g, ""); // elimina zero-width chars
-  
+
   const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
   const signUp = async () => {
@@ -63,15 +69,18 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
     try {
       setIsLoading(true);
       const cred = await createUserWithEmailAndPassword(auth, e, p);
-      if (cred) onSuccess?.();
+      if (cred?.user) {
+        await updateProfile(cred.user, { displayName: name });
+        onSuccess?.();
+      }
     } catch (error: any) {
       console.log("signup error:", error?.code, error?.message);
       const msg =
         error?.code === "auth/email-already-in-use"
           ? "Ese correo ya está registrado."
           : error?.code === "auth/invalid-email"
-          ? "El correo no tiene un formato válido."
-          : "No pudimos registrar tu cuenta.";
+            ? "El correo no tiene un formato válido."
+            : "No pudimos registrar tu cuenta.";
       Alert.alert("Error al registrarse", msg);
     } finally {
       setIsLoading(false);
@@ -79,7 +88,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
   }
 
   const handleSignUp = async () => {
-    if (!email.trim() || !password.trim()) {
+    if (!email.trim() || !name.trim() || !password.trim()) {
       Alert.alert('Error', 'Por favor completa todos los campos');
       return;
     }
@@ -89,16 +98,19 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <View style={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}   // 👈 acá usamos contentContainerStyle
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              <Image 
-                source={require('../../assets/bichogou.png')} 
+              <Image
+                source={require('../../assets/bichogou.png')}
                 style={styles.logo}
                 resizeMode="contain"
               />
@@ -108,101 +120,120 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           </View>
 
           {/* Form */}
-          <View style={styles.form}>
-            
+          <View>
+
             {/* Email Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Correo electrónico</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="tu@email.com"
-                  placeholderTextColor="#999"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="mail-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="tu@email.com"
+                    placeholderTextColor={COLORS.text}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                </View>
+              </PixelFrame>
+            </View>
+
+            {/* Name Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Nombre</Text>
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="person-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Tu nombre"
+                    placeholderTextColor={COLORS.text}
+                    value={name}
+                    onChangeText={setName}
+                    keyboardType="default"
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                  />
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Contraseña</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor="#999"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons 
-                    name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                    size={20} 
-                    color="#999" 
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={COLORS.text}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.eyeIcon}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={COLORS.text}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Confirm Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Confirmar Contraseña</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color="#999" style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor="#999"
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off-outline" : "eye-outline"}
-                    size={20}
-                    color="#999"
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={COLORS.text}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.eyeIcon}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={COLORS.text}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Signin Button */}
-            <TouchableOpacity
-              style={[styles.SigninButton, isLoading && styles.SigninButtonDisabled]}
-              onPress={handleSignUp}
-              disabled={isLoading}
-            >
-              <Text style={styles.SigninButtonText}>
-                {isLoading ? 'Registrando usuario...' : 'Registrarse'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>o</Text>
-              <View style={styles.dividerLine} />
+            <View style={{ alignItems: 'center', margin: SPACING.lg }}>
+              <PixelButton
+                theme={'default'}
+                text={isLoading ? 'Registrando usuario...' : 'Registrarse'}
+                onPress={handleSignUp}
+                disabled={isLoading}
+                height={40}
+              />
             </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -211,16 +242,16 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.mainBackground,
   },
   keyboardView: {
     flex: 1,
   },
   content: {
-    flex: 1,
-    paddingHorizontal: 24,
+    flexGrow: 1,
+    paddingHorizontal: SPACING.lg,
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 80,
   },
   header: {
     alignItems: 'center',
@@ -230,46 +261,40 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: '#F0F8FF',
+    backgroundColor: COLORS.colorBackground,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   logo: {
     width: 50,
     height: 50,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1A1A1A',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Title1,
+    fontFamily: FONT_FAMILY.titles,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
     textAlign: 'center',
   },
-  form: {
-    flex: 1,
-  },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: SPACING.md,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333333',
-    marginBottom: 8,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
+    marginBottom: SPACING.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E1E5E9',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.md,
     height: 56,
   },
   inputIcon: {
@@ -277,29 +302,30 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
   },
   eyeIcon: {
     padding: 4,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-    marginBottom: 32,
+    marginBottom: SPACING.xl,
   },
   forgotPasswordText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.primary,
   },
   SigninButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
-    shadowColor: '#007AFF',
+    marginBottom: SPACING.lg,
+    shadowColor: COLORS.primary,
     shadowOffset: {
       width: 0,
       height: 4,
@@ -309,56 +335,58 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   SigninButtonDisabled: {
-    backgroundColor: '#CCCCCC',
+    backgroundColor: COLORS.text,
   },
   SigninButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainBackground,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: SPACING.lg,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E1E5E9',
+    backgroundColor: COLORS.primary,
   },
   dividerText: {
-    marginHorizontal: 16,
-    fontSize: 14,
-    color: '#999999',
+    marginHorizontal: SPACING.md,
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   socialButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E1E5E9',
+    borderColor: COLORS.mainText,
     height: 56,
     marginBottom: 12,
   },
   socialButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#1A1A1A',
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.mainText,
     marginLeft: 12,
   },
   footer: {
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: SPACING.lg,
   },
   footerText: {
-    fontSize: 14,
-    color: '#666666',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.text,
   },
   signUpText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '600',
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.primary,
   },
 });
