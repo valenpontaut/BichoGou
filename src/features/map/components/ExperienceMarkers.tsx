@@ -67,7 +67,15 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
             latitude: lat,
             longitude: long,
           }}
-          onPress={() => onMarkerPress(experience.id)}
+          onPress={() => {
+            if (Platform.OS === 'android') {
+              // Android: mostrar detalles directamente
+              onViewDetails(experience.id);
+            } else {
+              // iOS: el Callout se mostrará automáticamente
+              onMarkerPress(experience.id);
+            }
+          }}
         >
           <View style={[styles.marker, { backgroundColor: markerColor }]}>
             {categoryIcon ? (
@@ -80,35 +88,42 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
               />
             )}
           </View>
-          <Callout onPress={() => onViewDetails(experience.id)}>
-            <View style={styles.calloutContainer}>
-              <Image source={previewSource} style={styles.calloutPhoto} resizeMode="cover" />
-              <View style={styles.calloutContent}>
-                <Text style={styles.calloutTitle} numberOfLines={2}>
-                  {experience.title}
-                </Text>
-                {experience.location?.name && (
-                  <Text style={styles.calloutLocation} numberOfLines={1}>
-                    <Ionicons name="location-outline" size={12} color={COLORS.greyText} />
-                    {' '}
-                    {experience.location.name}
-                  </Text>
+          {Platform.OS === 'ios' && (
+            <Callout tooltip={false}>
+              <View style={styles.calloutContainer}>
+                {previewSource ? (
+                  <Image source={previewSource} style={styles.calloutPhoto} resizeMode="cover" />
+                ) : (
+                  <View style={styles.calloutImagePlaceholder}>
+                    <Ionicons name="image-outline" size={32} color={COLORS.greyText} />
+                  </View>
                 )}
-                <TouchableOpacity
-                  style={styles.calloutButton}
-                  onPress={(event) => {
-                    event.stopPropagation();
-                    console.log('Botón presionado para:', experience.id);
-                    onViewDetails(experience.id);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.calloutButtonText}>Ver detalles</Text>
-                  <Ionicons name="chevron-forward" size={16} color="#fff" />
-                </TouchableOpacity>
+                <View style={styles.calloutContent}>
+                  <Text style={styles.calloutTitle} numberOfLines={2}>
+                    {experience.title}
+                  </Text>
+                  {experience.location?.name && (
+                    <Text style={styles.calloutLocation} numberOfLines={1}>
+                      <Ionicons name="location-outline" size={12} color={COLORS.greyText} />
+                      {' '}
+                      {experience.location.name}
+                    </Text>
+                  )}
+                  <TouchableOpacity
+                    style={styles.calloutButton}
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      onViewDetails(experience.id);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.calloutButtonText}>Ver detalles</Text>
+                    <Ionicons name="chevron-forward" size={16} color="#fff" />
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          </Callout>
+            </Callout>
+          )}
         </Marker>
       );
     })}
@@ -142,7 +157,6 @@ const styles = StyleSheet.create({
     width: 200,
     backgroundColor: COLORS.mainBackground,
     borderRadius: 12,
-    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -155,13 +169,11 @@ const styles = StyleSheet.create({
   calloutPhoto: {
     width: '100%',
     height: 120,
-  },
-  calloutImage: {
-    width: '100%',
-    height: 120,
     backgroundColor: COLORS.colorBackground,
   },
   calloutImagePlaceholder: {
+    width: '100%',
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.colorBackground,
