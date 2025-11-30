@@ -79,6 +79,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
   const user = useAuth();
   const [savedItems, setSavedItems] = useState<ExperienceDoc[]>([]);
   const [showSavedModal, setShowSavedModal] = useState(false);
+  const [remindersEnabled, setRemindersEnabled] = useState<boolean>(true);
   const savedModalShownRef = useRef(false);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [showPostCreator, setShowPostCreator] = useState(false);
@@ -296,15 +297,23 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
           return tb - ta;
         }
         if (sortBy === 'topRated') {
-          const parseRating = (x: any) => {
-            if (x == null) return 0;
-            const s = String(x).replace(',', '.');
-            const n = parseFloat(s);
-            return Number.isFinite(n) ? n : 0;
-          };
-          const ra = parseRating((a as any).rating);
-          const rb = parseRating((b as any).rating);
-          return rb - ra; // descending: higher rating first
+            const extractRating = (x: any) => {
+              if (x == null) return Number.NEGATIVE_INFINITY;
+              const s = String(x);
+              const m = s.match(/-?\d+(?:[.,]\d+)?/);
+              if (!m) return Number.NEGATIVE_INFINITY;
+              const n = parseFloat(m[0].replace(',', '.'));
+              return Number.isFinite(n) ? n : Number.NEGATIVE_INFINITY;
+            };
+            const ra = extractRating((a as any).rating);
+            const rb = extractRating((b as any).rating);
+            if (rb !== ra) return rb - ra; // descending: higher rating first
+            // tie-breaker: fallback to title alphabetical
+            const ta = String(a.title || '').toLowerCase();
+            const tb = String(b.title || '').toLowerCase();
+            if (ta < tb) return -1;
+            if (ta > tb) return 1;
+            return 0;
         }
         return 0;
       });
@@ -336,13 +345,44 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
     return () => { cancelled = true; };
   }, [user, experiences]);
 
+  // Load user's notification preference for saved reminders
   useEffect(() => {
-    if (savedItems.length > 0 && !hasShownSavedModal) {
-      console.log('[SavedReminder] showing modal from savedItems effect');
-      hasShownSavedModal = true;
-      setShowSavedModal(true);
-    }
-  }, [savedItems]);
+    let cancelled = false;
+    const loadPref = async () => {
+      try {
+        const u = await getCurrentUser();
+        if (cancelled) return;
+        setRemindersEnabled(u?.notifications?.reminders ?? true);
+      } catch (e) {
+        console.warn('Error loading user notification preferences', e);
+      }
+    };
+    loadPref();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  useEffect(() => {
+    // When saved items load, check the user's preference before showing modal
+    let cancelled = false;
+    const maybeShow = async () => {
+      try {
+        if (cancelled) return;
+        if (savedItems.length === 0) return;
+        if (hasShownSavedModal) return;
+        // re-read preference to respect recent changes
+        const u = await getCurrentUser();
+        const enabled = u?.notifications?.reminders ?? remindersEnabled;
+        if (!enabled) return;
+        console.log('[SavedReminder] showing modal from savedItems effect');
+        hasShownSavedModal = true;
+        setShowSavedModal(true);
+      } catch (e) {
+        console.warn('Error checking reminders preference', e);
+      }
+    };
+    maybeShow();
+    return () => { cancelled = true; };
+  }, [savedItems, remindersEnabled]);
 
 
 
@@ -483,7 +523,7 @@ export const ExperiencesScreen: React.FC<Props> = ({ onOpenDetails }) => {
               </>
             )}
 
-            {savedItems && savedItems.length > 0 && (
+            {remindersEnabled && savedItems && savedItems.length > 0 && (
               <SavedReminderBanner
                 items={savedItems}
                 onOpen={(id) => handleViewDetails(id)}
