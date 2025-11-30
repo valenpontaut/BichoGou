@@ -1,4 +1,5 @@
 import { View, Text, Switch, Animated, Alert, StyleSheet } from "react-native";
+import AppAlert from '../AppAlert';
 import { useState, useEffect, useRef } from "react";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../../styles/theme";
 import { PixelButton } from "../index";
@@ -13,6 +14,9 @@ export type NotificationSettingsProps = {
 
 export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visible, onClose }) => {
     const theme = useTheme();
+    const [appAlertVisible, setAppAlertVisible] = useState(false);
+    const [appAlertTitle, setAppAlertTitle] = useState('');
+    const [appAlertMessage, setAppAlertMessage] = useState('');
     const [reviewsEnabled, setReviewsEnabled] = useState(false);
     const [remindersEnabled, setRemindersEnabled] = useState(false);
     const [petNeedsEnabled, setPetNeedsEnabled] = useState(false);
@@ -97,7 +101,9 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                 recommendationsEnabled,
             });
             setHasChanges(false);
-            Alert.alert('Éxito', 'Notificaciones guardadas correctamente');
+            setAppAlertTitle('Éxito');
+            setAppAlertMessage('Notificaciones guardadas correctamente');
+            setAppAlertVisible(true);
         } catch (error) {
             console.error('Error al guardar notificaciones:', error);
             Alert.alert('Error', 'No se pudieron guardar las notificaciones');
@@ -145,7 +151,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                     onValueChange={setPetNeedsEnabled}
                 />
 
-                ({hostEnabled &&
+                {hostEnabled && (
                 <View>
                     <View style={styles.divider} />
                     <Text style={styles.title}>Anfitrión:</Text>
@@ -154,7 +160,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                         value={reviewsEnabled}
                         onValueChange={setReviewsEnabled}
                     />
-                </View>})
+                </View>)}
                     
             </View>
 
@@ -167,6 +173,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                     disabled={!hasChanges}
                 />
             </View>
+                <AppAlert visible={appAlertVisible} title={appAlertTitle} message={appAlertMessage} onClose={() => setAppAlertVisible(false)} />
         </View>
     );
 };
