@@ -66,8 +66,8 @@ interface ProfileScreenProps {
   onSeeAllCreated?: () => void;
   onOpenAchievements?: () => void;
   onOpenExperiencesCatalog?: () => void;
-  showSettings?: boolean;
-  onCloseSettings?: () => void;
+  onClosePreferences?: () => void;
+  showPreferences?: boolean,
 }
 
 const ExperienceThumbRow: React.FC<{
@@ -124,8 +124,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onSeeAllCreated,
   onOpenAchievements,
   onOpenExperiencesCatalog,
-  showSettings,
-  onCloseSettings,
+  onClosePreferences,
+  showPreferences,
 }) => {
   const hasLoadedRef = React.useRef(false);
   const [savedState, setSavedState] = React.useState<Experience[]>(saved ?? []);
@@ -142,10 +142,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   // Abrir modal de settings automáticamente si showSettings es true
   React.useEffect(() => {
-    if (showSettings) {
+    if (showPreferences) {
       setSettingsVisible(true);
     }
-  }, [showSettings]);
+  }, [showPreferences]);
   const hasMoreThan3 = (arr?: any[]) => (Array.isArray(arr) ? arr.length > 3 : false);
 
   React.useEffect(() => {
@@ -317,6 +317,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
               <PixelButton
                   theme={theme}
+                  size={"s"}
                   text="VER TODAS"
                   onPress={onSeeAllSaved}
                   />
@@ -364,6 +365,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <View style={styles.centerRow}>
                 <PixelButton
                   theme={theme}
+                  size={"s"}
                   text="VER TODAS"
                   onPress={onSeeAllCompleted}
                   />
@@ -416,6 +418,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <View style={styles.centerRow}>
                 <PixelButton
                     theme={theme}
+                    size={"s"}
                     text="VER TODAS"
                     onPress={onSeeAllCreated}
                     />
@@ -429,9 +432,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       <Settings
         onBack={() => {
           setSettingsVisible(false);
-          onCloseSettings?.();
+          onClosePreferences?.();
         }}
         visible={settingsVisible}
+        showPreferences={showPreferences}
         onLogout={onLogout}
       />
     </View>

@@ -128,7 +128,7 @@ export const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visibl
                 <PixelButton
                     theme={theme}
                     text="GUARDAR CAMBIOS"
-                    height={42}
+                    size={"l"}
                     onPress={savePreferences}
                     disabled={!hasChanges}
                 />

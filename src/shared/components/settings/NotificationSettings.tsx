@@ -27,7 +27,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
         recommendationsEnabled: false,
     });
 
-    const [hostEnabled, setHostEnabled] = useState(true);
+    const [hostEnabled, setHostEnabled] = useState(false);
 
     useEffect(() => {
         if (visible) {
@@ -65,10 +65,8 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                     petNeedsEnabled: notifications.petNecesities,
                     recommendationsEnabled: notifications.inAppRecommendations,
                 });
-                if (user.pet?.petName) {
-                    setPetName(user.pet.petName);
-                }
-                if (user.hostRole) {
+                setPetName(user.pet ? user.pet.name : 'tu mascota');
+                if (user.hostRole.enabled) {
                     setHostEnabled(true);
                 }
             }
@@ -142,7 +140,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                 />
                         
                 <NotificationToggle
-                    label={"Necesidades de mascota "}
+                    label={`Necesidades de ${petName}`}
                     value={petNeedsEnabled}
                     onValueChange={setPetNeedsEnabled}
                 />
@@ -164,7 +162,7 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
                 <PixelButton
                     theme={theme}
                     text="GUARDAR CAMBIOS"
-                    height={40}
+                    size={"l"}
                     onPress={saveNotificationSettings}
                     disabled={!hasChanges}
                 />

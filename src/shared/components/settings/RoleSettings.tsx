@@ -197,7 +197,7 @@ export const HostRoleSettings: React.FC<HostRoleSettingsProps> = ({ visible, onC
                 <PixelButton
                     theme={theme}
                     text="GUARDAR CAMBIOS"
-                    height={40}
+                    size={"l"}
                     onPress={saveRoleSettings}
                     disabled={!hasChanges}
                 />

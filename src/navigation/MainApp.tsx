@@ -31,7 +31,6 @@ import {
   RecommendationModal,
 } from '../shared/components/RecommendationPopUps';
 import { ExperienceDoc, fetchAnyRecommendation } from '../services/experiences';
-import { PixelButton } from '../shared/components/PixelButton';
 
 export type MainScreen =
   | 'Home'
@@ -73,7 +72,7 @@ export const MainApp: React.FC<MainAppProps> = ({
   const [currentScreen, setCurrentScreen] = useState<MainScreen>('Pet');
 
   const [showPreferencesModal, setShowPreferencesModal] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const [showPreferences, setShowPreferences] = useState(false);
 
   const [showRecommendationModal, setShowRecommendationModal] = useState(false);
   const [recommendedExperience, setRecommendedExperience] =
@@ -83,7 +82,7 @@ export const MainApp: React.FC<MainAppProps> = ({
   const [selectedExperienceId, setSelectedExperienceId] =
     useState<string | null>(null);
 
-  const [openSettings, setOpenSettings] = useState(false);
+  const [openPreferences, setOpenPreferences] = useState(false);
   const [userName, setUserName] = useState<string>('Usuario');
   const [detailsBackScreen, setDetailsBackScreen] =
     useState<MainScreen>('Profile');
@@ -150,12 +149,12 @@ export const MainApp: React.FC<MainAppProps> = ({
 
   // Abrir settings del popup al iniciar
   useEffect(() => {
-    if (openSettings) {
+    if (openPreferences) {
       setCurrentScreen('Profile');
-      setShowSettings(true);
-      setOpenSettings(false);
+      setShowPreferences(true);
+      setOpenPreferences(false);
     }
-  }, [openSettings]);
+  }, [openPreferences]);
 
   // Abrir detalle de experiencia recomendada
   useEffect(() => {
@@ -248,8 +247,8 @@ export const MainApp: React.FC<MainAppProps> = ({
             onSeeAllCompleted={() =>
               setCurrentScreen('CompletedExperiences')
             }
-            showSettings={showSettings}
-            onCloseSettings={() => setShowSettings(false)}
+            showPreferences={showPreferences}
+            onClosePreferences={() => setShowPreferences(false)}
           />
         );
       case 'SavedExperiences':
@@ -312,7 +311,7 @@ export const MainApp: React.FC<MainAppProps> = ({
           onClose={() => setShowPreferencesModal(false)}
           onAccept={() => {
             setShowPreferencesModal(false);
-            setOpenSettings(true);
+            setOpenPreferences(true);
           }}
         />
         <RecommendationModal

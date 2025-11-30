@@ -113,7 +113,7 @@ export const PetCreator: React.FC<PetCreatorProps> = ({ onCreationComplete }) =>
         <PixelButton 
           theme = {selectedAppearance as ThemeType}
           text={"COMENZAR"} 
-          height={50}
+          size={"m"}
           onPress={handleCreate}/>
       </View>
     </View>

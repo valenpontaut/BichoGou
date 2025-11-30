@@ -14,10 +14,11 @@ import { HostRoleSettings } from "../shared/components/settings/RoleSettings";
 type SettingsProps = { 
     onBack: () => void; 
     visible: boolean;
+    showPreferences?: boolean;
     onLogout?: () => void;
 };
 
-export const Settings: React.FC<SettingsProps> = ({ onBack, visible, onLogout }) => {
+export const Settings: React.FC<SettingsProps> = ({ onBack, visible, showPreferences, onLogout }) => {
     const [preferencesVisible, setPreferencesVisible] = useState(false);
     const [profileVisible, setProfileVisible] = useState(false);
     const [notificationsVisible, setNotificationsVisible] = useState(false);
@@ -33,6 +34,12 @@ export const Settings: React.FC<SettingsProps> = ({ onBack, visible, onLogout })
 
         return () => subscription.remove();
     }, [visible, onBack]);
+
+    useEffect(() => {
+        if(showPreferences) {
+            setPreferencesVisible(true);
+        }
+    }, [showPreferences]);
 
     return (
         <>

@@ -18,7 +18,6 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import BichoGouLogo from '../styles/logo';
 import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
-import { Card, CardVariants } from '../shared/components/Card';
 import { PixelButton } from '../shared/components/PixelButton';
 import { PixelFrame } from '../styles/PixelFrame';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -228,7 +227,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
                     selected={isLoading}
                     text={isLoading ? 'Iniciando...' : 'INICIAR SESION'}
                     onPress={handleLogin}
-                    height={45}
+                    size={"l"}
                   />
                 </View>
 
@@ -243,9 +242,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
                 <View style={styles.pixelButtonContainer}>
                   <PixelButton
                     theme="default"
-                    text="INICIAR CON Google"
+                    text="Iniciar con Google"
                     onPress={handleLoginGoogle}
-                    height={45}
+                    size={"xl"}
                   />
                 </View>
               </View>

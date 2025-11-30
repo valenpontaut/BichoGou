@@ -117,6 +117,7 @@ const SavedReminderModal: React.FC<Props> = ({ visible, items = [], loading, onO
               <View style={styles.centerRow}>
                 <PixelButton
                   theme={themeKey as any}
+                  size={"s"}
                   text="VER TODAS"
                   onPress={() => { onSeeAllSaved(); }}
                 />
