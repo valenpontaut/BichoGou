@@ -357,6 +357,26 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             {title}
           </Text>
 
+          {/* Mostrar calificación general si existe */}
+          {typeof row.rating === 'number' && Number.isFinite(row.rating) && (
+            <View style={styles.ratingContainer}>
+              <View style={styles.ratingStars}>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Ionicons
+                    key={i}
+                    name={i < Math.round(row.rating ?? 0) ? 'star' : 'star-outline'}
+                    size={16}
+                    color={COLORS.highlights}
+                    style={{ marginRight: 4 }}
+                  />
+                ))}
+              </View>
+              <Text style={styles.ratingText}>
+                {Number.isFinite(row.rating) ? row.rating.toFixed(1) : String(row.rating)}{row.reviewsCount ? ` · (${row.reviewsCount})` : ''}
+              </Text>
+            </View>
+          )}
+
           {/* Mostrar información de fechas y horas si es un evento */}
           {isEvent && eventStartInfo && eventEndInfo ? (
             <View style={styles.eventInfoContainer}>
@@ -655,6 +675,22 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.highlightedText, 
     color: COLORS.mainText, 
     marginBottom: SPACING.md 
+  },
+
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  ratingStars: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: SPACING.sm,
+  },
+  ratingText: {
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText,
+    color: COLORS.mainText,
   },
 
   rowChips: { flexDirection: "row", gap: SPACING.sm, flexWrap: "wrap", marginBottom: SPACING.sm },
