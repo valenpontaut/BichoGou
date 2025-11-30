@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, Image, ImageSourcePropType } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image, ImageSourcePropType, Platform } from 'react-native';
 import { Marker, Callout } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
@@ -75,7 +75,7 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
             ) : (
               <Ionicons
                 name={isEvent ? 'calendar' : 'sparkles'}
-                size={20}
+                size={Platform.OS === 'ios' ? 20 : 22}
                 color="#fff"
               />
             )}
@@ -117,9 +117,9 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
 
 const styles = StyleSheet.create({
   marker: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: Platform.OS === 'ios' ? 38 : 30,
+    height: Platform.OS === 'ios' ? 38 : 30,
+    borderRadius: Platform.OS === 'ios' ? 20 : 22,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
@@ -129,13 +129,14 @@ const styles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 5,
+    shadowOpacity: Platform.OS === 'ios' ? 0.3 : 0.25,
+    shadowRadius: Platform.OS === 'ios' ? 3 : 4,
+    elevation: Platform.OS === 'ios' ? 5 : 6,
+    ...(Platform.OS !== 'ios' && { overflow: 'visible' }),
   },
   markerIconImage: {
-    width: 26,
-    height: 26,
+    width: Platform.OS === 'ios' ? 26 : 28,
+    height: Platform.OS === 'ios' ? 26 : 28,
   },
   calloutContainer: {
     width: 200,
