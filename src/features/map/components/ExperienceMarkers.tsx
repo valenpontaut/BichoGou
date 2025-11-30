@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, Image, ImageSourcePropType } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image, ImageSourcePropType, Platform } from 'react-native';
 import { Marker, Callout } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
@@ -67,7 +67,15 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
             latitude: lat,
             longitude: long,
           }}
-          onPress={() => onMarkerPress(experience.id)}
+          onPress={() => {
+            if (Platform.OS === 'android') {
+              // Android: mostrar detalles directamente
+              onViewDetails(experience.id);
+            } else {
+              // iOS: el Callout se mostrará automáticamente
+              onMarkerPress(experience.id);
+            }
+          }}
         >
           <View style={[styles.marker, { backgroundColor: markerColor }]}>
             {categoryIcon ? (
@@ -75,40 +83,47 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
             ) : (
               <Ionicons
                 name={isEvent ? 'calendar' : 'sparkles'}
-                size={20}
+                size={Platform.OS === 'ios' ? 20 : 22}
                 color="#fff"
               />
             )}
           </View>
-          <Callout onPress={() => onViewDetails(experience.id)}>
-            <View style={styles.calloutContainer}>
-              <Image source={previewSource} style={styles.calloutPhoto} resizeMode="cover" />
-              <View style={styles.calloutContent}>
-                <Text style={styles.calloutTitle} numberOfLines={2}>
-                  {experience.title}
-                </Text>
-                {experience.location?.name && (
-                  <Text style={styles.calloutLocation} numberOfLines={1}>
-                    <Ionicons name="location-outline" size={12} color={COLORS.greyText} />
-                    {' '}
-                    {experience.location.name}
-                  </Text>
+          {Platform.OS === 'ios' && (
+            <Callout tooltip={false}>
+              <View style={styles.calloutContainer}>
+                {previewSource ? (
+                  <Image source={previewSource} style={styles.calloutPhoto} resizeMode="cover" />
+                ) : (
+                  <View style={styles.calloutImagePlaceholder}>
+                    <Ionicons name="image-outline" size={32} color={COLORS.greyText} />
+                  </View>
                 )}
-                <TouchableOpacity
-                  style={styles.calloutButton}
-                  onPress={(event) => {
-                    event.stopPropagation();
-                    console.log('Botón presionado para:', experience.id);
-                    onViewDetails(experience.id);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.calloutButtonText}>Ver detalles</Text>
-                  <Ionicons name="chevron-forward" size={16} color="#fff" />
-                </TouchableOpacity>
+                <View style={styles.calloutContent}>
+                  <Text style={styles.calloutTitle} numberOfLines={2}>
+                    {experience.title}
+                  </Text>
+                  {experience.location?.name && (
+                    <Text style={styles.calloutLocation} numberOfLines={1}>
+                      <Ionicons name="location-outline" size={12} color={COLORS.greyText} />
+                      {' '}
+                      {experience.location.name}
+                    </Text>
+                  )}
+                  <TouchableOpacity
+                    style={styles.calloutButton}
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      onViewDetails(experience.id);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.calloutButtonText}>Ver detalles</Text>
+                    <Ionicons name="chevron-forward" size={16} color="#fff" />
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          </Callout>
+            </Callout>
+          )}
         </Marker>
       );
     })}
@@ -117,9 +132,9 @@ export const ExperienceMarkers: React.FC<ExperienceMarkersProps> = ({
 
 const styles = StyleSheet.create({
   marker: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: Platform.OS === 'ios' ? 38 : 30,
+    height: Platform.OS === 'ios' ? 38 : 30,
+    borderRadius: Platform.OS === 'ios' ? 20 : 22,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
@@ -129,19 +144,19 @@ const styles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 5,
+    shadowOpacity: Platform.OS === 'ios' ? 0.3 : 0.25,
+    shadowRadius: Platform.OS === 'ios' ? 3 : 4,
+    elevation: Platform.OS === 'ios' ? 5 : 6,
+    ...(Platform.OS !== 'ios' && { overflow: 'visible' }),
   },
   markerIconImage: {
-    width: 26,
-    height: 26,
+    width: Platform.OS === 'ios' ? 26 : 28,
+    height: Platform.OS === 'ios' ? 26 : 28,
   },
   calloutContainer: {
     width: 200,
     backgroundColor: COLORS.mainBackground,
     borderRadius: 12,
-    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -154,13 +169,11 @@ const styles = StyleSheet.create({
   calloutPhoto: {
     width: '100%',
     height: 120,
-  },
-  calloutImage: {
-    width: '100%',
-    height: 120,
     backgroundColor: COLORS.colorBackground,
   },
   calloutImagePlaceholder: {
+    width: '100%',
+    height: 120,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.colorBackground,
