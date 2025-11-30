@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { PixelFrame } from '../../styles/PixelFrame';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { THEME_COLORS, COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { useTheme } from '../../features/pet/hooks/useTheme';
 import type { ExperienceDoc } from '../../services/experiences';
 
 type Props = {
@@ -33,30 +34,32 @@ const SavedReminderBanner: React.FC<Props> = ({ items, onOpen }) => {
   if (!visible) return null;
   if (!items || items.length === 0) return null;
 
+  const themeKey = useTheme();
+  const theme = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
   const shown = items.slice(0, 3)[index];
 
   return (
-    <PixelFrame theme={'default'} style={styles.frame} background>
+    <PixelFrame theme={themeKey as any} style={styles.frame} background>
       <View style={styles.row}>
         <TouchableOpacity onPress={() => onOpen(shown.id)} style={styles.left} activeOpacity={0.8}>
           {shown.thumbnailUrl ? (
             <Image source={{ uri: shown.thumbnailUrl }} style={styles.thumb} />
           ) : (
-            <View style={[styles.thumb, styles.thumbPlaceholder]} />
+            <View style={[styles.thumb, { backgroundColor: theme.colorBackground }]} />
           )}
         </TouchableOpacity>
 
         <View style={styles.content}>
-          <Text style={styles.title}>No te olvides de esto</Text>
-          <Text numberOfLines={2} style={styles.itemTitle}>{shown.title}</Text>
+          <Text style={[styles.title, { color: theme.mainText }]}>No te olvides de esto</Text>
+          <Text numberOfLines={2} style={[styles.itemTitle, { color: theme.text }]}>{shown.title}</Text>
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity onPress={() => onOpen(shown.id)} style={styles.openBtn}>
+          <TouchableOpacity onPress={() => onOpen(shown.id)} style={[styles.openBtn, { backgroundColor: theme.primary }]}> 
             <Text style={styles.openText}>Ver</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setVisible(false)} style={styles.closeBtn}>
-            <Text style={styles.closeText}>✕</Text>
+            <Text style={[styles.closeText, { color: theme.text }]}>✕</Text>
           </TouchableOpacity>
         </View>
       </View>

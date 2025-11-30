@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, Image, FlatList, Platform, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PixelFrame } from '../../styles/PixelFrame';
-import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { THEME_COLORS, COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import { useTheme } from '../../features/pet/hooks/useTheme';
 import { PixelButton } from './PixelButton';
 import type { ExperienceDoc } from '../../services/experiences';
 
@@ -18,33 +19,43 @@ type Props = {
 
 const BAR_HEIGHT = 260;
 
-const ExperienceThumbRow: React.FC<{ item: { id: string; title: string; description?: string; imageUri?: string }; onPress?: () => void }> = ({ item, onPress }) => (
-  <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.85}>
-    <View style={styles.rowThumbWrap}>
-      {item.imageUri ? (
-        <Image source={{ uri: item.imageUri }} style={styles.rowThumb} />
-      ) : (
-        <Ionicons name="image-outline" size={22} color={COLORS.mainText} />
-      )}
-    </View>
-    <View style={styles.rowTextWrap}>
-      <Text style={styles.rowTitle} numberOfLines={1}>{item.title}</Text>
-      {!!item.description && <Text style={styles.rowDescription} numberOfLines={1}>{item.description}</Text>}
-    </View>
-    <Ionicons name="chevron-forward" size={18} color={COLORS.text} />
-  </TouchableOpacity>
-);
+const ExperienceThumbRow: React.FC<{ item: { id: string; title: string; description?: string; imageUri?: string }; onPress?: () => void }> = ({ item, onPress }) => {
+  const themeKey = useTheme();
+  const theme = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
+  return (
+    <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.85}>
+      <View style={styles.rowThumbWrap}>
+        {item.imageUri ? (
+          <Image source={{ uri: item.imageUri }} style={styles.rowThumb} />
+        ) : (
+          <Ionicons name="image-outline" size={22} color={theme.mainText} />
+        )}
+      </View>
+      <View style={styles.rowTextWrap}>
+        <Text style={[styles.rowTitle, { color: theme.mainText }]} numberOfLines={1}>{item.title}</Text>
+        {!!item.description && <Text style={[styles.rowDescription, { color: theme.text }]} numberOfLines={1}>{item.description}</Text>}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={theme.text} />
+    </TouchableOpacity>
+  );
+};
 
-const SectionHeader: React.FC<{ styles: any; title: string; leftIcon?: any; onPress?: () => void }> = ({ styles: s, title, leftIcon }) => (
-  <View style={s.cardHeader}>
-    <View style={s.cardHeaderTitle}>
-      {leftIcon && <Ionicons name={leftIcon} size={16} color={COLORS.mainText} style={{ marginRight: 6 }} />}
-      <Text style={s.cardTitle}>{title}</Text>
+const SectionHeader: React.FC<{ styles: any; title: string; leftIcon?: any; onPress?: () => void }> = ({ styles: s, title, leftIcon }) => {
+  const themeKey = useTheme();
+  const theme = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
+  return (
+    <View style={s.cardHeader}>
+      <View style={s.cardHeaderTitle}>
+        {leftIcon && <Ionicons name={leftIcon} size={16} color={theme.mainText} style={{ marginRight: 6 }} />}
+        <Text style={[s.cardTitle, { color: theme.mainText }]}>{title}</Text>
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 const SavedReminderModal: React.FC<Props> = ({ visible, items = [], loading, onOpen, onClose, onSeeAllSaved, onOpenExperiencesCatalog }) => {
+  const themeKey = useTheme();
+  const theme = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
   const [mounted, setMounted] = useState(visible);
   const translateY = useRef(new Animated.Value(visible ? 0 : -BAR_HEIGHT)).current;
 
@@ -70,10 +81,10 @@ const SavedReminderModal: React.FC<Props> = ({ visible, items = [], loading, onO
       <View style={styles.backdrop} />
       <Animated.View style={[styles.animatedContainer, { transform: [{ translateY }] }]} pointerEvents="box-none">
         {/* Single-frame variant for modal to avoid double-border visual */}
-        <View style={styles.singleFrame}>
-          <View style={styles.singleFrameInner}>
+        <View style={[styles.singleFrame, { borderColor: theme.borderDark }]}>
+          <View style={[styles.singleFrameInner, { backgroundColor: theme.colorBackground }]}>
             <TouchableOpacity style={styles.closeBtn} onPress={onClose} accessibilityLabel="Cerrar modal">
-              <Ionicons name="close" size={18} color={COLORS.mainText} />
+              <Ionicons name="close" size={18} color={theme.mainText} />
             </TouchableOpacity>
             <SectionHeader styles={styles} title="Experiencias guardadas" leftIcon="bookmark" />
 
@@ -87,16 +98,16 @@ const SavedReminderModal: React.FC<Props> = ({ visible, items = [], loading, onO
                 />
               )}
               scrollEnabled={false}
-              ItemSeparatorComponent={() => <View style={styles.sep} />}
+              ItemSeparatorComponent={() => <View style={[styles.sep, { backgroundColor: theme.borderLight }]} />}
               ListEmptyComponent={
                 loading ? (
                   <View style={styles.emptyLoadingContainer}>
                     <Image source={require('../../../assets/loaders/paw.gif')} style={styles.loadingGif} />
                   </View>
                 ) : (
-                  <Text style={styles.empty}>
+                  <Text style={[styles.empty, { color: theme.text }]}> 
                     No tenés guardadas… aún! Revisa la lista de experiencias disponibles{' '}
-                    <Text onPress={onOpenExperiencesCatalog} style={styles.link}>aquí</Text>
+                    <Text onPress={onOpenExperiencesCatalog} style={[styles.link, { color: theme.highlights }]}>aquí</Text>
                   </Text>
                 )
               }
@@ -105,7 +116,7 @@ const SavedReminderModal: React.FC<Props> = ({ visible, items = [], loading, onO
             {items.length > 3 && !!onSeeAllSaved && (
               <View style={styles.centerRow}>
                 <PixelButton
-                  theme={'default' as any}
+                  theme={themeKey as any}
                   size={"s"}
                   text="VER TODAS"
                   onPress={() => { onSeeAllSaved(); }}
