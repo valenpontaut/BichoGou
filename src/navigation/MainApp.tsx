@@ -345,7 +345,10 @@ export const MainApp: React.FC<MainAppProps> = ({
 
       {/* Navegación personalizada */}
       {showBottomNav && (
-        <View style={styles.navigationWrapper}>
+        <View style={[
+          styles.navigationWrapper,
+          (highlightExperiences || highlightPet || highlightProfile) && styles.navigationHighlighted
+        ]}>
           <View style={styles.pixelFrame}>
             <View style={styles.pixelInner} />
             <View style={styles.navigation}>
@@ -355,14 +358,15 @@ export const MainApp: React.FC<MainAppProps> = ({
                   styles.navButton,
                   (currentScreen === 'Experiences' ||
                     highlightExperiences) &&
-                    styles.navButtonActive,
+                  styles.navButtonActive,
+                  highlightExperiences && styles.highlight,
                 ]}
                 onPress={() => setCurrentScreen('Experiences')}
               >
                 <Image
                   source={
                     currentScreen === 'Experiences' ||
-                    highlightExperiences
+                      highlightExperiences
                       ? experiencesIcons.active
                       : experiencesIcons.inactive
                   }
@@ -373,7 +377,7 @@ export const MainApp: React.FC<MainAppProps> = ({
                     styles.navText,
                     (currentScreen === 'Experiences' ||
                       highlightExperiences) &&
-                      styles.navTextActive,
+                    styles.navTextActive,
                   ]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -391,15 +395,16 @@ export const MainApp: React.FC<MainAppProps> = ({
                   ((currentScreen === 'Pet' || highlightPet) &&
                     !highlightExperiences &&
                     !highlightProfile) &&
-                    styles.navButtonActive,
+                  styles.navButtonActive,
+                  highlightPet && styles.highlight,
                 ]}
                 onPress={() => setCurrentScreen('Pet')}
               >
                 <Image
                   source={
                     (currentScreen === 'Pet' || highlightPet) &&
-                    !highlightExperiences &&
-                    !highlightProfile
+                      !highlightExperiences &&
+                      !highlightProfile
                       ? petIcons.active
                       : petIcons.inactive
                   }
@@ -411,7 +416,7 @@ export const MainApp: React.FC<MainAppProps> = ({
                     ((currentScreen === 'Pet' || highlightPet) &&
                       !highlightExperiences &&
                       !highlightProfile) &&
-                      styles.navTextActive,
+                    styles.navTextActive,
                   ]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -431,17 +436,18 @@ export const MainApp: React.FC<MainAppProps> = ({
                     currentScreen === 'SavedExperiences' ||
                     currentScreen === 'CompletedExperiences' ||
                     highlightProfile) &&
-                    styles.navButtonActive,
+                  styles.navButtonActive,
+                  highlightProfile && styles.highlight,
                 ]}
                 onPress={() => setCurrentScreen('Profile')}
               >
                 <Image
                   source={
                     currentScreen === 'Profile' ||
-                    currentScreen === 'Achievements' ||
-                    currentScreen === 'SavedExperiences' ||
-                    currentScreen === 'CompletedExperiences' ||
-                    highlightProfile
+                      currentScreen === 'Achievements' ||
+                      currentScreen === 'SavedExperiences' ||
+                      currentScreen === 'CompletedExperiences' ||
+                      highlightProfile
                       ? profileIcons.active
                       : profileIcons.inactive
                   }
@@ -454,9 +460,9 @@ export const MainApp: React.FC<MainAppProps> = ({
                       currentScreen === 'Achievements' ||
                       currentScreen === 'SavedExperiences' ||
                       currentScreen ===
-                        'CompletedExperiences' ||
+                      'CompletedExperiences' ||
                       highlightProfile) &&
-                      styles.navTextActive,
+                    styles.navTextActive,
                   ]}
                 >
                   Perfil
@@ -499,6 +505,10 @@ const styles = StyleSheet.create({
       android: SPACING.sm,
     }),
     paddingTop: SPACING.sm,
+  },
+  navigationHighlighted: {
+    zIndex: 10000,
+    elevation: 10000,
   },
   pixelFrame: {
     position: 'relative',
@@ -598,5 +608,9 @@ const styles = StyleSheet.create({
     width: 35,
     height: 35,
     resizeMode: 'contain',
+  },
+  highlight: {
+    zIndex: 10000,
+    elevation: 10000,
   }
 });
