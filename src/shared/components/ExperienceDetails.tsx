@@ -34,7 +34,7 @@ import AppAlert from './AppAlert';
 import { UserReview, fetchReviews, subscribeReviews } from "../../services/reviews";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from "../../styles/theme";
 import { PixelButton } from "./PixelButton";
-import {PixelSegmentation } from "../../styles/PixelSegmentation";
+import { PixelSegmentation } from "../../styles/PixelSegmentation";
 import { useTheme } from "../../features/pet/hooks/useTheme";
 import { PixelFrame } from "../../styles/PixelFrame";
 
@@ -65,10 +65,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const { setPet } = usePet();
 
   const onReturn = () => {
-      onBack?.();
-      sub.remove();
-      return true;
-    };
+    onBack?.();
+    sub.remove();
+    return true;
+  };
   const sub = BackHandler.addEventListener('hardwareBackPress', onReturn);
 
   // carrusel
@@ -177,7 +177,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const isEvent = row?.type?.type === "evento";
   const eventStartInfo = isEvent && row.startTime ? formatEventDateTime(row.startTime) : null;
   const eventEndInfo = isEvent && row.endTime ? formatEventDateTime(row.endTime) : null;
-  
+
   // Verificar si las fechas son iguales (mismo día)
   const sameDate = isEvent && row.startTime && row.endTime ? (() => {
     const start = new Date(row.startTime);
@@ -189,11 +189,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
     // Abrir Google Maps con el nombre de la ubicación o coordenadas
     if (row?.location?.lat && row?.location?.long) {
       const url = `https://www.google.com/maps/search/?api=1&query=${row.location.lat},${row.location.long}`;
-      Linking.openURL(url).catch(() => {});
+      Linking.openURL(url).catch(() => { });
     } else if (row?.location?.name) {
       const q = encodeURIComponent(row.location.name);
       const url = `https://www.google.com/maps/search/?api=1&query=${q}`;
-      Linking.openURL(url).catch(() => {});
+      Linking.openURL(url).catch(() => { });
     }
   };
 
@@ -213,7 +213,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (unsubSnapshot) {
-        try { unsubSnapshot(); } catch {};
+        try { unsubSnapshot(); } catch { };
         unsubSnapshot = null;
       }
 
@@ -230,11 +230,11 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         const snap = await getDoc(doc(db, "users", uid));
         if (!mounted) return;
         const data: any = snap.exists() ? snap.data() : {};
-  const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
-  const rawCompleted: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
-  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setSaved(arr.includes(id));
-  setCompleted(completedArr.includes(id));
+        const arr: string[] = Array.isArray(data.savedExperiences) ? data.savedExperiences : [];
+        const rawCompleted: any[] = Array.isArray(data.completedExperiences) ? data.completedExperiences : [];
+        const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       } catch (e) {
         console.warn('No se pudo leer saved/completedExperiences', e);
       }
@@ -242,19 +242,19 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
       unsubSnapshot = onSnapshot(doc(db, "users", uid), (snap) => {
         if (!mounted) return;
         const d: any = snap.exists() ? snap.data() : {};
-  const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
-  const rawCompleted: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
-  const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
-  setSaved(arr.includes(id));
-  setCompleted(completedArr.includes(id));
+        const arr: string[] = Array.isArray(d.savedExperiences) ? d.savedExperiences : [];
+        const rawCompleted: any[] = Array.isArray(d.completedExperiences) ? d.completedExperiences : [];
+        const completedArr: string[] = rawCompleted.map(x => (typeof x === 'string' ? x : (x && x.id ? String(x.id) : null))).filter(Boolean) as string[];
+        setSaved(arr.includes(id));
+        setCompleted(completedArr.includes(id));
       });
     });
 
     return () => {
       mounted = false;
-      try { unsubAuth(); } catch {};
+      try { unsubAuth(); } catch { };
       if (unsubSnapshot) {
-        try { unsubSnapshot(); } catch {};
+        try { unsubSnapshot(); } catch { };
       }
     };
   }, [id]);
@@ -264,7 +264,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
     if (tab !== 'reviews' || !id) return;
 
     setReviewsLoading(true);
-    
+
     const unsubscribe = subscribeReviews(id, (fetchedReviews) => {
       setReviews(fetchedReviews);
       setReviewsFetched(true);
@@ -306,150 +306,151 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
 
   const theme = THEME_COLORS[theme2];
 
-  const header = 
-  <View style={styles.detailsContent}>
-    <Text style={styles.title} numberOfLines={2}>
-      {title}
-    </Text>
+  const header =
+    <View style={styles.detailsContent}>
+      <Text style={styles.title} numberOfLines={2}>
+        {title}
+      </Text>
 
-    {row?.description && (
-      <>
-        <Text style={styles.sectionHeader}>Descripción</Text>
-        <Text style={styles.description}>{row.description}</Text>
-      </>
-    )}
+      {/* Mostrar calificación general si existe */}
+      {typeof row?.rating === 'number' && Number.isFinite(row.rating) && (
+        <View style={styles.ratingContainer}>
+          <View style={styles.ratingStars}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Ionicons
+                key={i}
+                name={i < Math.round(row.rating ?? 0) ? 'star' : 'star-outline'}
+                size={16}
+                color={COLORS.highlights}
+                style={{ marginRight: 4 }}
+              />
+            ))}
+          </View>
+          <Text style={styles.ratingText}>
+            {Number.isFinite(row.rating) ? row.rating.toFixed(1) : String(row.rating)}{row.reviewsCount ? ` · (${row.reviewsCount})` : ''}
+          </Text>
+        </View>
+      )}
 
-          {/* Mostrar calificación general si existe */}
-          {typeof row?.rating === 'number' && Number.isFinite(row.rating) && (
-            <View style={styles.ratingContainer}>
-              <View style={styles.ratingStars}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Ionicons
-                    key={i}
-                    name={i < Math.round(row.rating ?? 0) ? 'star' : 'star-outline'}
-                    size={16}
-                    color={COLORS.highlights}
-                    style={{ marginRight: 4 }}
-                  />
-                ))}
-              </View>
-              <Text style={styles.ratingText}>
-                {Number.isFinite(row.rating) ? row.rating.toFixed(1) : String(row.rating)}{row.reviewsCount ? ` · (${row.reviewsCount})` : ''}
-              </Text>
+      {row?.description && (
+        <>
+          <Text style={styles.sectionHeader}>Descripción</Text>
+          <Text style={styles.description}>{row.description}</Text>
+        </>
+      )}
+
+      {/* Mostrar información de fechas y horas si es un evento */}
+      {isEvent && eventStartInfo && eventEndInfo ? (
+        <View style={styles.eventInfoContainer}>
+          <Text style={styles.eventSectionTitle}>Información del evento</Text>
+
+          {/* Sección de Fechas */}
+          <View style={styles.eventDateSection}>
+            <View style={styles.eventDateRow}>
+              <Ionicons name="calendar-outline" size={18} color={theme.primary} />
+              {sameDate ? (
+                <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+              ) : (
+                <View style={styles.eventDatesContainer}>
+                  <View style={styles.eventDateItem}>
+                    <Text style={styles.eventDateLabel}>Inicio:</Text>
+                    <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
+                  </View>
+                  <View style={styles.eventDateItem}>
+                    <Text style={styles.eventDateLabel}>Fin:</Text>
+                    <Text style={styles.eventDateText}>{eventEndInfo.date}</Text>
+                  </View>
+                </View>
+              )}
             </View>
+          </View>
+
+          {/* Sección de Horas */}
+          <View style={styles.eventTimeSection}>
+            <View style={styles.eventTimeRow}>
+              <View style={styles.eventTimeItem}>
+                <View style={styles.eventTimeHeader}>
+                  <Ionicons name="play-circle-outline" size={18} color={theme.primary} />
+                  <Text style={styles.eventTimeLabel}>Hora de inicio</Text>
+                </View>
+                <Text style={styles.eventTimeText}>{eventStartInfo.time}</Text>
+              </View>
+
+              <View style={styles.eventTimeItem}>
+                <View style={styles.eventTimeHeader}>
+                  <Ionicons name="stop-circle-outline" size={18} color={theme.primary} />
+                  <Text style={styles.eventTimeLabel}>Hora de fin</Text>
+                </View>
+                <Text style={styles.eventTimeText}>{eventEndInfo.time}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.rowChips}>
+          {row?.time ? (
+            <View style={styles.chip}>
+              <Ionicons name="time-outline" size={16} color={COLORS.primary} />
+              <Text style={styles.chipText}>{row?.time}</Text>
+            </View>
+          ) : null}
+          {row?.scheduleText ? (
+            <View style={styles.chip}>
+              <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
+              <Text style={styles.chipText}>{row.scheduleText}</Text>
+            </View>
+          ) : null}
+        </View>
+      )}
+
+      {row?.location?.name ? (
+        <LocationInfo
+          locationName={row.location.name}
+          onNavigatePress={openMaps}
+        />
+      ) : null}
+
+      <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
+        <TouchableOpacity
+          style={styles.saveRow}
+          onPress={async () => {
+            const user = auth.currentUser;
+            if (!user) {
+              console.warn('Usuario no autenticado - no se puede guardar');
+              return;
+            }
+            if (saving) return;
+            setSaving(true);
+            try {
+              const nowSaved = await toggleSavedExperience(user.uid, id);
+              setSaved(nowSaved);
+            } catch (e) {
+              console.warn('Error guardando experiencia', e);
+            } finally {
+              setSaving(false);
+            }
+          }}
+          disabled={saving}
+        >
+          {saving ? (
+            <ActivityIndicator size="small" color={COLORS.mainText} />
+          ) : (
+            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
           )}
+          <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
+        </TouchableOpacity>
 
-    {/* Mostrar información de fechas y horas si es un evento */}
-    {isEvent && eventStartInfo && eventEndInfo ? (
-      <View style={styles.eventInfoContainer}>
-        <Text style={styles.eventSectionTitle}>Información del evento</Text>
-        
-        {/* Sección de Fechas */}
-        <View style={styles.eventDateSection}>
-          <View style={styles.eventDateRow}>
-            <Ionicons name="calendar-outline" size={18} color={theme.primary} />
-            {sameDate ? (
-              <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
-            ) : (
-              <View style={styles.eventDatesContainer}>
-                <View style={styles.eventDateItem}>
-                  <Text style={styles.eventDateLabel}>Inicio:</Text>
-                  <Text style={styles.eventDateText}>{eventStartInfo.date}</Text>
-                </View>
-                <View style={styles.eventDateItem}>
-                  <Text style={styles.eventDateLabel}>Fin:</Text>
-                  <Text style={styles.eventDateText}>{eventEndInfo.date}</Text>
-                </View>
-              </View>
-            )}
-          </View>
-        </View>
-
-        {/* Sección de Horas */}
-        <View style={styles.eventTimeSection}>
-          <View style={styles.eventTimeRow}>
-            <View style={styles.eventTimeItem}>
-              <View style={styles.eventTimeHeader}>
-                <Ionicons name="play-circle-outline" size={18} color={theme.primary} />
-                <Text style={styles.eventTimeLabel}>Hora de inicio</Text>
-              </View>
-              <Text style={styles.eventTimeText}>{eventStartInfo.time}</Text>
-            </View>
-            
-            <View style={styles.eventTimeItem}>
-              <View style={styles.eventTimeHeader}>
-                <Ionicons name="stop-circle-outline" size={18} color={theme.primary} />
-                <Text style={styles.eventTimeLabel}>Hora de fin</Text>
-              </View>
-              <Text style={styles.eventTimeText}>{eventEndInfo.time}</Text>
-            </View>
-          </View>
-        </View>
       </View>
-    ) : (
-      <View style={styles.rowChips}>
-        {row?.time ? (
-          <View style={styles.chip}>
-            <Ionicons name="time-outline" size={16} color={COLORS.primary} />
-            <Text style={styles.chipText}>{row?.time}</Text>
-          </View>
-        ) : null}
-        {row?.scheduleText ? (
-          <View style={styles.chip}>
-            <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
-            <Text style={styles.chipText}>{row.scheduleText}</Text>
-          </View>
-        ) : null}
-      </View>
-    )}
 
-    {row?.location?.name ? (
-      <LocationInfo 
-        locationName={row.location.name}
-        onNavigatePress={openMaps}
+      {/* Segmented: Reseñas | Fotos */}
+      <PixelSegmentation
+        theme={theme2}
+        tabs={["reviews", "photos"]}
+        labels={["Reseñas", "Fotos"]}
+        selected={tab}
+        onPress={setTab}
       />
-    ) : null}
-
-    <View style={{ alignItems: 'center', marginTop: SPACING.md }}>
-      <TouchableOpacity
-      style={styles.saveRow}
-      onPress={async () => {
-        const user = auth.currentUser;
-        if (!user) {
-          console.warn('Usuario no autenticado - no se puede guardar');
-          return;
-        }
-        if (saving) return;
-        setSaving(true);
-        try {
-          const nowSaved = await toggleSavedExperience(user.uid, id);
-          setSaved(nowSaved);
-        } catch (e) {
-          console.warn('Error guardando experiencia', e);
-        } finally {
-          setSaving(false);
-        }}}
-        disabled={saving}
-      >
-        {saving ? (
-          <ActivityIndicator size="small" color={COLORS.mainText} />
-        ) : (
-          <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={20} color={COLORS.mainText} />
-        )}
-            <Text style={styles.saveText}>{saved ? "Guardado" : "Guardar"}</Text>
-      </TouchableOpacity>
-    
-    </View>
-      
-    {/* Segmented: Reseñas | Fotos */}
-    <PixelSegmentation
-      theme={theme2}
-      tabs={["reviews", "photos"]}
-      labels={["Reseñas", "Fotos"]}
-      selected={tab}
-      onPress={setTab}
-    />
-  </View>;
+    </View>;
 
   /* ver fotos */
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
@@ -470,7 +471,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
     setImageViewerIndex((prev) => (prev < photos.length - 1 ? prev + 1 : prev));
   };
 
-  
+
   if (loading) {
     return (
       <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
@@ -548,7 +549,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             </View>
           )}
         </View>
-          
+
         {/* Header + Reviews | Photos */}
         {tab === "reviews" ? (
           reviewsLoading ? (
@@ -579,7 +580,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               ListHeaderComponent={header}
               contentContainerStyle={styles.placeholderContainer}
             />
-          ) 
+          )
         ) : (
           reviewsPhotosLoading ? (
             <View style={styles.placeholderContainer}>
@@ -644,7 +645,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               <TouchableOpacity
                 onPress={showPrevImage}
                 disabled={imageViewerIndex === 0}
-                style={[styles.imageViewerPrevBtn,{ opacity: imageViewerIndex === 0 ? 0.3 : 1}]}
+                style={[styles.imageViewerPrevBtn, { opacity: imageViewerIndex === 0 ? 0.3 : 1 }]}
               >
                 <Ionicons name="chevron-back" size={40} color="#fff" />
               </TouchableOpacity>
@@ -653,7 +654,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               <TouchableOpacity
                 onPress={showNextImage}
                 disabled={imageViewerIndex === photos.length - 1}
-                style={[styles.imageViewerNextBtn,{opacity: imageViewerIndex === photos.length - 1 ? 0.3 : 1,}]}
+                style={[styles.imageViewerNextBtn, { opacity: imageViewerIndex === photos.length - 1 ? 0.3 : 1, }]}
               >
                 <Ionicons name="chevron-forward" size={40} color="#fff" />
               </TouchableOpacity>
@@ -663,10 +664,10 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             </Text>
           </View>
         </Modal>
-        
+
         {/* Footer button */}
         <View style={styles.footerContainer} pointerEvents="box-none">
-          { completed ? (
+          {completed ? (
             <PixelButton
               theme={theme2}
               text={'DEJAR RESEÑA'}
@@ -778,8 +779,8 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
         />
       </View>
     </Modal>
-   );
- };
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.mainBackground },
@@ -814,15 +815,13 @@ const styles = StyleSheet.create({
   // DETALLE
   details: { flex: 1 },
   detailsContent: {
-    paddingTop: SPACING.md, 
-    paddingBottom: SPACING.md, 
+    paddingTop: SPACING.md,
   },
-  title: { 
+  title: {
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 24,
+    fontSize: FONT_SIZE.Regular3,
     textTransform: 'uppercase',
-    color: COLORS.mainText, 
-    marginBottom: SPACING.md 
+    color: COLORS.mainText,
   },
 
   ratingContainer: {
@@ -836,7 +835,7 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
   },
   ratingText: {
-    fontSize: FONT_SIZE.Regular2,
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.highlightedText,
     color: COLORS.mainText,
   },
@@ -850,9 +849,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: COLORS.primary + '20',
   },
-  chipText: { 
-    marginLeft: 6, 
-    color: COLORS.primary, 
+  chipText: {
+    marginLeft: 6,
+    color: COLORS.primary,
     fontFamily: FONT_FAMILY.highlightedText,
     fontSize: FONT_SIZE.Regular3
   },
@@ -935,46 +934,44 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     textAlign: 'center',
   },
-  saveRow: { 
-    flexDirection: "row", 
-    alignItems: "center", 
-    gap: SPACING.sm, 
-    alignSelf: "center",  
-    padding: SPACING.md,
+  saveRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+    alignSelf: "center",
   },
-  saveText: { 
-    fontSize: FONT_SIZE.Regular2, 
+  saveText: {
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
-    color: COLORS.mainText 
+    color: COLORS.mainText
   },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACING.md },
-  loadingText: { 
-    marginTop: SPACING.sm, 
+  loadingText: {
+    marginTop: SPACING.sm,
     color: COLORS.text,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText
   },
-  error: { 
+  error: {
     color: COLORS.alert,
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.regularText
   },
-  backText: { 
-    color: COLORS.primary, 
-    fontSize: FONT_SIZE.Regular2, 
-    fontFamily: FONT_FAMILY.highlightedText 
+  backText: {
+    color: COLORS.primary,
+    fontSize: FONT_SIZE.Regular2,
+    fontFamily: FONT_FAMILY.highlightedText
   },
   sectionHeader: {
     fontFamily: FONT_FAMILY.boldText,
-    fontSize: FONT_SIZE.Regular1,
+    fontSize: FONT_SIZE.Regular3,
     color: COLORS.mainText,
     marginTop: SPACING.md,
-    marginBottom: 6,
   },
   description: {
     fontFamily: FONT_FAMILY.regularText,
-    fontSize: 24,
+    fontSize: FONT_SIZE.Regular3,
     color: COLORS.text,
     lineHeight: 22,
   },
@@ -989,20 +986,20 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   reviewsContainer: {
-    alignItems: "stretch", 
+    alignItems: "stretch",
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: SPACING.lg,
   },
   photosContainer: {
     padding: SPACING.lg,
-    width: "100%", 
+    width: "100%",
     alignItems: "flex-start",
     justifyContent: "flex-start",
   },
-  placeHolderPhotos: { 
-    alignItems: "center", 
-    justifyContent: "center", 
-    width: "100%", 
+  placeHolderPhotos: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
   },
   placeholderContainer: {
     padding: SPACING.md,
@@ -1058,15 +1055,15 @@ const styles = StyleSheet.create({
   reviewItem: {
     marginTop: SPACING.sm,
   },
-  gridItem: { 
-    width: GRID_ITEM_SIZE, 
-    height: GRID_ITEM_SIZE, 
+  gridItem: {
+    width: GRID_ITEM_SIZE,
+    height: GRID_ITEM_SIZE,
     padding: 2,
   },
-  gridImage: { 
-    width: "100%", 
-    height: "100%", 
-    borderRadius: 8 
+  gridImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 8
   },
   imageViewerContainer: {
     flex: 1,
@@ -1074,20 +1071,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  closeImageViewerBtn: { 
-    position: 'absolute', 
-    top: 40, 
-    right: 20, 
+  closeImageViewerBtn: {
+    position: 'absolute',
+    top: 40,
+    right: 20,
     zIndex: 2,
   },
   imageViewerControls: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    width: '100%', 
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
     justifyContent: 'center',
   },
-  imageViewerImage: { 
-    width: SCREEN_WIDTH * 0.90, 
+  imageViewerImage: {
+    width: SCREEN_WIDTH * 0.90,
     height: SCREEN_WIDTH * 0.90,
   },
   imageViewerPrevBtn: {
@@ -1098,7 +1095,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderRadius: 24,
     padding: 8,
-  }, 
+  },
   imageViewerNextBtn: {
     position: 'absolute',
     right: 10,
