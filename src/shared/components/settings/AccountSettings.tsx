@@ -316,8 +316,8 @@ const styles = StyleSheet.create({
         borderColor: COLORS.alert,
     },
     deleteButtonText: {
-        fontSize: 16,
-        fontFamily: FONT_FAMILY.titles,
+        fontSize: FONT_SIZE.Regular2,
+        fontFamily: FONT_FAMILY.boldText,
         color: COLORS.alert,
     },
     divider: {
