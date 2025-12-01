@@ -29,7 +29,7 @@ async function getExperienceById(experienceId: string) {
 
 async function getRandomUser() {
   const usersRef = collection(db, 'users');
-  const q = query(usersRef, limit(10));
+  const q = query(usersRef);
   const snap = await getDocs(q);
   
   if (snap.empty) {
