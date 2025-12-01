@@ -468,7 +468,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   };
 
   const showNextImage = () => {
-    setImageViewerIndex((prev) => (prev < photos.length ? prev + 1 : prev));
+    setImageViewerIndex((prev) => (prev < reviewsPhotos.length - 1 ? prev + 1 : prev));
   };
 
 
