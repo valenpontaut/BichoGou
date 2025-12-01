@@ -48,7 +48,7 @@ export const MainTutorialOverlay: React.FC<MainTutorialOverlayProps> = ({
   onNext,
 }) => {
   if (step <= 0) return null;
-
+  
   const { title, text } = getTutorialContent(step);
   const nextLabel = step >= 4 ? 'Entendido' : 'Siguiente';
   const theme = useTheme();
@@ -102,14 +102,14 @@ const styles = StyleSheet.create({
   },
   tutorialTitle: {
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 12,
+    fontSize: 15,
     marginBottom: SPACING.sm,
     color: '#3c2b15',
     textAlign: 'center',
   },
   tutorialText: {
     fontFamily: FONT_FAMILY.regularText,
-    fontSize: 11,
+    fontSize: 15,
     color: '#3c2b15',
     marginBottom: SPACING.md,
     textAlign: 'center',
