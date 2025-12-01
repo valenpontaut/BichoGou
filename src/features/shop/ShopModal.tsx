@@ -8,7 +8,6 @@ import {
   StyleSheet,
   ScrollView,
   Dimensions,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 
@@ -17,6 +16,7 @@ import { FONT_FAMILY, COLORS } from '../../styles/theme';
 import styles from '../pet/components/Pet.styles';
 import { purchaseShopItem, fetchOwnedShopItems } from '../../services/shop';
 import { auth } from '../../lib/firebase';
+import AppAlert from '../../shared/components/AppAlert';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
@@ -57,6 +57,9 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
   const [loading, setLoading] = useState(false);
   const [purchasing, setPurchasing] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'casas' | 'ropa' | 'items'>('casas');
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
   
   // Exclude the default frame (id 0) from the shop listing — it's granted to all users
   const frames = shopData.frames.filter(f => f.id !== 0);
@@ -97,13 +100,17 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
   const handlePurchase = async (itemId: number, itemPrice: number) => {
     const userId = auth.currentUser?.uid;
     if (!userId) {
-      Alert.alert('Error', 'Debes iniciar sesión para comprar items');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Debes iniciar sesión para comprar items');
+      setAppAlertVisible(true);
       return;
     }
     
     // Check if user has enough coins
     if (userCoins < itemPrice) {
-      Alert.alert('Monedas insuficientes', `Necesitas ${itemPrice} monedas para comprar este item. Tienes ${userCoins}.`);
+      setAppAlertTitle('Monedas insuficientes');
+      setAppAlertMessage(`Necesitas ${itemPrice} monedas para comprar este item. Tienes ${userCoins}.`);
+      setAppAlertVisible(true);
       return;
     }
     
@@ -114,17 +121,23 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
       if (result.success) {
         // Add item to owned list locally
         setOwnedItems(prev => [...prev, itemId]);
-        Alert.alert('¡Compra exitosa!', 'El item ha sido desbloqueado');
-        
+        setAppAlertTitle('¡Compra exitosa!');
+        setAppAlertMessage('El item ha sido desbloqueado');
+        setAppAlertVisible(true);
+
         // Notify parent to refresh user data
         if (onPurchaseSuccess) {
           onPurchaseSuccess();
         }
       } else {
-        Alert.alert('Error', result.message || 'No se pudo completar la compra');
+        setAppAlertTitle('Error');
+        setAppAlertMessage(result.message || 'No se pudo completar la compra');
+        setAppAlertVisible(true);
       }
     } catch (e) {
-      Alert.alert('Error', 'Ocurrió un error al procesar la compra');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Ocurrió un error al procesar la compra');
+      setAppAlertVisible(true);
       console.error('Purchase error', e);
     } finally {
       setPurchasing(null);
@@ -257,7 +270,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({ visible, onClose, userCoin
           </View>
         </View>
       </View>
-    </Modal>
+      <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          onClose={() => setAppAlertVisible(false)}
+        />
+      </Modal>
   );
 };
 
