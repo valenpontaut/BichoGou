@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { PixelButton } from './PixelButton';
-import { THEME_COLORS, FONT_FAMILY, SPACING } from '../../styles/theme';
+import { THEME_COLORS, FONT_FAMILY, SPACING, FONT_SIZE } from '../../styles/theme';
 import { useTheme } from '../../features/pet/hooks/useTheme';
 
 interface MainTutorialOverlayProps {
@@ -102,14 +102,14 @@ const styles = StyleSheet.create({
   },
   tutorialTitle: {
     fontFamily: FONT_FAMILY.titles,
-    fontSize: 12,
+    fontSize: FONT_SIZE.Regular3,
     marginBottom: SPACING.sm,
     color: '#3c2b15',
     textAlign: 'center',
   },
   tutorialText: {
     fontFamily: FONT_FAMILY.regularText,
-    fontSize: 11,
+    fontSize: FONT_SIZE.Regular2,
     color: '#3c2b15',
     marginBottom: SPACING.md,
     textAlign: 'center',
