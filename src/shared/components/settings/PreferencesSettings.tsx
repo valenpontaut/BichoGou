@@ -1,4 +1,5 @@
-import { View, Text, Alert, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import AppAlert from '../AppAlert';
 import Slider from "@react-native-community/slider";
 import { useState, useEffect } from "react";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../../styles/theme";
@@ -13,6 +14,9 @@ export type PreferencesSettingsProps = {
 
 export const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visible, onClose }) => {
     const theme = useTheme();
+    const [appAlertVisible, setAppAlertVisible] = useState(false);
+    const [appAlertTitle, setAppAlertTitle] = useState('');
+    const [appAlertMessage, setAppAlertMessage] = useState('');
     const MIN_DISTANCE = 5;
     const MAX_DISTANCE = 50;
     const DEFAULT_DISTANCE = MAX_DISTANCE / 2;
@@ -74,10 +78,14 @@ export const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visibl
                 maxDistance,
             });
             setHasChanges(false);
-            Alert.alert('Éxito', 'Preferencias guardadas correctamente');
+            setAppAlertTitle('Éxito');
+            setAppAlertMessage('Preferencias guardadas correctamente');
+            setAppAlertVisible(true);
         } catch (error) {
             console.error('Error al guardar preferencias:', error);
-            Alert.alert('Error', 'No se pudieron guardar las preferencias');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('No se pudieron guardar las preferencias');
+            setAppAlertVisible(true);
         }
     };
 
@@ -133,6 +141,12 @@ export const PreferencesSettings: React.FC<PreferencesSettingsProps> = ({ visibl
                     disabled={!hasChanges}
                 />
             </View>
+            <AppAlert
+                visible={appAlertVisible}
+                title={appAlertTitle}
+                message={appAlertMessage}
+                onClose={() => setAppAlertVisible(false)}
+            />
         </View>
     );
 };

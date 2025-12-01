@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
   Modal,
   Platform,
   KeyboardAvoidingView,
@@ -24,6 +23,7 @@ import { PixelButton } from '../shared/components/PixelButton';
 import * as Location from 'expo-location';
 import { LocationPickerModal } from '../shared/components/LocationPickerModal';
 import {CategoriesSelection} from '../shared/components/CategoriesSelection';
+import AppAlert from '../shared/components/AppAlert';
 
 interface Event {
   id: string;
@@ -75,6 +75,9 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; long: number } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
   
   const handleImageSelected = (uri: string) => {
     setImageUri(uri);
@@ -182,23 +185,31 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
       return;
     }
     if (!title.trim()) {
-      Alert.alert('Error', 'Por favor ingresa un título para la actividad');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor ingresa un título para la actividad');
+      setAppAlertVisible(true);
       return;
     }
 
     if (!imageUri) {
-      Alert.alert('Error', 'Por favor selecciona una imagen para la actividad');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor selecciona una imagen para la actividad');
+      setAppAlertVisible(true);
       return;
     }
 
     if (selectedCategories.length === 0) {
-      Alert.alert('Error', 'Seleccioná al menos una categoría');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Seleccioná al menos una categoría');
+      setAppAlertVisible(true);
       return;
     }
 
     // Validar que la fecha de fin sea después de la de inicio
     if (endDate <= startDate) {
-      Alert.alert('Error', 'La fecha y hora de fin debe ser posterior a la de inicio');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('La fecha y hora de fin debe ser posterior a la de inicio');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -214,7 +225,9 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
 
     const user = auth.currentUser;
     if (!user) {
-      Alert.alert('Error', 'Usuario no autenticado');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Usuario no autenticado');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -257,7 +270,9 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
       onClose();
     } catch (err: any) {
       console.error('Error creating event:', err);
-      Alert.alert('Error', 'No se pudo crear la actividad. Intenta de nuevo.');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo crear la actividad. Intenta de nuevo.');
+      setAppAlertVisible(true);
       setIsSubmitting(false);
     }
   };
@@ -501,13 +516,21 @@ export const EventCreatorScreen: React.FC<EventCreatorProps> = ({
           />
 
           {(!title.trim() || !imageUri) && (
-            <Text style={styles.warningText}>
-              Debe completar foto y título para publicar
-            </Text>
-          )}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+              <Text style={styles.warningText}>
+                Debe completar foto y título para publicar
+              </Text>
+            )}
+          </View>
+
+          <AppAlert
+            visible={appAlertVisible}
+            title={appAlertTitle}
+            message={appAlertMessage}
+            onClose={() => setAppAlertVisible(false)}
+          />
+
+        </KeyboardAvoidingView>
+      </Modal>
   );
 };
 

@@ -8,7 +8,6 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Image,
   BackHandler,
   ScrollView
@@ -19,6 +18,7 @@ import { updateProfile } from 'firebase/auth';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { PixelButton } from '../shared/components/PixelButton';
+import AppAlert from '../shared/components/AppAlert';
 
 interface SignInScreenProps {
   onSuccess: () => void;
@@ -32,6 +32,9 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   const onBack = () => {
     onReturn()
@@ -54,15 +57,21 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
     const c = confirmPassword ?? "";
 
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (p.length < 6) {
-      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      setAppAlertTitle('Contraseña débil');
+      setAppAlertMessage('Debe tener al menos 6 caracteres.');
+      setAppAlertVisible(true);
       return;
     }
     if (p != c) {
-      Alert.alert("Las contraseñas no coinciden.");
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Las contraseñas no coinciden.');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -81,7 +90,9 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           : error?.code === "auth/invalid-email"
             ? "El correo no tiene un formato válido."
             : "No pudimos registrar tu cuenta.";
-      Alert.alert("Error al registrarse", msg);
+      setAppAlertTitle('Error al registrarse');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
@@ -89,7 +100,9 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 
   const handleSignUp = async () => {
     if (!email.trim() || !name.trim() || !password.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor completa todos los campos');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -235,6 +248,12 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <AppAlert
+        visible={appAlertVisible}
+        title={appAlertTitle}
+        message={appAlertMessage}
+        onClose={() => setAppAlertVisible(false)}
+      />
     </SafeAreaView>
   );
 };

@@ -7,7 +7,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +19,7 @@ import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
 import { PixelButton } from '../shared/components/PixelButton';
 import { PixelFrame } from '../styles/PixelFrame';
+import AppAlert from '../shared/components/AppAlert';
 import { ScrollView } from 'react-native-gesture-handler';
 
 interface LoginScreenProps {
@@ -33,6 +33,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [singinin, setSigninin] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   const cleanEmail = (raw?: string) =>
     (raw ?? "")
@@ -47,11 +50,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     const p = password ?? "";
     
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (!p) {
-      Alert.alert("Contraseña requerida", "Ingresá tu contraseña.");
+      setAppAlertTitle('Contraseña requerida');
+      setAppAlertMessage('Ingresá tu contraseña.');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -68,7 +75,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
         error?.code === "auth/wrong-password" ? "La contraseña es incorrecta." :
         error?.code === "auth/invalid-credential" ? "Credenciales inválidas" :
         error?.message;
-      Alert.alert("Error al iniciar sesión", msg);
+      setAppAlertTitle('Error al iniciar sesión');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
@@ -79,11 +88,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     const p = password ?? "";
 
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (p.length < 6) {
-      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      setAppAlertTitle('Contraseña débil');
+      setAppAlertMessage('Debe tener al menos 6 caracteres.');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -99,7 +112,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
           : error?.code === "auth/invalid-email"
           ? "El correo no tiene un formato válido."
           : "No pudimos registrar tu cuenta.";
-      Alert.alert("Error al registrarse", msg);
+      setAppAlertTitle('Error al registrarse');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
@@ -107,7 +122,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor completa todos los campos');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -115,16 +132,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   };
 
   const handleLoginGoogle = () => {
-    Alert.alert('Login Social', `Iniciando sesión con 'Google'...`);
+    setAppAlertTitle('Login Social');
+    setAppAlertMessage("Iniciando sesión con 'Google'...");
+    setAppAlertVisible(true);
     // Simular login social exitoso
     setTimeout(() => {
+      setAppAlertVisible(false);
       onLogin?.(); // Navegar a la app principal
     }, 500);
     return;
   };
 
   const handleForgotPassword = () => {
-    Alert.alert('Recuperar contraseña', 'Funcionalidad próximamente disponible');
+    setAppAlertTitle('Recuperar contraseña');
+    setAppAlertMessage('Funcionalidad próximamente disponible');
+    setAppAlertVisible(true);
   };
 
   const handleSignUp = () => {
@@ -259,6 +281,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+        <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          themeKey={'default'}
+          onClose={() => setAppAlertVisible(false)}
+        />
       </SafeAreaView>
     </GridBackground>
   );

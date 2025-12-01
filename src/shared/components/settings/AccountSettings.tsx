@@ -1,5 +1,6 @@
-import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { useState, useEffect } from "react";
+import AppAlert from '../AppAlert';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../../styles/theme";
 import { PixelButton } from "../index";
 import { useTheme } from "../../../features/pet/hooks/useTheme";
@@ -24,6 +25,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
     const [changePasswordVisible, setChangePasswordVisible] = useState(false);
     const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [appAlertVisible, setAppAlertVisible] = useState(false);
+    const [appAlertTitle, setAppAlertTitle] = useState('');
+    const [appAlertMessage, setAppAlertMessage] = useState('');
 
     useEffect(() => {
         loadUserData();
@@ -45,7 +49,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
             }
         } catch (error) {
             console.error('Error al cargar datos:', error);
-            Alert.alert('Error', 'No se pudieron cargar los datos del usuario');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('No se pudieron cargar los datos del usuario');
+            setAppAlertVisible(true);
         } finally {
             setLoading(false);
         }
@@ -54,7 +60,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
     const handleSave = async () => {
         const authUser = auth.currentUser;
         if (!authUser) {
-            Alert.alert('Error', 'No hay usuario autenticado');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('No hay usuario autenticado');
+            setAppAlertVisible(true);
             return;
         }
 
@@ -62,19 +70,25 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
         if (birthDate) {
             const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
             if (!dateRegex.test(birthDate)) {
-                Alert.alert('Error', 'Formato de fecha inválido. Usa el formato AAAA-MM-DD');
+                setAppAlertTitle('Error');
+                setAppAlertMessage('Formato de fecha inválido. Usa el formato AAAA-MM-DD');
+                setAppAlertVisible(true);
                 return;
             }
 
             const parsedDate = new Date(birthDate);
             if (isNaN(parsedDate.getTime())) {
-                Alert.alert('Error', 'La fecha ingresada no es válida');
+                setAppAlertTitle('Error');
+                setAppAlertMessage('La fecha ingresada no es válida');
+                setAppAlertVisible(true);
                 return;
             }
 
             // Validar que la fecha no sea futura
             if (parsedDate > new Date()) {
-                Alert.alert('Error', 'La fecha de nacimiento no puede ser futura');
+                setAppAlertTitle('Error');
+                setAppAlertMessage('La fecha de nacimiento no puede ser futura');
+                setAppAlertVisible(true);
                 return;
             }
 
@@ -82,7 +96,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
             const thirteenYearsAgo = new Date();
             thirteenYearsAgo.setFullYear(thirteenYearsAgo.getFullYear() - 13);
             if (parsedDate > thirteenYearsAgo) {
-                Alert.alert('Error', 'Debes tener al menos 13 años para usar la aplicación');
+                setAppAlertTitle('Error');
+                setAppAlertMessage('Debes tener al menos 13 años para usar la aplicación');
+                setAppAlertVisible(true);
                 return;
             }
         }
@@ -106,7 +122,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
                 await updateUserEmail(email);
             }
 
-            Alert.alert('Éxito', 'Datos actualizados correctamente');
+            setAppAlertTitle('Éxito');
+            setAppAlertMessage('Datos actualizados correctamente');
+            setAppAlertVisible(true);
         } catch (error: any) {
             console.error('Error al actualizar:', error);
             
@@ -123,7 +141,9 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
                 errorMessage = error.message;
             }
             
-            Alert.alert('Error', errorMessage);
+            setAppAlertTitle('Error');
+            setAppAlertMessage(errorMessage);
+            setAppAlertVisible(true);
         }
     };
 
@@ -228,6 +248,12 @@ const AccountSettings: React.FC<AccountSettingsProps> = ({ onLogout }) => {
                 onClose={() => setDeleteAccountVisible(false)}
                 onSuccess={onLogout}
             />
+                        <AppAlert
+                            visible={appAlertVisible}
+                            title={appAlertTitle}
+                            message={appAlertMessage}
+                            onClose={() => setAppAlertVisible(false)}
+                        />
         </View>
     );
 };
@@ -290,8 +316,8 @@ const styles = StyleSheet.create({
         borderColor: COLORS.alert,
     },
     deleteButtonText: {
-        fontSize: 16,
-        fontFamily: FONT_FAMILY.titles,
+        fontSize: FONT_SIZE.Regular2,
+        fontFamily: FONT_FAMILY.boldText,
         color: COLORS.alert,
     },
     divider: {

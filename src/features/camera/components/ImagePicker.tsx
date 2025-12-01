@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   Image,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -12,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
 import { PixelFrame } from '../../../styles/PixelFrame';
 import { useTheme } from '../../../features/pet/hooks/useTheme';
+import AppAlert from '../../../shared/components/AppAlert';
 
 interface ImagePickerProps {
   onImageSelected: (uri: string) => void;
@@ -26,6 +26,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
 }) => {
   const [status, requestPermission] = ImagePicker.useCameraPermissions();
   const [imageLoading, setImageLoading] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
+  const [appAlertActions, setAppAlertActions] = useState<any[] | undefined>(undefined);
 
   const pickImage = async () => {
     // Si ya hay una imagen, permitir cambiar
@@ -37,7 +41,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
     if (!status?.granted) {
       const permission = await requestPermission();
       if (!permission.granted) {
-        Alert.alert('Permisos', 'Necesitamos permiso para acceder a la cámara y galería');
+        setAppAlertTitle('Permisos');
+        setAppAlertMessage('Necesitamos permiso para acceder a la cámara y galería');
+        setAppAlertVisible(true);
         return;
       }
     }
@@ -46,24 +52,14 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
   };
 
   const showImageOptions = () => {
-    Alert.alert(
-      'Seleccionar imagen',
-      '¿Cómo quieres obtener la imagen?',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Cámara',
-          onPress: () => openCamera(),
-        },
-        {
-          text: 'Galería',
-          onPress: () => openGallery(),
-        },
-      ]
-    );
+    setAppAlertTitle('Seleccionar imagen');
+    setAppAlertMessage('¿Cómo quieres obtener la imagen?');
+    setAppAlertActions([
+      { text: 'Cancelar' },
+      { text: 'Cámara', onPress: () => openCamera() },
+      { text: 'Galería', onPress: () => openGallery() },
+    ]);
+    setAppAlertVisible(true);
   };
 
   const openCamera = async () => {
@@ -72,7 +68,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
       if (!status?.granted) {
         const permission = await requestPermission();
         if (!permission.granted) {
-          Alert.alert('Permisos', 'Necesitamos permiso para usar la cámara');
+          setAppAlertTitle('Permisos');
+          setAppAlertMessage('Necesitamos permiso para usar la cámara');
+          setAppAlertVisible(true);
           return;
         }
       }
@@ -90,7 +88,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         onImageSelected(imageUri);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo abrir la cámara');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo abrir la cámara');
+      setAppAlertVisible(true);
       console.error('Camera error:', error);
     }
   };
@@ -110,12 +110,15 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         onImageSelected(imageUri);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo abrir la galería');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo abrir la galería');
+      setAppAlertVisible(true);
       console.error('Gallery error:', error);
     }
   };
 
   return (
+    <>
     <PixelFrame
           theme={useTheme()} 
           background={true}
@@ -150,8 +153,18 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
           <Text style={styles.placeholderText}>{placeholder}</Text>
         </TouchableOpacity>
       )}
-   </PixelFrame>
-  );
+  </PixelFrame>
+      <AppAlert
+        visible={appAlertVisible}
+        title={appAlertTitle}
+        message={appAlertMessage}
+        onClose={() => {
+          setAppAlertVisible(false);
+          setAppAlertActions(undefined);
+        }}
+      />
+      </>
+      );
 };
 
 const styles = StyleSheet.create({

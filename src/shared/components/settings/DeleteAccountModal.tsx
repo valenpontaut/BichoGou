@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import Modal from "react-native-modal";
 import { useState } from "react";
 import { COLORS, SPACING, FONT_SIZE, FONT_FAMILY } from "../../../styles/theme";
@@ -6,6 +6,8 @@ import { useTheme } from "../../../features/pet/hooks/useTheme";
 import { deleteUserAccount } from "../../../services/user";
 import { PixelFrame } from "../../../styles/PixelFrame";
 import { Ionicons } from "@expo/vector-icons";
+import AppAlert from "../AppAlert";
+import AppConfirm from "../AppConfirm";
 
 type DeleteAccountModalProps = {
     visible: boolean;
@@ -16,47 +18,47 @@ type DeleteAccountModalProps = {
 const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClose, onSuccess }) => {
     const theme = useTheme();
     const [password, setPassword] = useState('');
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertTitle, setAlertTitle] = useState('');
+    const [alertMessage, setAlertMessage] = useState('');
+    const [confirmVisible, setConfirmVisible] = useState(false);
 
-    const handleDeleteAccount = async () => {
+    const handleDeleteAccount = () => {
         if (!password) {
-            Alert.alert('Error', 'Por favor ingresa tu contraseña');
+            setAlertTitle('Error');
+            setAlertMessage('Por favor ingresa tu contraseña');
+            setAlertVisible(true);
             return;
         }
+        setConfirmVisible(true);
+    };
 
-        Alert.alert(
-            'Confirmar eliminación',
-            '¿Estás completamente seguro? Esta acción no se puede deshacer y se eliminarán todos tus datos permanentemente.',
-            [
-                {
-                    text: 'Cancelar',
-                    style: 'cancel'
-                },
-                {
-                    text: 'Eliminar',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await deleteUserAccount(password);
-                            setPassword('');
-                            onClose();
-                            // Redirigir al login después de eliminar
-                            if (onSuccess) {
-                                onSuccess();
-                            }
-                        } catch (error: any) {
-                            console.error('Error al eliminar cuenta:', error);
-                            if (error.code === 'auth/wrong-password') {
-                                Alert.alert('Error', 'Contraseña incorrecta');
-                            } else if (error.code === 'auth/too-many-requests') {
-                                Alert.alert('Error', 'Demasiados intentos. Por favor intenta más tarde');
-                            } else {
-                                Alert.alert('Error', 'No se pudo eliminar la cuenta. ' + (error.message || ''));
-                            }
-                        }
-                    }
-                }
-            ]
-        );
+    const confirmDelete = async () => {
+        setConfirmVisible(false);
+        try {
+            await deleteUserAccount(password);
+            setPassword('');
+            onClose();
+            // Redirigir al login después de eliminar
+            if (onSuccess) {
+                onSuccess();
+            }
+        } catch (error: any) {
+            console.error('Error al eliminar cuenta:', error);
+            if (error.code === 'auth/wrong-password') {
+                setAlertTitle('Error');
+                setAlertMessage('Contraseña incorrecta');
+                setAlertVisible(true);
+            } else if (error.code === 'auth/too-many-requests') {
+                setAlertTitle('Error');
+                setAlertMessage('Demasiados intentos. Por favor intenta más tarde');
+                setAlertVisible(true);
+            } else {
+                setAlertTitle('Error');
+                setAlertMessage('No se pudo eliminar la cuenta. ' + (error.message || ''));
+                setAlertVisible(true);
+            }
+        }
     };
 
     return (
@@ -75,15 +77,15 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClos
 
                 <View style={styles.modalContent}>
                     <Text style={[styles.label, { textAlign: 'center', color: COLORS.alert, marginBottom: SPACING.md, fontSize: FONT_SIZE.Title2 }]}>
-                        ⚠️ Esta acción {'\n'}
+                        Esta acción {'\n'}
                         es irreversible
                     </Text>
                     
-                    <Text style={[styles.detailText, { marginBottom: SPACING.md, fontSize: FONT_SIZE.Regular1 }]}>
-                        Se eliminarán permanentemente todos los datos de su cuenta.
+                    <Text style={[styles.detailText, { marginBottom: SPACING.md, fontSize: FONT_SIZE.Regular2 }]}>
+                        Se eliminarán permanentemente todos los datos de su cuenta
                     </Text>
 
-                    <View style={styles.fieldContainer}>
+                    <View style={[styles.fieldContainer]}>
                         <Text style={styles.label}>Ingresa tu contraseña para confirmar</Text>
                         <PixelFrame theme={theme} background={true} style={styles.frame}>
                             <TextInput
@@ -106,6 +108,21 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({ visible, onClos
                     </TouchableOpacity>
                 </View>
             </View>
+            <AppConfirm
+                visible={confirmVisible}
+                title="Confirmar eliminación"
+                message="¿Estás completamente seguro? Esta acción no se puede deshacer y se eliminarán todos tus datos permanentemente."
+                onCancel={() => setConfirmVisible(false)}
+                onConfirm={confirmDelete}
+                confirmText="Eliminar"
+                cancelText="Cancelar"
+            />
+            <AppAlert
+                visible={alertVisible}
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setAlertVisible(false)}
+            />
         </Modal>
     );
 };
@@ -118,6 +135,7 @@ const styles = StyleSheet.create({
         fontFamily: FONT_FAMILY.regularText,
         color: COLORS.mainText,
         padding: SPACING.md,
+        textAlign: 'center',
     },
     modalContainer: {
         backgroundColor: COLORS.mainBackground,
@@ -138,6 +156,7 @@ const styles = StyleSheet.create({
     },
     fieldContainer: {
         marginBottom: SPACING.lg,
+        fontSize: FONT_SIZE.Regular2,
     },
     label: {
         fontSize: FONT_SIZE.Regular3,
@@ -160,7 +179,7 @@ const styles = StyleSheet.create({
     },
     saveButtonText: {
         fontSize: FONT_SIZE.Regular2,
-        fontFamily: FONT_FAMILY.titles,
+        fontFamily: FONT_FAMILY.highlightedText,
         color: COLORS.mainBackground,
     },
 });

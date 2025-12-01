@@ -1,4 +1,5 @@
-import { View, Text, TextInput, Switch, Animated, Alert, StyleSheet } from "react-native";
+import { View, Text, TextInput, Switch, Animated, StyleSheet } from "react-native";
+import AppAlert from '../AppAlert';
 import { useState, useEffect, useRef } from "react";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from "../../../styles/theme";
 import { PixelButton } from "../index";
@@ -25,6 +26,9 @@ export const HostRoleSettings: React.FC<HostRoleSettingsProps> = ({ visible, onC
 
     const [userDNI, setDNI] = useState("");
     const [userPhoneNumber, setPhoneNumber] = useState("");
+    const [appAlertVisible, setAppAlertVisible] = useState(false);
+    const [appAlertTitle, setAppAlertTitle] = useState('');
+    const [appAlertMessage, setAppAlertMessage] = useState('');
 
     useEffect(() => {
         if (visible) {
@@ -81,7 +85,9 @@ export const HostRoleSettings: React.FC<HostRoleSettingsProps> = ({ visible, onC
         const { auth } = require("../../../lib/firebase");
 
         if(roleEnabled && (userDNI.trim() === "" || userPhoneNumber.trim() === "")) {
-            Alert.alert('Error', 'Por favor completa todos los campos para ser anfitrión.');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('Por favor completa todos los campos para ser anfitrión.');
+            setAppAlertVisible(true);
             return;
         }
 
@@ -96,10 +102,14 @@ export const HostRoleSettings: React.FC<HostRoleSettingsProps> = ({ visible, onC
                 setInitialValues({ roleEnabled, dni: "", phoneNumber: "" });
             }
             setHasChanges(false);
-            Alert.alert('Éxito', 'Cambios guardados correctamente');
+            setAppAlertTitle('Éxito');
+            setAppAlertMessage('Cambios guardados correctamente');
+            setAppAlertVisible(true);
         } catch (error) {
             console.error('Error al guardar cambios:', error);
-            Alert.alert('Error', 'No se pudieron guardar los cambios realizados');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('No se pudieron guardar los cambios realizados');
+            setAppAlertVisible(true);
         }
     };
 
@@ -202,6 +212,12 @@ export const HostRoleSettings: React.FC<HostRoleSettingsProps> = ({ visible, onC
                     disabled={!hasChanges}
                 />
             </View>
+            <AppAlert
+                visible={appAlertVisible}
+                title={appAlertTitle}
+                message={appAlertMessage}
+                onClose={() => setAppAlertVisible(false)}
+            />
         </View>
     );
 };
