@@ -637,7 +637,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             <View style={styles.imageViewerControls}>
 
               <Image
-                source={{ uri: photos[imageViewerIndex] }}
+                source={{ uri: reviewsPhotos[imageViewerIndex] }}
                 style={styles.imageViewerImage}
                 resizeMode="contain"
               />
@@ -653,14 +653,14 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               {/* Next Button */}
               <TouchableOpacity
                 onPress={showNextImage}
-                disabled={imageViewerIndex === photos.length - 1}
-                style={[styles.imageViewerNextBtn, { opacity: imageViewerIndex === photos.length - 1 ? 0.3 : 1, }]}
+                disabled={imageViewerIndex === reviewsPhotos.length - 1}
+                style={[styles.imageViewerNextBtn, { opacity: imageViewerIndex === reviewsPhotos.length - 1 ? 0.3 : 1, }]}
               >
                 <Ionicons name="chevron-forward" size={40} color="#fff" />
               </TouchableOpacity>
             </View>
             <Text style={{ color: '#fff', marginTop: 12 }}>
-              {imageViewerIndex + 1} / {photos.length}
+              {imageViewerIndex + 1} / {reviewsPhotos.length}
             </Text>
           </View>
         </Modal>
