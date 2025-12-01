@@ -468,7 +468,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   };
 
   const showNextImage = () => {
-    setImageViewerIndex((prev) => (prev < photos.length - 1 ? prev + 1 : prev));
+    setImageViewerIndex((prev) => (prev < reviewsPhotos.length - 1 ? prev + 1 : prev));
   };
 
 
@@ -560,26 +560,26 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               </View>
             </View>
           ) : (
-            <FlatList
-              key={"reviews"}
-              data={reviews}
-              keyExtractor={(review) => review.id}
-              renderItem={({ item }) => (
-                <View style={styles.reviewItem}>
-                  <ReviewCard review={item} />
-                </View>
-              )}
-              ListEmptyComponent={
-                <View style={styles.placeholder}>
-                  <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
-                  <Text style={styles.placeholderText}>
-                    Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
-                  </Text>
-                </View>
-              }
-              ListHeaderComponent={header}
-              contentContainerStyle={styles.placeholderContainer}
-            />
+              <FlatList
+                key={"reviews"}
+                data={reviews}
+                keyExtractor={(review) => review.id}
+                renderItem={({ item }) => (
+                  <View style={styles.reviewItem}>
+                    <ReviewCard review={item} />
+                  </View>
+                )}
+                ListEmptyComponent={
+                  <View style={styles.placeholder}>
+                    <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
+                    <Text style={styles.placeholderText}>
+                      Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
+                    </Text>
+                  </View>
+                }
+                ListHeaderComponent={header}
+                contentContainerStyle={styles.placeholderContainerReviews}
+              />
           )
         ) : (
           reviewsPhotosLoading ? (
@@ -637,7 +637,7 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             <View style={styles.imageViewerControls}>
 
               <Image
-                source={{ uri: photos[imageViewerIndex] }}
+                source={{ uri: reviewsPhotos[imageViewerIndex] }}
                 style={styles.imageViewerImage}
                 resizeMode="contain"
               />
@@ -653,14 +653,14 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               {/* Next Button */}
               <TouchableOpacity
                 onPress={showNextImage}
-                disabled={imageViewerIndex === photos.length - 1}
-                style={[styles.imageViewerNextBtn, { opacity: imageViewerIndex === photos.length - 1 ? 0.3 : 1, }]}
+                disabled={imageViewerIndex === reviewsPhotos.length - 1}
+                style={[styles.imageViewerNextBtn, { opacity: imageViewerIndex === reviewsPhotos.length - 1 ? 0.3 : 1, }]}
               >
                 <Ionicons name="chevron-forward" size={40} color="#fff" />
               </TouchableOpacity>
             </View>
             <Text style={{ color: '#fff', marginTop: 12 }}>
-              {imageViewerIndex + 1} / {photos.length}
+              {imageViewerIndex + 1} / {reviewsPhotos.length}
             </Text>
           </View>
         </Modal>
@@ -1104,7 +1104,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderRadius: 24,
     padding: 8,
-  }
+  },
+  placeholderContainerReviews: {
+    padding: SPACING.md,
+    paddingBottom: SPACING.xl * 2,
+  },
 });
 
 export default ExperienceDetails;
