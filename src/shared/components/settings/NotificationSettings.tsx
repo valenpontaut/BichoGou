@@ -1,4 +1,4 @@
-import { View, Text, Switch, Animated, Alert, StyleSheet } from "react-native";
+import { View, Text, Switch, Animated, StyleSheet } from "react-native";
 import AppAlert from '../AppAlert';
 import { useState, useEffect, useRef } from "react";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../../styles/theme";
@@ -106,7 +106,9 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
             setAppAlertVisible(true);
         } catch (error) {
             console.error('Error al guardar notificaciones:', error);
-            Alert.alert('Error', 'No se pudieron guardar las notificaciones');
+            setAppAlertTitle('Error');
+            setAppAlertMessage('No se pudieron guardar las notificaciones');
+            setAppAlertVisible(true);
         }
     };
 

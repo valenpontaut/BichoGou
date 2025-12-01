@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Alert,
   Modal,
   KeyboardAvoidingView,
   Platform,
@@ -14,6 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StarRating } from './StarRating';
 import { PhotoPicker } from './PhotoPicker';
+import AppAlert from './AppAlert';
 import { Review, createReviewWithPhotos } from '../../services/reviews';
 import { auth } from '../../lib/firebase';
 import { fetchExperienceById } from '../../services/experiences';
@@ -38,10 +38,16 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
     photos: [] as string[],
   });
   const [submitting, setSubmitting] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
+  const [appAlertActions, setAppAlertActions] = useState<any[] | undefined>(undefined);
 
   const handleSubmit = async () => {
     if (reviewData.rating === 0) {
-      Alert.alert('Error', 'Por favor selecciona una calificación');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor selecciona una calificación');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -60,22 +66,23 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
       // Submiteo la review completa
       await createReviewWithPhotos(experienceId, newReview);
 
-      Alert.alert(
-        '¡Reseña creada!',
-        'Tu reseña ha sido agregada exitosamente',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              onSubmit(newReview);
-              setReviewData({ rating: 0, comment: '', photos: [] });
-              onClose();
-            },
+      setAppAlertTitle('¡Reseña creada!');
+      setAppAlertMessage('Tu reseña ha sido agregada exitosamente');
+      setAppAlertActions([
+        {
+          text: 'OK',
+          onPress: () => {
+            onSubmit(newReview);
+            setReviewData({ rating: 0, comment: '', photos: [] });
+            onClose();
           },
-        ]
-      );
+        },
+      ]);
+      setAppAlertVisible(true);
     } catch (error) {
-      Alert.alert('Error', 'No se pudo crear la reseña. Inténtalo de nuevo.');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo crear la reseña. Inténtalo de nuevo.');
+      setAppAlertVisible(true);
     } finally {
       setSubmitting(false);
     }

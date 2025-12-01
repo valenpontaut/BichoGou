@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,12 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  Alert,
+  
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../styles/theme';
+import AppAlert from './AppAlert';
 
 interface PhotoPickerProps {
   photos: string[];
@@ -23,11 +24,16 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
   onPhotosChange,
   maxPhotos = 5,
 }) => {
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
   const pickImage = async () => {
     // Solicitar permisos
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permisos', 'Necesitamos acceso a tu galería para agregar fotos');
+      setAppAlertTitle('Permisos');
+      setAppAlertMessage('Necesitamos acceso a tu galería para agregar fotos');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -89,6 +95,12 @@ export const PhotoPicker: React.FC<PhotoPickerProps> = ({
           contentContainerStyle={styles.photosList}
         />
       </View>
+        <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          onClose={() => setAppAlertVisible(false)}
+        />
     </View>
   );
 };

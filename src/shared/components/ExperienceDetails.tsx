@@ -17,7 +17,6 @@ import {
   BackHandler,
   Modal,
   TextInput,
-  Alert,
   Button,
   KeyboardAvoidingView,
   Platform,
@@ -31,6 +30,7 @@ import { auth, db, doc, getDoc, onSnapshot, onAuthStateChanged } from "../../lib
 import { ReviewCreator } from "./ReviewCreator";
 import { ReviewCard } from "./ReviewCard";
 import { LocationInfo } from "./LocationInfo";
+import AppAlert from './AppAlert';
 import { UserReview, subscribeReviews } from "../../services/reviews";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING, THEME_COLORS } from "../../styles/theme";
 import { PixelButton } from "./PixelButton";
@@ -56,6 +56,9 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [codeInput, setCodeInput] = useState("");
   const [completing, setCompleting] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
   const [showCongratsModal, setShowCongratsModal] = useState(false);
   const [congratsData, setCongratsData] = useState<CompletionResult | null>(null);
   const { setPet } = usePet();
@@ -564,14 +567,18 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                     text={completing ? 'VERIFICANDO...' : 'CONFIRMAR'}
                     onPress={async () => {
                       const user = auth.currentUser;
-                      if (!user) {
-                        Alert.alert('Debes iniciar sesión', 'Inicia sesión para completar la experiencia');
-                        return;
-                      }
-                      if (!codeInput.trim()) {
-                        Alert.alert('Código vacío', 'Ingresá el código de finalización');
-                        return;
-                      }
+                        if (!user) {
+                          setAppAlertTitle('Debes iniciar sesión');
+                          setAppAlertMessage('Inicia sesión para completar la experiencia');
+                          setAppAlertVisible(true);
+                          return;
+                        }
+                        if (!codeInput.trim()) {
+                          setAppAlertTitle('Código vacío');
+                          setAppAlertMessage('Ingresá el código de finalización');
+                          setAppAlertVisible(true);
+                          return;
+                        }
                       try {
                         setCompleting(true);
                         const result = await completeExperienceWithCode(user.uid, id, codeInput.trim());
@@ -588,12 +595,16 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
                           setCodeInput('');
                           setCompleted(true);
                         } else {
-                          Alert.alert('Código incorrecto', 'El código ingresado no coincide');
+                          setAppAlertTitle('Código incorrecto');
+                          setAppAlertMessage('El código ingresado no coincide');
+                          setAppAlertVisible(true);
                         }
                       } catch (e) {
                         setCompleting(false);
                         console.warn('Error completando experiencia', e);
-                        Alert.alert('Error', 'No se pudo completar la experiencia. Intentá de nuevo.');
+                        setAppAlertTitle('Error');
+                        setAppAlertMessage('No se pudo completar la experiencia. Intentá de nuevo.');
+                        setAppAlertVisible(true);
                       }
                     }}
                   />
@@ -602,6 +613,12 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
             </KeyboardAvoidingView>
           </View>
         </Modal>
+        <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          onClose={() => setAppAlertVisible(false)}
+        />
         <CompletionCongrats
           visible={showCongratsModal}
           onClose={() => { setShowCongratsModal(false); setCongratsData(null); }}
