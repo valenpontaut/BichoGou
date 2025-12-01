@@ -13,6 +13,16 @@ interface ReviewCardProps {
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
+const formatReviewDate = (iso?: string) => {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
+};
+
 export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
@@ -58,7 +68,10 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
               <Ionicons name="person-circle-outline" size={32} color={COLORS.mainText} />
             </View>
           )}
-          <Text style={styles.userName}>{review.userName}</Text>
+          <View style={styles.userMeta}>
+            <Text style={styles.userName}>{review.userName}</Text>
+            {review.date ? <Text style={styles.userDate}>{formatReviewDate(review.date)}</Text> : null}
+          </View>
         </View>
         {/* Rating con estrellas */}
         <View style={styles.ratingRow}>
@@ -186,6 +199,15 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.Regular2,
     fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
+  },
+  userMeta: {
+    flexDirection: 'column',
+    marginLeft: SPACING.sm,
+  },
+  userDate: {
+    fontSize: FONT_SIZE.Regular3,
+    fontFamily: FONT_FAMILY.regularText,
+    color: COLORS.greyText,
   },
   ratingRow: {
     flexDirection: 'row',
