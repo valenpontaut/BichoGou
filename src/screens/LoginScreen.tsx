@@ -285,6 +285,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
           visible={appAlertVisible}
           title={appAlertTitle}
           message={appAlertMessage}
+          themeKey={'default'}
           onClose={() => setAppAlertVisible(false)}
         />
       </SafeAreaView>

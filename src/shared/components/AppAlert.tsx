@@ -10,21 +10,23 @@ type Props = {
   title?: string;
   message?: string;
   onClose: () => void;
+  themeKey?: keyof typeof THEME_COLORS;
 };
 
-const AppAlert: React.FC<Props> = ({ visible, title = 'Aviso', message = '', onClose }) => {
-  const themeKey = useTheme();
-  const theme = THEME_COLORS[themeKey] ?? THEME_COLORS.default;
+const AppAlert: React.FC<Props> = ({ visible, title = 'Aviso', message = '', onClose, themeKey }) => {
+  const themeHook = useTheme();
+  const activeThemeKey: keyof typeof THEME_COLORS = (themeKey ?? themeHook) ?? 'default';
+  const theme = THEME_COLORS[activeThemeKey] ?? THEME_COLORS.default;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <PixelFrame theme={themeKey} background={true}>
+        <PixelFrame theme={activeThemeKey} background={true}>
           <View style={styles.container}>
             <Text style={[styles.title, { color: theme.mainText }]}>{title}</Text>
             <Text style={[styles.message, { color: theme.text }]}>{message}</Text>
             <View style={styles.ctaRow}>
-              <PixelButton theme={themeKey} text="OK" onPress={onClose} size="s" />
+              <PixelButton theme={activeThemeKey} text="OK" onPress={onClose} size="s" />
             </View>
           </View>
         </PixelFrame>
