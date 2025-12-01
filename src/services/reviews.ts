@@ -28,7 +28,7 @@ import { Image } from "react-native-svg";
  * experiences/{experienceId}/reviews/{reviewId, photos: [photoUid1, photoUid2, ...]}
  * 
  * Las fotos se guardan en Firebase Storage:
- * experiences/{experienceId}/{photoUid}.jpg
+ * experiences/{experienceId}/reviews/{photoUid}.jpg
  * 
  * En Firestore se guardan los UIDs de las fotos.
  * Al hacer fetch, se convierten automáticamente a URLs para el frontend.
@@ -141,7 +141,7 @@ const extractPhotoUidFromUrl = (url: string): string | null => {
  */
 const getPhotoUrls = async (experienceId: string, photoUids: string[]): Promise<string[]> => {
   const urlPromises = photoUids.map((uid) => {
-    const storageRef = ref(storage, `experiences/${experienceId}/${uid}.jpg`);
+    const storageRef = ref(storage, `experiences/${experienceId}/reviews/${uid}.jpg`);
     return getDownloadURL(storageRef);
   });
   return Promise.all(urlPromises);
@@ -305,8 +305,8 @@ export const uploadReviewPhoto = async (
   const response = await fetch(photoUri);
   const blob = await response.blob();
   
-  // Crear referencia al storage en la ruta: experiences/{experienceId}/{photoUid}.jpg
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  // Crear referencia al storage en la ruta: experiences/{experienceId}/reviews/{photoUid}.jpg
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   
   // Subir el archivo
   await uploadBytes(storageRef, blob);
@@ -324,7 +324,7 @@ export const deleteReviewPhoto = async (
   experienceId: string,
   photoUid: string
 ): Promise<void> => {
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   await deleteObject(storageRef);
 };
 
