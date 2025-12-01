@@ -51,7 +51,7 @@ export const ReviewCreator: React.FC<ReviewCreatorProps> = ({
       // Simular envío de reseña
       const newReview: Review = {
         userId: auth.currentUser?.uid || 'anonymous',
-        date: Date.now().toString(),
+        date: new Date().toISOString(),
         rating: reviewData.rating,
         comment: reviewData.comment.trim(),
         photos: reviewData.photos,
