@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import Modal from "react-native-modal";
 import { useState } from "react";
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from "../../../styles/theme";
@@ -7,6 +7,7 @@ import { useTheme } from "../../../features/pet/hooks/useTheme";
 import { changePassword } from "../../../services/user";
 import { PixelFrame } from "../../../styles/PixelFrame";
 import { Ionicons } from "@expo/vector-icons";
+import AppAlert from "../AppAlert";
 
 type ChangePasswordModalProps = {
     visible: boolean;
@@ -18,36 +19,47 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertTitle, setAlertTitle] = useState('');
+    const [alertMessage, setAlertMessage] = useState('');
 
     const handleChangePassword = async () => {
         if (!currentPassword || !newPassword || !confirmPassword) {
-            Alert.alert('Error', 'Por favor completa todos los campos');
+            setAlertTitle('Error');
+            setAlertMessage('Por favor completa todos los campos');
+            setAlertVisible(true);
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            Alert.alert('Error', 'Las contraseñas nuevas no coinciden');
+            setAlertTitle('Error');
+            setAlertMessage('Las contraseñas nuevas no coinciden');
+            setAlertVisible(true);
             return;
         }
 
         if (newPassword.length < 6) {
-            Alert.alert('Error', 'La contraseña debe tener al menos 6 caracteres');
+            setAlertTitle('Error');
+            setAlertMessage('La contraseña debe tener al menos 6 caracteres');
+            setAlertVisible(true);
             return;
         }
 
         try {
             await changePassword(currentPassword, newPassword);
-            Alert.alert('Éxito', 'Contraseña actualizada correctamente');
+            setAlertTitle('Éxito');
+            setAlertMessage('Contraseña actualizada correctamente');
+            setAlertVisible(true);
             setCurrentPassword('');
             setNewPassword('');
             setConfirmPassword('');
             onClose();
         } catch (error: any) {
             console.error('Error al cambiar contraseña:', error);
-            
+
             // Traducir errores comunes de Firebase
             let errorMessage = 'No se pudo cambiar la contraseña';
-            
+
             if (error.code === 'auth/wrong-password') {
                 errorMessage = 'Contraseña actual incorrecta';
             } else if (error.code === 'auth/weak-password') {
@@ -59,8 +71,10 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
             } else if (error.message) {
                 errorMessage = error.message;
             }
-            
-            Alert.alert('Error', errorMessage);
+
+            setAlertTitle('Error');
+            setAlertMessage(errorMessage);
+            setAlertVisible(true);
         }
     };
 
@@ -134,6 +148,12 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ visible, onCl
                     </View>
                 </View>
             </View>
+            <AppAlert
+                visible={alertVisible}
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setAlertVisible(false)}
+            />
         </Modal>
     );
 };
