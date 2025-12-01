@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
   Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +18,7 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { PixelFrame } from '../styles/PixelFrame';
 import { useTheme } from '../features/pet/hooks/useTheme';
 import { CategoriesSelection } from '../shared';
+import AppAlert from '../shared/components/AppAlert';
 
 interface Post {
   id: string;
@@ -47,6 +47,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; long: number } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
   
   const handleImageSelected = (uri: string) => {
     console.log('PostCreator - Image selected:', uri);
@@ -69,17 +72,23 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
       return;
     }
     if (!title.trim()) {
-      Alert.alert('Error', 'Por favor ingresa un título para la publicación');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor ingresa un título para la publicación');
+      setAppAlertVisible(true);
       return;
     }
 
     if (!imageUri) {
-      Alert.alert('Error', 'Por favor selecciona una imagen para la publicación');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor selecciona una imagen para la publicación');
+      setAppAlertVisible(true);
       return;
     }
 
     if (selectedCategories.length === 0) {
-      Alert.alert('Error', 'Seleccioná al menos una categoría');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Seleccioná al menos una categoría');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -93,7 +102,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
 
     const user = auth.currentUser;
     if (!user) {
-      Alert.alert('Error', 'Usuario no autenticado');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Usuario no autenticado');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -128,7 +139,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
       onClose();
     } catch (err: any) {
       console.error('PostCreator - error creating post:', err);
-      Alert.alert('Error', 'No se pudo crear la publicación. Intenta de nuevo.');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo crear la publicación. Intenta de nuevo.');
+      setAppAlertVisible(true);
       setIsSubmitting(false);
     }
   };
@@ -263,6 +276,12 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
             onPress={handleCreatePost}
             disabled={((!title.trim() || !imageUri) || isSubmitting)}
             size={"m"}
+          />
+          <AppAlert
+            visible={appAlertVisible}
+            title={appAlertTitle}
+            message={appAlertMessage}
+            onClose={() => setAppAlertVisible(false)}
           />
           {(!title.trim() || !imageUri) && (
             <Text style={styles.warningText}>

@@ -7,13 +7,13 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
-  Alert,
 } from 'react-native';
 import { fetchOwnedShopItems, equipShopItem } from '../../../services/shop';
 import { usePet } from '../context/PetContext';
 import { shopData } from '../../shop/shop';
 import { auth } from '../../../lib/firebase';
 import { FONT_FAMILY, COLORS } from '../../../styles/theme';
+import AppAlert from '../../../shared/components/AppAlert';
 
 // Map shop images
 const imgFrameBasic = require('../../../../assets/shop/basic.png');
@@ -35,6 +35,9 @@ const InventoryPanel: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [equipping, setEquipping] = useState<number | null>(null);
   const { pet } = usePet();
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   useEffect(() => {
     loadOwnedItems();
@@ -77,6 +80,7 @@ const InventoryPanel: React.FC = () => {
   }
 
   return (
+    <>
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Tus Items</Text>
       <View style={styles.itemsGrid}>
@@ -90,7 +94,9 @@ const InventoryPanel: React.FC = () => {
               onPress={async () => {
                 const userId = auth.currentUser?.uid;
                 if (!userId) {
-                  Alert.alert('Error', 'Debes iniciar sesión para equipar items');
+                  setAppAlertTitle('Error');
+                  setAppAlertMessage('Debes iniciar sesión para equipar items');
+                  setAppAlertVisible(true);
                   return;
                 }
                 if (isEquipped) return;
@@ -98,12 +104,16 @@ const InventoryPanel: React.FC = () => {
                   setEquipping(item.id);
                   const res = await equipShopItem(userId, item.id);
                   if (!res.success) {
-                    Alert.alert('Error', res.message || 'No se pudo equipar');
+                    setAppAlertTitle('Error');
+                    setAppAlertMessage(res.message || 'No se pudo equipar');
+                    setAppAlertVisible(true);
                   }
                   // on success, PetContext snapshot will update equippedFrame and UI
                 } catch (e) {
                   console.error('equip error', e);
-                  Alert.alert('Error', 'Fallo al equipar el item');
+                  setAppAlertTitle('Error');
+                  setAppAlertMessage('Fallo al equipar el item');
+                  setAppAlertVisible(true);
                 } finally {
                   setEquipping(null);
                 }
@@ -133,6 +143,13 @@ const InventoryPanel: React.FC = () => {
         })}
       </View>
     </ScrollView>
+    <AppAlert
+      visible={appAlertVisible}
+      title={appAlertTitle}
+      message={appAlertMessage}
+      onClose={() => setAppAlertVisible(false)}
+    />
+    </>
   );
 };
 
