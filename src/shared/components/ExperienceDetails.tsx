@@ -560,26 +560,26 @@ export const ExperienceDetails: React.FC<Props> = ({ id, onBack, visible }) => {
               </View>
             </View>
           ) : (
-            <FlatList
-              key={"reviews"}
-              data={reviews}
-              keyExtractor={(review) => review.id}
-              renderItem={({ item }) => (
-                <View style={styles.reviewItem}>
-                  <ReviewCard review={item} />
-                </View>
-              )}
-              ListEmptyComponent={
-                <View style={styles.placeholder}>
-                  <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
-                  <Text style={styles.placeholderText}>
-                    Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
-                  </Text>
-                </View>
-              }
-              ListHeaderComponent={header}
-              contentContainerStyle={styles.placeholderContainer}
-            />
+              <FlatList
+                key={"reviews"}
+                data={reviews}
+                keyExtractor={(review) => review.id}
+                renderItem={({ item }) => (
+                  <View style={styles.reviewItem}>
+                    <ReviewCard review={item} />
+                  </View>
+                )}
+                ListEmptyComponent={
+                  <View style={styles.placeholder}>
+                    <Ionicons name="chatbox-outline" size={48} color={COLORS.text} />
+                    <Text style={styles.placeholderText}>
+                      Aún no hay reseñas.{'\n'}¡Sé el primero en compartir tu experiencia!
+                    </Text>
+                  </View>
+                }
+                ListHeaderComponent={header}
+                contentContainerStyle={styles.placeholderContainerReviews}
+              />
           )
         ) : (
           reviewsPhotosLoading ? (
@@ -1104,7 +1104,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderRadius: 24,
     padding: 8,
-  }
+  },
+  placeholderContainerReviews: {
+    padding: SPACING.md,
+    paddingBottom: SPACING.xl * 2,
+  },
 });
 
 export default ExperienceDetails;
