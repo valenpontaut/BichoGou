@@ -48,7 +48,7 @@ export const MainTutorialOverlay: React.FC<MainTutorialOverlayProps> = ({
   onNext,
 }) => {
   if (step <= 0) return null;
-
+  
   const { title, text } = getTutorialContent(step);
   const nextLabel = step >= 4 ? 'Entendido' : 'Siguiente';
   const theme = useTheme();
