@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   userName: {
-    fontSize: FONT_SIZE.Regular2,
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.boldText,
     color: COLORS.mainText,
   },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.sm,
   },
   userDate: {
-    fontSize: FONT_SIZE.Regular3,
+    fontSize: FONT_SIZE.Regular3 * 0.8,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.greyText,
   },
@@ -216,11 +216,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   comment: {
-    fontSize: FONT_SIZE.Regular2,
+    fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
     lineHeight: 21,
-    margin: SPACING.md,
+    marginLeft: SPACING.md,
   },
   photosRow: {
     flexDirection: 'row',
