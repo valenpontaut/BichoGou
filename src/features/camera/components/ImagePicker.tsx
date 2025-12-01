@@ -55,9 +55,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
     setAppAlertTitle('Seleccionar imagen');
     setAppAlertMessage('¿Cómo quieres obtener la imagen?');
     setAppAlertActions([
-      { text: 'Cancelar' },
-      { text: 'Cámara', onPress: () => openCamera() },
-      { text: 'Galería', onPress: () => openGallery() },
+      { text: 'Camara', onPress: () => openCamera()},
+      { text: 'Galeria', onPress: () => openGallery()},
+      { text: 'Cancelar', onPress: () => setAppAlertVisible(false) },
     ]);
     setAppAlertVisible(true);
   };
@@ -93,6 +93,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
       setAppAlertVisible(true);
       console.error('Camera error:', error);
     }
+    
+    // Elimino el cartel de alerta en este punto porque si lo hago antes se cierra el picker, si no lo hago queda abierto
+    setAppAlertVisible(false);
+    setAppAlertActions(undefined);
   };
 
   const openGallery = async () => {
@@ -115,6 +119,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
       setAppAlertVisible(true);
       console.error('Gallery error:', error);
     }
+    
+    // Elimino el cartel de alerta en este punto porque si lo hago antes se cierra el picker, si no lo hago queda abierto
+    setAppAlertVisible(false);
+    setAppAlertActions(undefined);
   };
 
   return (
@@ -162,6 +170,7 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
           setAppAlertVisible(false);
           setAppAlertActions(undefined);
         }}
+        actions={appAlertActions}
       />
       </>
       );

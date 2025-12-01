@@ -150,6 +150,9 @@ export const PostCreatorScreen: React.FC<PostCreatorProps> = ({
     setTitle('');
     setDescription('');
     setImageUri('');
+    setIsSubmitting(false);
+    setSelectedCategories([]);
+    setSelectedLocation(null);
     onClose();
   };
 
