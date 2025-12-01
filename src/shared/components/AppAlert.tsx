@@ -45,7 +45,6 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 420,
     padding: SPACING.md,
     alignItems: 'center',
   },
