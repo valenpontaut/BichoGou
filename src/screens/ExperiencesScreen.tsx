@@ -48,7 +48,11 @@ const mapExperienceToCard = (experience: ExperienceDoc): ExperienceCardProps => 
   // compute startsToday from experience.type.dateRange[0] or experience.startTime/date
   startsToday: (() => {
     try {
-      const maybeDate = (experience as any)?.type?.dateRange?.[0] ?? experience.startTime ?? experience.date;
+      // Only consider events (type 'evento' or explicit startTime).
+      const isEvent = (experience as any)?.type?.type === 'evento' || !!(experience as any)?.startTime;
+      if (!isEvent) return false;
+
+      const maybeDate = (experience as any)?.type?.dateRange?.[0] ?? experience.startTime;
       if (!maybeDate) return false;
       const d = new Date(maybeDate);
       if (Number.isNaN(d.getTime())) return false;

@@ -20,13 +20,13 @@ export const shopData: ShopData = {
     { 
       id: 1,
       name: 'Marco Basic',
-      price: 5,
+      price: 2,
       image: '../../../assets/shop/basic.png',
     }, 
     { 
       id: 2,
       name: 'Marco Limon',
-      price: 10,
+      price: 5,
       image: '../../../assets/shop/limon.png',
     }, 
     { 
