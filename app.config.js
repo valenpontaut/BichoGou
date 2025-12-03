@@ -23,6 +23,9 @@ export default {
         NSLocationWhenInUseUsageDescription: 'Esta app necesita acceso a tu ubicación para mostrarte en el mapa.',
         NSLocationAlwaysAndWhenInUseUsageDescription: 'Esta app necesita acceso a tu ubicación para mostrarte en el mapa.',
       },
+      config: {
+        googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
+      },
     },
     android: {
       adaptiveIcon: {
@@ -46,11 +49,9 @@ export default {
         'android.permission.ACCESS_COARSE_LOCATION',
       ],
       config: {
-        // Para usar Google Maps en Android, necesitas una API key
-        // Descomenta y agrega tu API key cuando la tengas:
-        // googleMaps: {
-        //   apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
-        // },
+        googleMaps: {
+          apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
+        },
       },
       googleServicesFile: "./google-services.json",
       package: "com.bichogou.gdsi"
