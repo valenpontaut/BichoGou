@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
-    zIndex: 10,
+    zIndex: 1000,
   },
   musicButtonIcon: {
     width: 64,

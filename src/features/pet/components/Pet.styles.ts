@@ -204,8 +204,9 @@ const styles = StyleSheet.create({
     height: 70,
   },
   containerBubble: {
-    marginTop: 8,
-    marginLeft: 8,
+    position: 'absolute',
+    top: 8,
+    left: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 5,
@@ -213,6 +214,8 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 100000,
+    elevation: 100000,
   },
   textBubble: {
     color: '#ffffffff',
