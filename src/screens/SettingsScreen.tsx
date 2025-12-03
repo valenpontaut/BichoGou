@@ -209,9 +209,8 @@ const styles = StyleSheet.create({
     },
     header: {
         height: 50,
-        marginTop: SPACING.xxl,
+        marginTop: SPACING.xl,
         marginBottom: SPACING.lg,
-        paddingLeft: SPACING.xxl,
         justifyContent: "center",
     },
     row: {
@@ -221,7 +220,7 @@ const styles = StyleSheet.create({
     },
     title: {
         top: SPACING.xs,
-        fontSize: FONT_SIZE.Regular2,
+        fontSize: FONT_SIZE.Regular3,
         fontFamily: FONT_FAMILY.titles,
         color: COLORS.mainText,
         textAlign: "center",

@@ -142,13 +142,13 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ visi
             <View style={{minHeight: 200}}>
                         
                 <NotificationToggle
-                    label="Recordatorio guardados"
+                    label="Guardados"
                     value={remindersEnabled}
                     onValueChange={setRemindersEnabled}
                 />
                         
                 <NotificationToggle
-                    label={`Necesidades de ${petName}`}
+                    label={`Mascota`}
                     value={petNeedsEnabled}
                     onValueChange={setPetNeedsEnabled}
                 />
@@ -192,7 +192,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row', 
         justifyContent: 'space-between', 
         alignItems: 'center', 
-        paddingLeft: SPACING.sm 
+        paddingLeft: SPACING.sm,
+        paddingRight: SPACING.sm,
     },
     label: {
         color: COLORS.text,
