@@ -22,6 +22,7 @@ export const SearchBar: React.FC<Props> = ({ value, onChange, onClear, placehold
         onChangeText={onChange}
         style={styles.input}
         returnKeyType="search"
+        placeholderTextColor={COLORS.colorText}
       />
       {value.length > 0 && (
         <TouchableOpacity onPress={() => { onClear?.(); }} style={styles.clearBtn}>
