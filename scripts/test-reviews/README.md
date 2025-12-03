@@ -33,7 +33,7 @@ npx tsx scripts/test-reviews/fetch-reviews.ts
 
 Crea una review nueva seleccionando un usuario al azar de la base de datos.
 
-**El script incluye automáticamente fotos desde la carpeta `/images` con 80% de probabilidad (1-3 fotos aleatorias).**
+**El script incluye automáticamente fotos desde la carpeta `/images` con 80% de probabilidad (1-3 fotos aleatorias). Comentarios y reting al azar. -> SOLO PARA DESARROLLO**
 
 ```bash
 # Con experienceId específico
@@ -50,6 +50,14 @@ Elimina una review específica y todas sus fotos asociadas.
 
 ```bash
 npx tsx scripts/test-reviews/delete-review.ts <experienceId> <reviewId>
+```
+
+### 4. Crear Reviews Reales (`create-specific-review.ts`)
+
+Crea reviews con datos reales de manera controlada para que tenga sentido. Las imagenes son opcionales.
+
+```bash
+npx tsx scripts/test-reviews/create-specific-review.ts {experienceId} {rating} "{comment}" "{image_path_1,image_path_2}"
 ```
 
 ## Rating Update Functions

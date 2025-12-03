@@ -4,12 +4,14 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   Image,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../../../styles/theme';
+import { PixelFrame } from '../../../styles/PixelFrame';
+import { useTheme } from '../../../features/pet/hooks/useTheme';
+import AppAlert from '../../../shared/components/AppAlert';
 
 interface ImagePickerProps {
   onImageSelected: (uri: string) => void;
@@ -24,6 +26,10 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
 }) => {
   const [status, requestPermission] = ImagePicker.useCameraPermissions();
   const [imageLoading, setImageLoading] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
+  const [appAlertActions, setAppAlertActions] = useState<any[] | undefined>(undefined);
 
   const pickImage = async () => {
     // Si ya hay una imagen, permitir cambiar
@@ -35,7 +41,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
     if (!status?.granted) {
       const permission = await requestPermission();
       if (!permission.granted) {
-        Alert.alert('Permisos', 'Necesitamos permiso para acceder a la cámara y galería');
+        setAppAlertTitle('Permisos');
+        setAppAlertMessage('Necesitamos permiso para acceder a la cámara y galería');
+        setAppAlertVisible(true);
         return;
       }
     }
@@ -44,24 +52,14 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
   };
 
   const showImageOptions = () => {
-    Alert.alert(
-      'Seleccionar imagen',
-      '¿Cómo quieres obtener la imagen?',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Cámara',
-          onPress: () => openCamera(),
-        },
-        {
-          text: 'Galería',
-          onPress: () => openGallery(),
-        },
-      ]
-    );
+    setAppAlertTitle('Seleccionar imagen');
+    setAppAlertMessage('¿Cómo quieres obtener la imagen?');
+    setAppAlertActions([
+      { text: 'Camara', onPress: () => openCamera()},
+      { text: 'Galeria', onPress: () => openGallery()},
+      { text: 'Cancelar', onPress: () => setAppAlertVisible(false) },
+    ]);
+    setAppAlertVisible(true);
   };
 
   const openCamera = async () => {
@@ -70,7 +68,9 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
       if (!status?.granted) {
         const permission = await requestPermission();
         if (!permission.granted) {
-          Alert.alert('Permisos', 'Necesitamos permiso para usar la cámara');
+          setAppAlertTitle('Permisos');
+          setAppAlertMessage('Necesitamos permiso para usar la cámara');
+          setAppAlertVisible(true);
           return;
         }
       }
@@ -88,9 +88,15 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         onImageSelected(imageUri);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo abrir la cámara');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo abrir la cámara');
+      setAppAlertVisible(true);
       console.error('Camera error:', error);
     }
+    
+    // Elimino el cartel de alerta en este punto porque si lo hago antes se cierra el picker, si no lo hago queda abierto
+    setAppAlertVisible(false);
+    setAppAlertActions(undefined);
   };
 
   const openGallery = async () => {
@@ -108,14 +114,25 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
         onImageSelected(imageUri);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo abrir la galería');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('No se pudo abrir la galería');
+      setAppAlertVisible(true);
       console.error('Gallery error:', error);
     }
+    
+    // Elimino el cartel de alerta en este punto porque si lo hago antes se cierra el picker, si no lo hago queda abierto
+    setAppAlertVisible(false);
+    setAppAlertActions(undefined);
   };
 
   return (
-    <View style={styles.container}>
+    <>
+    <PixelFrame
+          theme={useTheme()} 
+          background={true}
+        >
       {currentImage ? (
+        
         <View style={styles.imageContainer}>
           <Image 
             source={{ uri: currentImage }} 
@@ -144,8 +161,19 @@ export const ImagePickerComponent: React.FC<ImagePickerProps> = ({
           <Text style={styles.placeholderText}>{placeholder}</Text>
         </TouchableOpacity>
       )}
-    </View>
-  );
+  </PixelFrame>
+      <AppAlert
+        visible={appAlertVisible}
+        title={appAlertTitle}
+        message={appAlertMessage}
+        onClose={() => {
+          setAppAlertVisible(false);
+          setAppAlertActions(undefined);
+        }}
+        actions={appAlertActions}
+      />
+      </>
+      );
 };
 
 const styles = StyleSheet.create({
@@ -160,7 +188,6 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 200,
-    borderRadius: 10,
     resizeMode: 'cover',
   },
   overlay: {
@@ -184,13 +211,8 @@ const styles = StyleSheet.create({
   placeholder: {
     width: '100%',
     height: 200,
-    backgroundColor: COLORS.secondaryBackground,
-    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    borderStyle: 'dashed',
   },
   placeholderText: {
     color: COLORS.text,

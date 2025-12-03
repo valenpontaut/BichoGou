@@ -45,7 +45,7 @@ const extractPhotoUidFromUrl = (url: string): string | null => {
  */
 const getPhotoUrls = async (experienceId: string, photoUids: string[]): Promise<string[]> => {
   const urlPromises = photoUids.map((uid) => {
-    const storageRef = ref(storage, `experiences/${experienceId}/${uid}.jpg`);
+    const storageRef = ref(storage, `experiences/${experienceId}/reviews/${uid}.jpg`);
     return getDownloadURL(storageRef);
   });
   return Promise.all(urlPromises);
@@ -121,7 +121,7 @@ export const uploadReviewPhoto = async (
   const buffer = fs.readFileSync(filePath);
   const blob = new Blob([buffer]);
   
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   await uploadBytes(storageRef, blob);
   
   return photoUid;
@@ -134,7 +134,7 @@ export const deleteReviewPhoto = async (
   experienceId: string,
   photoUid: string
 ): Promise<void> => {
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   await deleteObject(storageRef);
 };
 

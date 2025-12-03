@@ -57,7 +57,7 @@ export {
   onSnapshot,
   where,
   limit,
-  arrayUnion,
+  arrayUnion, 
   arrayRemove,
   documentId
 } from "firebase/firestore";

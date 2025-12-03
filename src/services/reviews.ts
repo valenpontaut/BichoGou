@@ -3,9 +3,13 @@ import {
   storage,
   collection,
   addDoc,
+  getDoc,
   getDocs,
   deleteDoc,
   doc,
+  setDoc,
+  updateDoc,
+  arrayUnion,
   onSnapshot,
   ref,
   uploadBytes,
@@ -14,6 +18,8 @@ import {
 } from "../lib/firebase";
 import { v4 as uuidv4 } from 'uuid';
 import 'react-native-get-random-values'; // Necesario para uuid en React Native
+import { PetType } from "../features/pet/components/Pet";
+import { Image } from "react-native-svg";
 
 /**
  * Servicio de Reviews
@@ -22,7 +28,7 @@ import 'react-native-get-random-values'; // Necesario para uuid en React Native
  * experiences/{experienceId}/reviews/{reviewId, photos: [photoUid1, photoUid2, ...]}
  * 
  * Las fotos se guardan en Firebase Storage:
- * experiences/{experienceId}/{photoUid}.jpg
+ * experiences/{experienceId}/reviews/{photoUid}.jpg
  * 
  * En Firestore se guardan los UIDs de las fotos.
  * Al hacer fetch, se convierten automáticamente a URLs para el frontend.
@@ -69,10 +75,45 @@ export type Review = {
 };
 
 export type ReviewDoc = Review & { id: string };
+export type UserReview = 
+  ReviewDoc & { 
+    userName: string;
+    userPic?: Image; 
+  };
 
 // Helper para obtener la subcolección de reviews de una experiencia
 const getReviewsCollection = (experienceId: string) => {
   return collection(db, "experiences", experienceId, "reviews");
+};
+
+const PICS_URL = {
+    frog: require('../../assets/sapito/face.png'),
+    fox: require('../../assets/zorrito/face.png'),
+    bear: require('../../assets/osito/face.png'),
+};
+
+// Agrega info de usuario a las reviews
+const mapReviewsWithUserInfo = (reviews: ReviewDoc[]): Promise<UserReview[]> => {
+  return Promise.all(
+    reviews.map(async (review) => {
+      const userRef = doc(db, 'users', review.userId);
+      const userSnap = await getDoc(userRef);
+
+      let userData: any;
+      
+      if (userSnap.exists()) {
+        userData = userSnap.data();
+      };
+
+      const pic = userData?.pet?.type ? PICS_URL[userData.pet.type  as PetType] : undefined;
+      
+      return {
+        ...review,
+        userName: userData ? userData.name : 'Anonimo',
+        userPic: pic,
+      } as UserReview;
+    })
+  );
 };
 
 /**
@@ -100,7 +141,7 @@ const extractPhotoUidFromUrl = (url: string): string | null => {
  */
 const getPhotoUrls = async (experienceId: string, photoUids: string[]): Promise<string[]> => {
   const urlPromises = photoUids.map((uid) => {
-    const storageRef = ref(storage, `experiences/${experienceId}/${uid}.jpg`);
+    const storageRef = ref(storage, `experiences/${experienceId}/reviews/${uid}.jpg`);
     return getDownloadURL(storageRef);
   });
   return Promise.all(urlPromises);
@@ -138,7 +179,7 @@ const convertReviewUidsToUrls = async (
  * @param experienceId - ID de la experiencia
  * @returns Array de reviews con photos como URLs (listas para <Image>)
  */
-export const fetchReviews = async (experienceId: string): Promise<ReviewDoc[]> => {
+export const fetchReviews = async (experienceId: string): Promise<UserReview[]> => {
   const reviewsCollection = getReviewsCollection(experienceId);
   const snap = await getDocs(reviewsCollection);
   
@@ -147,7 +188,9 @@ export const fetchReviews = async (experienceId: string): Promise<ReviewDoc[]> =
     ...(d.data() as Review) 
   }));
   
-  return convertReviewUidsToUrls(experienceId, reviewsWithUids);
+  const reviewsWithUrls = await convertReviewUidsToUrls(experienceId, reviewsWithUids);
+
+  return mapReviewsWithUserInfo(reviewsWithUrls);
 };
 
 export const addReview = async (experienceId: string, review: Review): Promise<string> => {
@@ -157,6 +200,58 @@ export const addReview = async (experienceId: string, review: Review): Promise<s
     comment: review.comment ?? "",
     photos: review.photos ?? [],
   } as Review);
+  // After creating the review, add the review achievement (tier 1) to the user if they don't have it yet.
+  // Grant 120 XP only for the first review achievement.
+  try {
+    const userId = review.userId;
+    if (userId) {
+      const userRef = doc(db, 'users', userId);
+      try {
+        const userSnap = await getDoc(userRef);
+        const userData: any = userSnap.exists() ? userSnap.data() : {};
+        const currentAchievements: string[] = Array.isArray(userData.achievements) 
+          ? userData.achievements 
+          : [];
+        
+        // Only award XP if this is the first time getting review-1
+        const alreadyHasReview1 = currentAchievements.includes('review-1');
+        
+        if (!alreadyHasReview1) {
+          // User is getting review-1 for the first time, award 120 XP
+          const currentXp = typeof userData.xp === 'number' ? userData.xp : 0;
+          const xpAward = 120; // XP for review-1 achievement
+          const newXp = currentXp + xpAward;
+
+          if (!userSnap.exists()) {
+            // User doc doesn't exist yet
+            await setDoc(userRef, { achievements: ['review-1'], xp: newXp }, { merge: true });
+            console.log('[addReview] created user doc and set achievements with review-1 (+120 XP) for', userId);
+          } else {
+            if (!Array.isArray(userData.achievements)) {
+              // Field missing or wrong type: set it explicitly
+              await updateDoc(userRef, { achievements: ['review-1'], xp: newXp });
+              console.log('[addReview] initialized achievements field with review-1 (+120 XP) for', userId);
+            } else {
+              // Normal case: add id idempotently
+              await updateDoc(userRef, { achievements: arrayUnion('review-1'), xp: newXp });
+              console.log('[addReview] granted review-1 achievement (arrayUnion) and +120 XP to', userId);
+            }
+          }
+        } else {
+          // Already has review-1, just add the achievement array if it doesn't exist
+          if (!Array.isArray(userData.achievements)) {
+            await updateDoc(userRef, { achievements: ['review-1'] });
+            console.log('[addReview] ensured achievements field exists for', userId);
+          }
+        }
+      } catch (e) {
+        console.warn('[addReview] failed to add review achievement for user', userId, e);
+      }
+    }
+  } catch (err) {
+    console.warn('[addReview] non-fatal error while granting review achievement', err);
+  }
+
   return ref.id;
 };
 
@@ -173,7 +268,7 @@ export const deleteReview = async (experienceId: string, reviewId: string) => {
  * @param cb - Callback que recibe reviews con photos como URLs
  * @returns Función para cancelar la suscripción
  */
-export const subscribeReviews = (experienceId: string, cb: (rows: ReviewDoc[]) => void) => {
+export const subscribeReviews = (experienceId: string, cb: (rows: UserReview[]) => void) => {
   const reviewsCollection = getReviewsCollection(experienceId);
   
   return onSnapshot(reviewsCollection, async (snap) => {
@@ -183,9 +278,12 @@ export const subscribeReviews = (experienceId: string, cb: (rows: ReviewDoc[]) =
     }));
     
     const reviewsWithUrls = await convertReviewUidsToUrls(experienceId, reviewsWithUids);
-    cb(reviewsWithUrls);
+
+    mapReviewsWithUserInfo(reviewsWithUrls).then((finalReviews) => {
+      cb(finalReviews);
+    });
   });
-};
+}
 
 // Funciones para manejo de fotos en Storage
 /**
@@ -207,8 +305,8 @@ export const uploadReviewPhoto = async (
   const response = await fetch(photoUri);
   const blob = await response.blob();
   
-  // Crear referencia al storage en la ruta: experiences/{experienceId}/{photoUid}.jpg
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  // Crear referencia al storage en la ruta: experiences/{experienceId}/reviews/{photoUid}.jpg
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   
   // Subir el archivo
   await uploadBytes(storageRef, blob);
@@ -226,7 +324,7 @@ export const deleteReviewPhoto = async (
   experienceId: string,
   photoUid: string
 ): Promise<void> => {
-  const storageRef = ref(storage, `experiences/${experienceId}/${photoUid}.jpg`);
+  const storageRef = ref(storage, `experiences/${experienceId}/reviews/${photoUid}.jpg`);
   await deleteObject(storageRef);
 };
 

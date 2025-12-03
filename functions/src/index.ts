@@ -86,6 +86,14 @@ export const notifyNewReview = functions.firestore
     if (!ownerSnap.exists) return null;
 
     const owner = ownerSnap.data() || {};
+    
+    // Verificar si el usuario tiene notificaciones habilitadas
+    const notifications = owner.notifications || {};
+    if (!notifications.reviews) {
+      console.log(`Usuario ${ownerId} tiene notificaciones de reviews deshabilitadas`);
+      return null;
+    }
+
     const tokens: string[] = Array.isArray(owner.expoPushTokens) ?
       owner.expoPushTokens :
       [];
@@ -127,12 +135,9 @@ export const notifyNewReview = functions.firestore
       },
     }));
 
-
     try {
-      // Tipamos los mensajes para que chunk/send usen el tipo correcto
       const expoMessages: ExpoPushMessage[] = messages.map((m) => ({
         ...m,
-        // en Android querés heads-up + sonido:
         channelId: "reviews",
         sound: "default",
       }));
@@ -169,7 +174,7 @@ export const notifyNewReview = functions.firestore
         offset += ticketChunk.length;
       }
 
-      console.log(`Enviadas ${sentCount} notificaciones`);
+      console.log(`Enviadas ${sentCount} notificaciones de reviews`);
 
       if (tokensToRemove.length) {
         await ownerSnap.ref.update({

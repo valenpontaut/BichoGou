@@ -3,15 +3,15 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Pet } from '../features/pet';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import { usePet } from '../features/pet/context/PetContext';
-import { useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
 import GridBackground from '../shared/components/gridBackgraound';
 
 type PetScreenProps = {
   onRequestPetCreation?: () => void;
+  onOpenAchievements?: () => void;
+  onOpenSavedExperiences?: () => void;
 };
 
-export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) => {
+export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation, onOpenAchievements, onOpenSavedExperiences }) => {
   const { pet } = usePet();
 
   const petType = pet?.type ?? null;
@@ -33,7 +33,7 @@ export const PetScreen: React.FC<PetScreenProps> = ({ onRequestPetCreation }) =>
             </View>
           ) : (
             <View style={styles.petSection}>
-              <Pet type={petType} />
+              <Pet type={petType} onOpenAchievements={onOpenAchievements} onOpenSavedExperiences={onOpenSavedExperiences} />
             </View>
           )}
         </View>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     borderRadius: SPACING.lg,
     overflow: 'hidden',
   },
-    selectorRow: {
+  selectorRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: SPACING.lg,

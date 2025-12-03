@@ -4,9 +4,9 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   Dimensions,
 } from 'react-native';
+import AppAlert from '../../../shared/components/AppAlert';
 import { CameraView as ExpoCameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -21,6 +21,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onPhotoTaken, onClose })
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<ExpoCameraView>(null);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   useEffect(() => {
     if (!permission?.granted) {
@@ -60,7 +63,9 @@ export const CameraView: React.FC<CameraViewProps> = ({ onPhotoTaken, onClose })
           onClose();
         }
       } catch (error) {
-        Alert.alert('Error', 'No se pudo tomar la foto');
+        setAppAlertTitle('Error');
+        setAppAlertMessage('No se pudo tomar la foto');
+        setAppAlertVisible(true);
         console.error('Error taking picture:', error);
       }
     }
@@ -94,6 +99,12 @@ export const CameraView: React.FC<CameraViewProps> = ({ onPhotoTaken, onClose })
           </View>
         </View>
       </ExpoCameraView>
+        <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          onClose={() => setAppAlertVisible(false)}
+        />
     </View>
   );
 };

@@ -8,13 +8,17 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Image,
   BackHandler,
+  ScrollView
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, createUserWithEmailAndPassword } from '../lib/firebase';
+import { updateProfile } from 'firebase/auth';
 import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
+import { PixelFrame } from '../styles/PixelFrame';
+import { PixelButton } from '../shared/components/PixelButton';
+import AppAlert from '../shared/components/AppAlert';
 
 interface SignInScreenProps {
   onSuccess: () => void;
@@ -23,16 +27,20 @@ interface SignInScreenProps {
 
 export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn }) => {
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   const onBack = () => {
-      onReturn()
-      sub.remove();
-      return true;
-    };
+    onReturn()
+    sub.remove();
+    return true;
+  };
   const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
 
   const cleanEmail = (raw?: string) =>
@@ -40,7 +48,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
       .normalize("NFKC")
       .trim()
       .replace(/\u200B/g, ""); // elimina zero-width chars
-  
+
   const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
   const signUp = async () => {
@@ -49,39 +57,52 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
     const c = confirmPassword ?? "";
 
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (p.length < 6) {
-      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      setAppAlertTitle('Contraseña débil');
+      setAppAlertMessage('Debe tener al menos 6 caracteres.');
+      setAppAlertVisible(true);
       return;
     }
     if (p != c) {
-      Alert.alert("Las contraseñas no coinciden.");
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Las contraseñas no coinciden.');
+      setAppAlertVisible(true);
       return;
     }
 
     try {
       setIsLoading(true);
       const cred = await createUserWithEmailAndPassword(auth, e, p);
-      if (cred) onSuccess?.();
+      if (cred?.user) {
+        await updateProfile(cred.user, { displayName: name });
+        onSuccess?.();
+      }
     } catch (error: any) {
       console.log("signup error:", error?.code, error?.message);
       const msg =
         error?.code === "auth/email-already-in-use"
           ? "Ese correo ya está registrado."
           : error?.code === "auth/invalid-email"
-          ? "El correo no tiene un formato válido."
-          : "No pudimos registrar tu cuenta.";
-      Alert.alert("Error al registrarse", msg);
+            ? "El correo no tiene un formato válido."
+            : "No pudimos registrar tu cuenta.";
+      setAppAlertTitle('Error al registrarse');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
   }
 
   const handleSignUp = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+    if (!email.trim() || !name.trim() || !password.trim()) {
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor completa todos los campos');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -90,16 +111,19 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <View style={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}   // 👈 acá usamos contentContainerStyle
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              <Image 
-                source={require('../../assets/bichogou.png')} 
+              <Image
+                source={require('../../assets/bichogou.png')}
                 style={styles.logo}
                 resizeMode="contain"
               />
@@ -109,102 +133,127 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({ onSuccess, onReturn 
           </View>
 
           {/* Form */}
-          <View style={styles.form}>
-            
+          <View>
+
             {/* Email Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Correo electrónico</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="mail-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="tu@email.com"
-                  placeholderTextColor={COLORS.text}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="mail-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="tu@email.com"
+                    placeholderTextColor={COLORS.text}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                </View>
+              </PixelFrame>
+            </View>
+
+            {/* Name Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Nombre</Text>
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="person-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Tu nombre"
+                    placeholderTextColor={COLORS.text}
+                    value={name}
+                    onChangeText={setName}
+                    keyboardType="default"
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                  />
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Contraseña</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor={COLORS.text}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons 
-                    name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                    size={20} 
-                    color={COLORS.text} 
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={COLORS.text}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.eyeIcon}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={COLORS.text}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Confirm Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.inputLabel}>Confirmar Contraseña</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor={COLORS.text}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeIcon}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off-outline" : "eye-outline"}
-                    size={20}
-                    color={COLORS.text}
+              <PixelFrame theme={'default'} background={true}>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.text} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={COLORS.text}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.eyeIcon}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={COLORS.text}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </PixelFrame>
             </View>
 
             {/* Signin Button */}
-            <TouchableOpacity
-              style={[styles.SigninButton, isLoading && styles.SigninButtonDisabled]}
-              onPress={handleSignUp}
-              disabled={isLoading}
-            >
-              <Text style={styles.SigninButtonText}>
-                {isLoading ? 'Registrando usuario...' : 'Registrarse'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>o</Text>
-              <View style={styles.dividerLine} />
+            <View style={{ alignItems: 'center', margin: SPACING.lg }}>
+              <PixelButton
+                theme={'default'}
+                text={isLoading ? 'Registrando usuario...' : 'Registrarse'}
+                onPress={handleSignUp}
+                disabled={isLoading}
+                size={"l"}
+              />
             </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
+      <AppAlert
+        visible={appAlertVisible}
+        title={appAlertTitle}
+        message={appAlertMessage}
+        onClose={() => setAppAlertVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -218,10 +267,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: SPACING.lg,
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 80,
   },
   header: {
     alignItems: 'center',
@@ -231,7 +280,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.md,
@@ -252,9 +301,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     textAlign: 'center',
   },
-  form: {
-    flex: 1,
-  },
   inputContainer: {
     marginBottom: SPACING.md,
   },
@@ -267,10 +313,6 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.secondaryBackground,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     paddingHorizontal: SPACING.md,
     height: 56,
   },
@@ -339,7 +381,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.mainText,

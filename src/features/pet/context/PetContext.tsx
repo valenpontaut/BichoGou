@@ -1,20 +1,26 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth, db, doc, getDoc, onAuthStateChanged, updateDoc, setDoc } from '../../../lib/firebase';
+import { auth, db, doc, getDoc, onAuthStateChanged, onSnapshot, updateDoc, arrayUnion } from '../../../lib/firebase';
+import { applyDecayToStats } from '../petEffects';
 
 export type PetType = 'bear' | 'fox' | 'frog';
 
 export type PetRecord = {
   name: string;
   type: PetType;
+  createdAt?: string;
+  
   level?: number;
   xp?: number;
-  stats?: Record<string, number>;
-  createdAt?: string;
-  // runtime values (may be updated by usePetState)
+  coins?: number;
+  equippedFrame?: number;
+  
+  // Flattened stat fields (values are 0..100). Older records may still
+  // contain the deprecated `stats` object (hambre/energia/diversion) — we
+  // perform a migration on load to preserve those values.
+  satiety?: number;
   happiness?: number;
   energy?: number;
-  mood?: 'happy' | 'neutral' | 'excited' | 'sleepy';
 };
 
 type PetContextValue = {
@@ -29,40 +35,199 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pet, setPetState] = useState<PetRecord | undefined>(undefined);
   // Track whether we've finished the initial load
   const [ready, setReady] = useState(false);
-  const decayTimersRef = useRef<Array<number>>([]);
+
+  // Helper: normalize incoming pet objects so older 'stats' entries are
+  // migrated to the new flat fields. This keeps existing users' data.
+  const normalizePet = (raw: any): PetRecord => {
+    if (!raw) return raw;
+    const copy: any = { ...raw };
+    // If the legacy shapes exist, map them to the new fields.
+    if (copy.stats) {
+      const s = copy.stats as any;
+      if (typeof s.hambre === 'number' && typeof copy.satiety !== 'number') copy.satiety = s.hambre;
+      if (typeof s.energia === 'number' && typeof copy.energy !== 'number') copy.energy = s.energia;
+      if (typeof s.diversion === 'number' && typeof copy.happiness !== 'number') copy.happiness = s.diversion;
+      // remove legacy key to avoid confusion later
+      delete copy.stats;
+    }
+    return copy as PetRecord;
+  };
 
   // When auth state changes, load the pet for that user (Firestore -> local cache).
   // Use a per-UID AsyncStorage key so different users don't overwrite each other's cached pet.
   useEffect(() => {
+    // Refs to hold the last server pet raw object and interval id so we can
+    // recompute decay over time for the UI without persisting.
+    let serverPetRawRef: { current: any | null } = { current: null };
+    let decayIntervalRef: { current: ReturnType<typeof setInterval> | null } = { current: null };
+    // Keep a mutable ref to the user's realtime subscription so we can unsubscribe when needed
+    let userSnapUnsub: (() => void) | null = null;
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      // Unsubscribe previous user snapshot when auth changes
+      if (userSnapUnsub) {
+        try { userSnapUnsub(); } catch {};
+        userSnapUnsub = null;
+      }
+
       try {
         if (user) {
           const uid = user.uid;
           const localKey = `bichogou_pet_${uid}`;
 
-          // Try local cache first (fast UI), then overwrite with Firestore if available.
+          // Try local cache first (fast UI), then we will subscribe to Firestore for live updates
           try {
             const raw = await AsyncStorage.getItem(localKey);
             if (raw) {
               const parsed = JSON.parse(raw) as PetRecord;
-              setPetState(parsed);
+              setPetState(normalizePet(parsed));
             }
           } catch (e) {
             console.warn('Failed to load local pet cache for user', uid, e);
           }
 
-          // Fetch authoritative pet from Firestore and persist locally
+          // Fetch authoritative pet once and persist locally (fast path)
           try {
             const userDoc = await getDoc(doc(db, 'users', uid));
             if (userDoc.exists()) {
-              const data = (userDoc.data() as any).pet as PetRecord | undefined;
+              const userData = userDoc.data() as any;
+              // Ensure every user has the default frame (id 0) unlocked and equipped if none is set.
+              try {
+                const ownedItems: number[] = Array.isArray(userData.ownedShopItems) ? userData.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof userData.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  await updateDoc(doc(db, 'users', uid), updates);
+                }
+              } catch (e) {
+                // non-fatal: if update fails, continue; user will be corrected on next sign-in or action
+                console.warn('Failed to ensure default frame for user', uid, e);
+              }
+              const data = userData.pet as PetRecord | undefined;
               if (data) {
-                setPetState(data);
-                await AsyncStorage.setItem(localKey, JSON.stringify(data));
+                const normalized = normalizePet(data);
+                if (typeof userData.xp === 'number' && typeof normalized.xp !== 'number') {
+                  normalized.xp = userData.xp;
+                }
+                if (typeof userData.coins === 'number' && typeof normalized.coins !== 'number') {
+                  normalized.coins = userData.coins;
+                }
+                if (typeof userData.equippedFrame === 'number' && typeof normalized.equippedFrame !== 'number') {
+                  normalized.equippedFrame = userData.equippedFrame;
+                }
+                setPetState(normalized);
+                await AsyncStorage.setItem(localKey, JSON.stringify(normalized));
+              } else {
+                // no pet object but xp/coins exist; ensure UI reflects them if we have a pet in state
+                setPetState((prev) => {
+                  if (!prev) return prev;
+                  const updated = { ...prev };
+                  if (typeof userData.xp === 'number') updated.xp = userData.xp;
+                  if (typeof userData.coins === 'number') updated.coins = userData.coins;
+                  return updated;
+                });
               }
             }
           } catch (e) {
             console.warn('Fallo al recuperar la mascota desde Firestore', e);
+          }
+
+          // Subscribe to user's document for realtime updates to pet/xp
+          try {
+            userSnapUnsub = onSnapshot(doc(db, 'users', uid), async (snap) => {
+              if (!snap.exists()) return;
+              const d: any = snap.data();
+              // Ensure default frame unlocked/equipped on snapshot as well (covers older users)
+              try {
+                const ownedItems: number[] = Array.isArray(d.ownedShopItems) ? d.ownedShopItems : [];
+                const needsUnlockDefault = !ownedItems.includes(0);
+                const needsEquipDefault = typeof d.equippedFrame !== 'number';
+                if (needsUnlockDefault || needsEquipDefault) {
+                  const updates: any = {};
+                  if (needsUnlockDefault) updates.ownedShopItems = arrayUnion(0);
+                  if (needsEquipDefault) updates.equippedFrame = 0;
+                  // Fire-and-forget; snapshot will reflect the change shortly
+                  updateDoc(doc(db, 'users', uid), updates).catch(() => {});
+                }
+              } catch (e) {
+                // non fatal
+              }
+              const localKeyInner = `bichogou_pet_${uid}`;
+              // If Firestore has a pet object, prefer it. But apply client-side decay for display
+              if (d.pet) {
+                // Normalize shapes (migrate old stats -> flat) but keep original server updatedAt for decay calculations
+                const rawPet = { ...(d.pet as any) };
+                const normalized = normalizePet(rawPet);
+
+                // Derive canonical stats object from either `stats` or flat fields
+                const sourceStats = (rawPet && (rawPet as any).stats)
+                  ? (rawPet as any).stats
+                  : {
+                      hambre: typeof (rawPet as any).satiety === 'number' ? (rawPet as any).satiety : undefined,
+                      energia: typeof (rawPet as any).energy === 'number' ? (rawPet as any).energy : undefined,
+                      diversion: typeof (rawPet as any).happiness === 'number' ? (rawPet as any).happiness : undefined,
+                    };
+
+                const serverUpdatedAt = rawPet.updatedAt as string | undefined;
+                // Compute decayed stats for 'now' to show progressive decay in UI. This does not persist.
+                const decayed = applyDecayToStats(sourceStats, serverUpdatedAt, new Date().toISOString());
+
+                const petForUI: any = { ...normalized };
+                petForUI.stats = decayed;
+                // store raw server pet for periodic decay recalculation
+                serverPetRawRef.current = rawPet;
+
+                // start periodic updater (once) to refresh decay every minute
+                if (!decayIntervalRef.current) {
+                  decayIntervalRef.current = setInterval(() => {
+                    try {
+                      const srv = serverPetRawRef.current;
+                      if (!srv) return;
+                      const sourceStatsInner = (srv && srv.stats) ? srv.stats : {
+                        hambre: typeof srv.satiety === 'number' ? srv.satiety : undefined,
+                        energia: typeof srv.energy === 'number' ? srv.energy : undefined,
+                        diversion: typeof srv.happiness === 'number' ? srv.happiness : undefined,
+                      };
+                      const decayedInner = applyDecayToStats(sourceStatsInner, srv.updatedAt, new Date().toISOString());
+                      setPetState((prev) => {
+                        if (!prev) return prev;
+                        const next = { ...prev, stats: decayedInner } as PetRecord;
+                        (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
+                        return next;
+                      });
+                    } catch (e) {
+                      // non-fatal
+                    }
+                  }, 60 * 1000);
+                }
+                if (typeof d.xp === 'number') petForUI.xp = d.xp;
+                if (typeof d.coins === 'number') petForUI.coins = d.coins;
+                if (typeof d.equippedFrame === 'number') petForUI.equippedFrame = d.equippedFrame;
+
+                setPetState(petForUI);
+                try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(petForUI)); } catch {}
+                return;
+              }
+
+              // If no pet object but xp/coins changed, merge into existing pet state
+              if (typeof d.xp === 'number' || typeof d.coins === 'number' || typeof d.equippedFrame === 'number') {
+                setPetState((prev) => {
+                  if (!prev) return prev;
+                  const next = { ...prev } as PetRecord;
+                  if (typeof d.xp === 'number') next.xp = d.xp;
+                  if (typeof d.coins === 'number') next.coins = d.coins;
+                  if (typeof d.equippedFrame === 'number') next.equippedFrame = d.equippedFrame;
+                  (async () => { try { await AsyncStorage.setItem(localKeyInner, JSON.stringify(next)); } catch {} })();
+                  return next;
+                });
+              }
+            });
+          } catch (e) {
+            console.warn('Failed to subscribe to user doc for pet updates', e);
+            userSnapUnsub = null;
           }
         } else {
           // No authenticated user: load generic guest cache (older behavior)
@@ -84,87 +249,29 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      try { unsubscribe(); } catch {};
+      if (userSnapUnsub) {
+        try { userSnapUnsub(); } catch {};
+      }
+      try {
+        // clear periodic decay updater if present
+        // decayIntervalRef is closed over from the outer scope; clear if it exists
+        // @ts-ignore
+        if (typeof decayIntervalRef !== 'undefined' && decayIntervalRef.current) {
+          // @ts-ignore
+          clearInterval(decayIntervalRef.current);
+          // @ts-ignore
+          decayIntervalRef.current = null;
+        }
+      } catch {}
+    };
   }, []);
 
-  // Decay logic: for each stat, schedule a periodic decrement every 10s with
-  // a small randomized delta and a small randomized initial offset so they
-  // don't all step at the same time nor by the same amount.
-  useEffect(() => {
-    // clear previous timers
-  decayTimersRef.current.forEach((id: number) => clearInterval(id));
-    decayTimersRef.current = [];
-
-    const uid = auth.currentUser?.uid;
-    if (!uid || !pet) return;
-
-    const userRef = doc(db, 'users', uid);
-
-    // ensure stats exist and are normalized to 0..100
-    const baseStats = {
-      aburrimiento: typeof pet.stats?.aburrimiento === 'number' ? pet.stats.aburrimiento : 100,
-      cansancio: typeof pet.stats?.cansancio === 'number' ? pet.stats.cansancio : 100,
-      hambre: typeof pet.stats?.hambre === 'number' ? pet.stats.hambre : 100,
-      sed: typeof pet.stats?.sed === 'number' ? pet.stats.sed : 100,
-    };
-
-    // helper to schedule a repeating decrement for a stat
-    const scheduleStat = (key: keyof typeof baseStats, minDelta: number, maxDelta: number, initialOffsetMs: number) => {
-      // initial timeout to stagger
-      const timeoutId = setTimeout(() => {
-        const intervalId = setInterval(() => {
-          try {
-            // update local cache via functional state update so we always base on latest
-            setPetState((prev) => {
-              const prevStats = (prev && prev.stats) ? prev.stats : baseStats;
-              const prevVal = typeof prevStats[key] === 'number' ? prevStats[key] : baseStats[key];
-              const delta = Math.floor(Math.random() * (maxDelta - minDelta + 1)) + minDelta; // inclusive
-              const next = Math.max(0, Math.min(100, prevVal - delta));
-              const nextStats = { ...prevStats, [key]: next };
-              const nextPet = { ...(prev ?? {}), stats: nextStats } as PetRecord;
-
-              // persist local per-uid cache and to Firestore asynchronously
-              (async () => {
-                try {
-                  const storageKey = uid ? `bichogou_pet_${uid}` : 'bichogou_pet';
-                  await AsyncStorage.setItem(storageKey, JSON.stringify(nextPet));
-                } catch (e) {
-                  console.warn('Fallo al persistir la mascota (decay)', e);
-                }
-
-                try {
-                  // prefer setDoc with merge to avoid failures when the user document doesn't exist yet
-                  await setDoc(userRef, { pet: { stats: { [key]: next }, updatedAt: new Date().toISOString() } }, { merge: true });
-                } catch (e) {
-                  console.warn('Error al decrementar stat (persist)', key, e);
-                }
-              })();
-
-              return nextPet;
-            });
-          } catch (e) {
-            console.warn('Error al decrementar stat (outer)', key, e);
-          }
-        }, 10000);
-        decayTimersRef.current.push(intervalId as unknown as number);
-      }, initialOffsetMs);
-      // store the timeout id too so we can clear if needed
-      decayTimersRef.current.push(timeoutId as unknown as number);
-    };
-
-    // schedule each stat with different delta ranges and small random offsets
-    scheduleStat('aburrimiento', 1, 5, Math.floor(Math.random() * 7000));
-    scheduleStat('cansancio', 1, 3, Math.floor(Math.random() * 7000));
-    scheduleStat('hambre', 1, 4, Math.floor(Math.random() * 7000));
-    scheduleStat('sed', 1, 4, Math.floor(Math.random() * 7000));
-
-    return () => {
-      decayTimersRef.current.forEach((id: number) => {
-        try { clearInterval(id); } catch {};
-      });
-      decayTimersRef.current = [];
-    };
-  }, [pet, auth.currentUser]);
+  // NOTE: Automatic client-side stat decay was intentionally removed.
+  // Stat changes should be orchestrated server-side or via explicit user
+  // actions so the app remains predictable and testable. If you need to
+  // reintroduce client timers, re-add here and persist changes accordingly.
 
   const setPet = async (p: Partial<PetRecord>) => {
     // merge with existing so callers can provide partial updates

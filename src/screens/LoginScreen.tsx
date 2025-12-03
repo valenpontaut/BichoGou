@@ -7,7 +7,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +17,10 @@ import { COLORS, FONT_FAMILY, FONT_SIZE, SPACING } from '../styles/theme';
 import BichoGouLogo from '../styles/logo';
 import { registerForPushNotifications } from '../services/push_notifications';
 import GridBackground from '../shared/components/gridBackgraound';
+import { PixelButton } from '../shared/components/PixelButton';
+import { PixelFrame } from '../styles/PixelFrame';
+import AppAlert from '../shared/components/AppAlert';
+import { ScrollView } from 'react-native-gesture-handler';
 import { Card, CardVariants } from '../shared/components/Card';
 import { signInWithGoogle } from '../services/google_login';
 
@@ -32,6 +35,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [singinin, setSigninin] = useState(false);
+  const [appAlertVisible, setAppAlertVisible] = useState(false);
+  const [appAlertTitle, setAppAlertTitle] = useState('');
+  const [appAlertMessage, setAppAlertMessage] = useState('');
 
   const cleanEmail = (raw?: string) =>
     (raw ?? "")
@@ -46,11 +52,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     const p = password ?? "";
     
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (!p) {
-      Alert.alert("Contraseña requerida", "Ingresá tu contraseña.");
+      setAppAlertTitle('Contraseña requerida');
+      setAppAlertMessage('Ingresá tu contraseña.');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -67,7 +77,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
         error?.code === "auth/wrong-password" ? "La contraseña es incorrecta." :
         error?.code === "auth/invalid-credential" ? "Credenciales inválidas" :
         error?.message;
-      Alert.alert("Error al iniciar sesión", msg);
+      setAppAlertTitle('Error al iniciar sesión');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
@@ -78,11 +90,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     const p = password ?? "";
 
     if (!isEmail(e)) {
-      Alert.alert("Email inválido", "Revisá el formato de tu correo.");
+      setAppAlertTitle('Email inválido');
+      setAppAlertMessage('Revisá el formato de tu correo.');
+      setAppAlertVisible(true);
       return;
     }
     if (p.length < 6) {
-      Alert.alert("Contraseña débil", "Debe tener al menos 6 caracteres.");
+      setAppAlertTitle('Contraseña débil');
+      setAppAlertMessage('Debe tener al menos 6 caracteres.');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -98,7 +114,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
           : error?.code === "auth/invalid-email"
           ? "El correo no tiene un formato válido."
           : "No pudimos registrar tu cuenta.";
-      Alert.alert("Error al registrarse", msg);
+      setAppAlertTitle('Error al registrarse');
+      setAppAlertMessage(msg);
+      setAppAlertVisible(true);
     } finally {
       setIsLoading(false);
     }
@@ -106,7 +124,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos');
+      setAppAlertTitle('Error');
+      setAppAlertMessage('Por favor completa todos los campos');
+      setAppAlertVisible(true);
       return;
     }
 
@@ -118,7 +138,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
   };
 
   const handleForgotPassword = () => {
-    Alert.alert('Recuperar contraseña', 'Funcionalidad próximamente disponible');
+    setAppAlertTitle('Recuperar contraseña');
+    setAppAlertMessage('Funcionalidad próximamente disponible');
+    setAppAlertVisible(true);
   };
 
   const handleSignUp = () => {
@@ -141,118 +163,125 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
-          <View style={styles.content}>
-            {/* Header */}
-            <View style={styles.header}>
-              <View style={styles.logoContainer}>
-                <Image 
-                  source={require('../../assets/bichogou.png')} 
-                  style={styles.logo}
-                  resizeMode="contain"
-                />
-              </View>
-              <View style={{ padding: 10}}><BichoGouLogo size={37} /></View>
-              <Text style={styles.subtitle}>Conecta con tu comunidad local</Text>
-            </View>
-
-            {/* Form */}
-            <View style={styles.form}>
-              
-              {/* Email Input */}
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Correo electrónico</Text>
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="tu@email.com"
-                    placeholderTextColor={COLORS.greyText}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
+            <ScrollView>
+            <View style={styles.content}>
+              {/* Header */}
+              <View style={styles.header}>
+                <View style={styles.logoContainer}>
+                  <Image 
+                    source={require('../../assets/bichogou.png')} 
+                    style={styles.logo}
+                    resizeMode="contain"
                   />
                 </View>
+                <View style={{ padding: 10}}><BichoGouLogo size={37} /></View>
+                <Text style={styles.subtitle}>Conecta con tu comunidad local</Text>
               </View>
 
-              {/* Password Input */}
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Contraseña</Text>
-                <View style={styles.inputWrapper}>
-                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.input}
-                    placeholder="••••••••"
-                    placeholderTextColor={COLORS.greyText}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                  <TouchableOpacity
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.eyeIcon}
-                  >
-                    <Ionicons 
-                      name={showPassword ? "eye-off-outline" : "eye-outline"} 
-                      size={20} 
-                      color={COLORS.greyText}
-                    />
-                  </TouchableOpacity>
+              {/* Form */}
+              <View style={styles.form}>
+                
+                {/* Email Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Correo electrónico</Text>
+                  <PixelFrame theme='default' background={true}>
+                    <View style={styles.inputWrapper}>
+                      <Ionicons name="mail-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="tu@email.com"
+                        placeholderTextColor={COLORS.greyText}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                      />
+                    </View>
+                  </PixelFrame>
                 </View>
-              </View>
 
-              {/* Forgot Password */}
-              <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPassword}>
-                <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
-              </TouchableOpacity>
-
-              {/* Login Button */}
-              <Card 
-                {...CardVariants.button}
-                style={styles.loginButton}
-                backgroundColor={isLoading ? COLORS.secondaryBackground : COLORS.primary}
-                onPress={handleLogin}
-                pressable={!isLoading}
-              >
-                <Text style={styles.loginButtonText}>
-                  {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-                </Text>
-              </Card>
-
-              {/* Divider */}
-              <View style={styles.divider}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>o</Text>
-                <View style={styles.dividerLine} />
-              </View>
-
-              {/* Social Login */}
-              <Card 
-                {...CardVariants.button}
-                style={styles.socialButton}
-                backgroundColor={COLORS.secondaryBackground}
-                onPress={handleLoginGoogle}
-                pressable={!isLoading}
-              >
-                <View style={styles.socialButtonContent}>
-                  <Ionicons name="logo-google" size={20} color={COLORS.highlights} />
-                  <Text style={styles.socialButtonText}>Continuar con Google</Text>
+                {/* Password Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Contraseña</Text>
+                  <PixelFrame theme='default' background={true}>
+                    <View style={styles.inputWrapper}>
+                      <Ionicons name="lock-closed-outline" size={20} color={COLORS.greyText} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="••••••••"
+                        placeholderTextColor={COLORS.greyText}
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                      />
+                      <TouchableOpacity
+                        onPress={() => setShowPassword(!showPassword)}
+                        style={styles.eyeIcon}
+                      >
+                        <Ionicons 
+                          name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                          size={20} 
+                          color={COLORS.greyText}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </PixelFrame>
                 </View>
-              </Card>
-            </View>
 
-            {/* Footer */}
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-                <TouchableOpacity onPress={handleSignUp}>
-                  <Text style={styles.signUpText}>Regístrate</Text>
+                {/* Forgot Password */}
+                <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPassword}>
+                  <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
                 </TouchableOpacity>
+
+                {/* Login Button */}
+                <View style={styles.pixelButtonContainer}>
+                  <PixelButton
+                    theme="default"
+                    selected={isLoading}
+                    text={isLoading ? 'Iniciando...' : 'INICIAR SESION'}
+                    onPress={handleLogin}
+                    size={"l"}
+                  />
+                </View>
+
+                {/* Divider */}
+                <View style={styles.divider}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>o</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+
+                {/* Social Login */}
+                <View style={styles.pixelButtonContainer}>
+                  <PixelButton
+                    theme="default"
+                    text="Iniciar con Google"
+                    onPress={handleLoginGoogle}
+                    size={"xl"}
+                  />
+                </View>
+              </View>
+
+              {/* Footer */}
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>¿No tienes cuenta?</Text>
+                  <TouchableOpacity onPress={handleSignUp}>
+                    <Text style={styles.signUpText}>Regístrate</Text>
+                  </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
+        <AppAlert
+          visible={appAlertVisible}
+          title={appAlertTitle}
+          message={appAlertMessage}
+          themeKey={'default'}
+          onClose={() => setAppAlertVisible(false)}
+        />
       </SafeAreaView>
     </GridBackground>
   );
@@ -279,7 +308,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: COLORS.secondaryBackground,
+    backgroundColor: COLORS.colorBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.md,
@@ -315,10 +344,6 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.writingBackground,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary + '40',
     paddingHorizontal: 16,
     height: 56,
   },
@@ -343,16 +368,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.mainText,
   },
-  loginButton: {
-    height: 56,
-    justifyContent: 'center',
+  pixelButtonContainer: {
     alignItems: 'center',
     marginBottom: SPACING.lg,
-  },
-  loginButtonText: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainBackground,
   },
   divider: {
     flexDirection: 'row',
@@ -369,22 +387,6 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZE.Regular3,
     fontFamily: FONT_FAMILY.regularText,
     color: COLORS.text,
-  },
-  socialButton: {
-    marginBottom: SPACING.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 56,
-  },
-  socialButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  socialButtonText: {
-    fontSize: FONT_SIZE.Regular1,
-    fontFamily: FONT_FAMILY.highlightedText,
-    color: COLORS.mainText,
   },
   footer: {
     alignItems: 'center',
