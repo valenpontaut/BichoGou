@@ -977,6 +977,7 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     alignItems: "center",
+    marginTop: SPACING.lg,
   },
   placeholderText: {
     fontSize: FONT_SIZE.Regular3,
@@ -1012,7 +1013,7 @@ const styles = StyleSheet.create({
   },
   footerContainer: {
     position: 'absolute',
-    bottom: 18,
+    bottom: 65,
     left: SPACING.md,
     right: SPACING.md,
     alignItems: 'center',
