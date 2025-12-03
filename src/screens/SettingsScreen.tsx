@@ -209,8 +209,9 @@ const styles = StyleSheet.create({
     },
     header: {
         height: 50,
-        marginTop: SPACING.sm,
+        marginTop: SPACING.xxl,
         marginBottom: SPACING.lg,
+        paddingLeft: SPACING.xxl,
         justifyContent: "center",
     },
     row: {
@@ -230,6 +231,7 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.shadow,
         borderRadius: 18,
         padding: 10,
+        marginRight: SPACING.md,
     },
     content: {
         flex: 1,
