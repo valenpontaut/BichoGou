@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   frame: {
     width: '100%',
     position: 'relative',
-    height: 120,
+    height: 130,
     marginBottom: SPACING.sm,
   },
   touchable: {
