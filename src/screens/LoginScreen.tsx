@@ -21,6 +21,8 @@ import { PixelButton } from '../shared/components/PixelButton';
 import { PixelFrame } from '../styles/PixelFrame';
 import AppAlert from '../shared/components/AppAlert';
 import { ScrollView } from 'react-native-gesture-handler';
+import { Card, CardVariants } from '../shared/components/Card';
+import { signInWithGoogle } from '../services/google_login';
 
 interface LoginScreenProps {
   onLogin?: () => void;
@@ -131,16 +133,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onSignUp }) =
     signIn();
   };
 
-  const handleLoginGoogle = () => {
-    setAppAlertTitle('Login Social');
-    setAppAlertMessage("Iniciando sesión con 'Google'...");
-    setAppAlertVisible(true);
-    // Simular login social exitoso
-    setTimeout(() => {
-      setAppAlertVisible(false);
-      onLogin?.(); // Navegar a la app principal
-    }, 500);
-    return;
+  const handleLoginGoogle = async () => {
+    await signInWithGoogle();
   };
 
   const handleForgotPassword = () => {

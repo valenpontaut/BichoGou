@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "935558687753-rgjfd9j0ltdt8p7rl8r8eh034vfp0aen.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bichogou.gdsi",
+            "certificate_hash": "2d19b17dc2e243efdd19fa3e7d4582ebe19507e8"
+          }
+        },
+        {
           "client_id": "935558687753-7icmhck56gp1okpp6u6raobc6o29tgrp.apps.googleusercontent.com",
           "client_type": 3
         }
