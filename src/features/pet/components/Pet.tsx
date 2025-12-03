@@ -24,7 +24,7 @@ type PetProps = {
 
 // Respect RN dev flag so debug mode follows environment. DEBUG enables a local
 // editable copy of the pet state without persisting to Firestore.
-const DEBUG: boolean = typeof __DEV__ !== 'undefined' ? __DEV__ : false;
+const DEBUG: boolean = false;
 
 export const Pet = ({ type = 'bear', onOpenAchievements, onOpenSavedExperiences = () => { } }: PetProps) => {
   const { pet } = usePet();
